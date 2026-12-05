@@ -110,35 +110,59 @@ full_bleed: true
 </section>
 {% endif %}
 
-<!-- ===== OPEN RESOURCE ===== -->
+<!-- ===== OPEN RESOURCES ===== -->
 <section class="section">
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="sec-index">03</span>
-      <h2>Open resource</h2>
+      <h2>Open resources</h2>
       <span class="sec-line"></span>
     </div>
 
-    <div class="feature-band reveal">
-      <div class="band-text">
-        <span class="eyebrow">Free · Always open</span>
-        <h3>ML / DS Master Study Guide</h3>
-        <p>
-          54 topics spanning linear algebra, classical ML, neural networks, deep learning
-          architectures and the LLM era — written as the reference I wanted while preparing
-          for system design and modelling interviews, and kept as an everyday revision deck.
-        </p>
-        <div class="chip-row">
-          <span class="chip">Machine Learning</span>
-          <span class="chip">Deep Learning</span>
-          <span class="chip">NLP &amp; LLMs</span>
-          <span class="chip">MLOps</span>
-          <span class="chip">System Design</span>
+    <div class="feature-stack">
+      <div class="feature-band reveal">
+        <div class="band-text">
+          <span class="eyebrow">Free · Always open</span>
+          <h3>ML / DS Master Study Guide</h3>
+          <p>
+            54 topics spanning linear algebra, classical ML, neural networks, deep learning
+            architectures and the LLM era — written as the reference I wanted while preparing
+            for system design and modelling interviews, and kept as an everyday revision deck.
+          </p>
+          <div class="chip-row">
+            <span class="chip">Machine Learning</span>
+            <span class="chip">Deep Learning</span>
+            <span class="chip">NLP &amp; LLMs</span>
+            <span class="chip">MLOps</span>
+            <span class="chip">System Design</span>
+          </div>
         </div>
+        <a class="btn btn--primary" href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-book"/></svg> Open the guide
+        </a>
       </div>
-      <a class="btn btn--primary" href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">
-        <svg aria-hidden="true"><use href="#i-book"/></svg> Open the guide
-      </a>
+
+      <div class="feature-band reveal">
+        <div class="band-text">
+          <span class="eyebrow">Free · In development</span>
+          <h3>SQL Atlas</h3>
+          <p>
+            Interview-style PostgreSQL problems, graded in the browser against hidden test data
+            built to catch NULLs, ties, duplicates and date-boundary mistakes. Real Postgres runs
+            in the page through WebAssembly: no server, no sign-up, progress saved in your browser.
+            The site is up for desktop browsers; the problems are coming soon.
+          </p>
+          <div class="chip-row">
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">Window functions</span>
+            <span class="chip">Joins</span>
+            <span class="chip">Interview prep</span>
+          </div>
+        </div>
+        <a class="btn" href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-database"/></svg> Preview the site
+        </a>
+      </div>
     </div>
   </div>
 </section>

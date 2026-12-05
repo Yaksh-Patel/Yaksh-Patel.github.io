@@ -775,8 +775,10 @@ code, pre { font-family: var(--font-mono); }
 }
 
 /* ============================================================
-   Feature band (study guide)
+   Feature bands (open resources): full-width, stacked
    ============================================================ */
+.feature-stack { display: grid; gap: 14px; }
+
 .feature-band {
   position: relative;
   overflow: hidden;
