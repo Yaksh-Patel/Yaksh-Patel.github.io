@@ -320,6 +320,32 @@ code, pre { font-family: var(--font-mono); }
   svg { width: 16px; height: 16px; }
 }
 
+/* Theme toggle: sun and moon share one grid cell and cross-fade with a
+   turn, showing the theme you would switch to (moon in light, sun in dark).
+   The switch itself is a circle growing from this button (main.js). */
+.theme-toggle {
+  overflow: hidden;
+
+  .theme-icon {
+    grid-area: 1 / 1;
+    transition: transform .45s var(--ease), opacity .3s var(--ease);
+  }
+  .theme-icon--sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+}
+[data-theme="dark"] .theme-toggle {
+  .theme-icon--sun { opacity: 1; transform: none; }
+  .theme-icon--moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+}
+
+/* During the circular reveal, colour fades on large surfaces would run a
+   second time inside the new snapshot; only the toggle's icons keep theirs. */
+.theme-switching *:not(.theme-icon),
+.theme-switching *::before,
+.theme-switching *::after { transition: none !important; }
+
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 .hamburger { display: none; }
 
 .mobile-nav {

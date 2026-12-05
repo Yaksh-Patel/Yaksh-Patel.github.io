@@ -10,27 +10,60 @@
 
   /* ---- Theme ----------------------------------------------------------
      The initial theme is set by an inline script in <head> to avoid a
-     flash of the wrong palette. This only handles the toggle and keeps
-     the icon in sync. */
-  function syncIcon() {
-    var use = document.querySelector('#themeIcon use');
-    if (!use) return;
-    var dark = root.getAttribute('data-theme') === 'dark';
-    use.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+     flash of the wrong palette. This handles the toggle and keeps its
+     label in sync; the sun and moon icons swap by CSS from data-theme.
+
+     The new theme grows as a circle from the toggle: a view transition
+     whose new snapshot is clipped by an expanding circle. Instant under
+     reduced motion or where startViewTransition is missing. While it runs,
+     .theme-switching turns off the colour transitions, which would
+     otherwise fade the colours a second time inside the circle. */
+  function syncLabel() {
     var btn = document.getElementById('themeToggle');
-    if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    if (!btn) return;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  var themeTransition = null;
+
+  function switchTheme(btn) {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    function commit() {
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      syncLabel();
+    }
+
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !document.startViewTransition) { commit(); return; }
+
+    var box = btn.getBoundingClientRect();
+    var x = box.left + box.width / 2;
+    var y = box.top + box.height / 2;
+    var r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+    root.classList.add('theme-switching');
+    var t = themeTransition = document.startViewTransition(commit);
+    t.ready.then(function () {
+      root.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 480, easing: 'cubic-bezier(.22, .61, .36, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(function () { /* a skipped transition still commits the change */ });
+    function done() {
+      if (themeTransition !== t) return;
+      themeTransition = null;
+      root.classList.remove('theme-switching');
+    }
+    t.finished.then(done, done);
   }
 
   function initTheme() {
-    syncIcon();
+    syncLabel();
     var btn = document.getElementById('themeToggle');
     if (!btn) return;
-    btn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-      syncIcon();
-    });
+    btn.addEventListener('click', function () { switchTheme(btn); });
   }
 
   /* ---- Mobile nav ---------------------------------------------------- */
