@@ -144,13 +144,13 @@ full_bleed: true
 
       <div class="feature-band reveal">
         <div class="band-text">
-          <span class="eyebrow">Free · In development</span>
+          <span class="eyebrow">Free · Always open</span>
           <h3>SQL Atlas</h3>
           <p>
-            Interview-style PostgreSQL problems, graded in the browser against hidden test data
+            40 interview-style PostgreSQL problems, graded in the browser against hidden test data
             built to catch NULLs, ties, duplicates and date-boundary mistakes. Real Postgres runs
             in the page through WebAssembly: no server, no sign-up, progress saved in your browser.
-            The site is up for desktop browsers; the problems are coming soon.
+            Every problem comes with hints and a worked solution; built for desktop browsers.
           </p>
           <div class="chip-row">
             <span class="chip">PostgreSQL</span>
@@ -159,8 +159,8 @@ full_bleed: true
             <span class="chip">Interview prep</span>
           </div>
         </div>
-        <a class="btn" href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">
-          <svg aria-hidden="true"><use href="#i-database"/></svg> Preview the site
+        <a class="btn btn--primary" href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-database"/></svg> Start practising
         </a>
       </div>
     </div>

@@ -1,0 +1,4 @@
+# Written by hand, so jekyll-sitemap no longer generates this file: keep the site's own line.
+# Crawlers only read robots.txt at the host root, so the sub-sites' sitemaps are listed here.
+Sitemap: https://yaksh-patel.github.io/sitemap.xml
+Sitemap: https://yaksh-patel.github.io/sql-atlas/sitemap.xml
