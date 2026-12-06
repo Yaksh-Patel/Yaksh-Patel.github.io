@@ -61,6 +61,8 @@ nav_pages:
     url: "/projects/"
   - title: "Writing"
     url: "/blog/"
+  - title: "Resources"
+    url: "/resources/"
 
 # ----- CAREER START -----
 # The hero tenure ("4+ years ...") counts from here and steps in six-month
