@@ -38,9 +38,9 @@ narrow: true
 </p>
 
 <p>
-  I write things down here, and I keep an open
-  <a href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">54-topic ML/DS
-  study guide</a> that covers everything from linear algebra to the LLM era, and
+  I write things down here, and I keep
+  <a href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">ML Atlas</a>,
+  an open 54-topic ML/DS study guide that covers everything from linear algebra to the LLM era, and
   <a href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">SQL Atlas</a>,
   a free set of SQL interview problems graded in the browser.
 </p>
