@@ -2,6 +2,8 @@
 layout: project
 title: "FocusFriction"
 date: 2026-07-27
+featured: false
+weight: 10
 description: "An Android app that puts a deliberate cognitive speed bump between you and your distracting apps — and makes the puzzle harder the more times you've caved today."
 github: "https://github.com/Yaksh-Patel/FocusFriction"
 demo: ""

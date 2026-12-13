@@ -2,6 +2,8 @@
 layout: project
 title: "Nothing Widgets"
 date: 2026-05-04
+featured: false
+weight: 11
 description: "A minimal Android widget pack — live ringer, steps, and compass surfaces that scale to whatever home-screen slot you drop them into. Dark, dot-matrix, deliberately sparse."
 github: "https://github.com/Yaksh-Patel/Nothings-Widget"
 demo: ""

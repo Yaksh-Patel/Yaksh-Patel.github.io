@@ -2,6 +2,8 @@
 layout: project
 title: "Credit Default Prediction Pipeline"
 date: 2024-01-01
+featured: true
+weight: 1
 description: "End-to-end machine learning pipeline for predicting credit default probability using gradient boosting with feature engineering on bureau data."
 github: ""   # repo is not public
 demo: ""

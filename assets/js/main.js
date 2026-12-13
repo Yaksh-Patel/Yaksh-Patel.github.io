@@ -315,17 +315,63 @@
     apply();
   }
 
+  /* ---- Hero entrance --------------------------------------------------
+     The entrance itself is CSS (Hero block of main.scss), gated on html.js
+     and on motion being allowed, so nothing here can leave content hidden.
+     This only cancels it when the page was opened in a background tab: by
+     the time anyone looks, a half-played or replayed entrance is noise. */
+  function heroShouldAnimate() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (document.visibilityState && document.visibilityState !== 'visible') return false;
+    return true;
+  }
+
+  function initHero() {
+    var hero = document.querySelector('.hero--home');
+    if (!hero) return;
+    if (!heroShouldAnimate()) hero.classList.add('hero-static');
+  }
+
   /* ---- Tenure ---------------------------------------------------------
      The hero states years of experience, counted from the start date on the
      element and rounded DOWN to the nearest half year: 3, 3.5, 4, 4.5 ...
      Jekyll already rendered the value at build time, so this only matters
      when the page is served from a build older than the current half-year
-     step -- which, on a site that deploys on push, is most of the time. */
+     step -- which, on a site that deploys on push, is most of the time.
+
+     In the home hero the number also counts up from 0 in half-year steps
+     over 700ms, starting as the credential row lands (its entrance delay).
+     Skipped under reduced motion and in background tabs. */
+  var TENURE_DELAY = 210;     /* = credential row's --hd (3) x 70ms */
+  var TENURE_DURATION = 700;
+
+  function formatHalves(halves) {
+    return (halves % 2 === 0 ? String(halves / 2) : (halves / 2).toFixed(1)) + '+';
+  }
+
+  function countUp(el, halves) {
+    var start = null;
+    /* Hold the final width so the row does not reflow as digits change. */
+    el.textContent = formatHalves(halves);
+    el.style.display = 'inline-block';
+    el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    el.textContent = formatHalves(0);
+    function step(t) {
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / TENURE_DURATION);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatHalves(Math.round(eased * halves));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    setTimeout(function () { requestAnimationFrame(step); }, TENURE_DELAY);
+  }
+
   function initTenure() {
     var els = document.querySelectorAll('[data-tenure]');
     if (!els.length) return;
 
     var now = new Date();
+    var animate = heroShouldAnimate() && 'requestAnimationFrame' in window;
     Array.prototype.forEach.call(els, function (el) {
       var y = parseInt(el.getAttribute('data-start-year'), 10);
       var m = parseInt(el.getAttribute('data-start-month'), 10);
@@ -335,8 +381,8 @@
       if (months < 0) months = 0;
 
       var halves = Math.floor(months / 6);
-      var years = halves / 2;
-      el.textContent = (halves % 2 === 0 ? String(years) : years.toFixed(1)) + '+';
+      if (animate && halves > 0 && el.closest && el.closest('.hero--home')) countUp(el, halves);
+      else el.textContent = formatHalves(halves);
     });
   }
 
@@ -344,6 +390,7 @@
     initTheme();
     initNav();
     initHeader();
+    initHero();
     initTenure();
     initReveal();
     initWritingFilters();

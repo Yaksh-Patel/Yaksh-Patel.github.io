@@ -33,19 +33,46 @@ author:
   linkedin: "yvkpatel"
   twitter: "TheYakshPatel"
 
-# One-line positioning used in the hero
+# Hero copy. Every visible word of the home hero is here, so wording changes
+# never need a template edit.
 hero:
-  eyebrow: "Data Science & Analytics · Machine Learning · Risk Management"
+  # Optional mono label above the headline. Empty = not rendered: the name now
+  # sits beside the portrait (instrument card on desktop, inline avatar on
+  # phones), and the old field list repeated the tenure line. Previous value:
+  # "Data Science & Analytics · Machine Learning · Risk Management"
+  eyebrow: ""
   headline_lead: "I build machine learning systems"
   headline_accent: "that survive production."
+  # The blurb is two keys so phones can show only the first sentence:
+  # `blurb` always shows, `blurb_more` is hidden under 560px (display: none,
+  # so screen readers and sighted readers get the same text).
   blurb: >
     I ship models into high-stakes decision systems — credit, fraud, risk —
     where silent drift is a business problem, not an academic one.
+  blurb_more: >
     My work sits on the systems side of ML: feature pipelines, training and
     validation that respect time, serving, monitoring, and the architecture calls
     that decide whether a model holds up under real traffic.
-  affiliations: "PayZen · ex-Goldman Sachs · IIT Kharagpur"
-  tenure_suffix: "years in data science, machine learning and risk"
+  # Credential row under the headline: a mono label over a readable value.
+  # Facts mirror the About page timeline; edit both together.
+  credentials:
+    - label: "Now"
+      value: "Senior Data Scientist, PayZen"
+    - label: "Before"
+      value: "Goldman Sachs"
+    - label: "Education"
+      value: "IIT Kharagpur"
+  # The fourth credential is the tenure count (see `career` below).
+  tenure_label: "Experience"
+  tenure_suffix: "years"
+  # Instrument card readout (desktop right column; under the buttons on
+  # smaller screens). The chart is illustrative, not real model data, and
+  # the caption says so.
+  instrument:
+    title: "Model monitor"
+    metric: "PSI · weekly"
+    flag: "DRIFT · wk 31"
+    caption: "illustrative"
 
 # ----- URLS -----
 baseurl: ""
@@ -73,29 +100,31 @@ career:
   start_year: 2022
   start_month: 6
 
-# ----- HOMEPAGE FOCUS CARDS -----
+# ----- HOMEPAGE "WHAT I WORK ON" STRIP -----
+# Three columns: title, one sentence, and a link to the evidence for it.
+# `link_url` is site-relative; leave `link_label` empty to drop the link.
 focus_areas:
-  - index: "01"
-    title: "Production ML systems"
+  - title: "Production ML systems"
     body: >
       End-to-end ownership: ingestion and feature engineering, training with
       validation that respects temporal ordering, deployment, then the monitoring
       that catches drift before a business metric does.
-    tags: [Feature pipelines, Walk-forward validation, MLflow, Drift & PSI monitoring]
-  - index: "02"
-    title: "Decision systems at scale"
+    link_label: "Credit default pipeline"
+    link_url: "/projects/credit-default-pipeline/"
+  - title: "Decision systems at scale"
     body: >
       Models that make consequential calls on real money — credit underwriting,
       collections strategy, fraud-ring detection — built to be explainable and
       defensible to the people accountable for the outcome.
-    tags: [Credit & fraud, Graph methods, Gradient boosting, Interpretability]
-  - index: "03"
-    title: "AI engineering"
+    link_label: "Statistical power, drawn"
+    link_url: "/blog/2026/09/08/the-day-statistical-power-became-a-picture/"
+  - title: "AI engineering"
     body: >
       Building with the current generation of models and tooling, and treating
       them as engineering problems: what the architecture should be, where the
       failure modes hide, and what still needs a human in the loop.
-    tags: [LLM applications, AI-assisted development, Evaluation, Deep learning]
+    link_label: "AI Lab projects"
+    link_url: "/projects/"
 
 # ----- WRITING TOPICS -----
 # The Writing section is split by topic. A post joins a topic by listing the

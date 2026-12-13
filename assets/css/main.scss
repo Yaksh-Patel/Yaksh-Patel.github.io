@@ -539,71 +539,128 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   pointer-events: none;
 }
 
-.hero-inner {
+/* Home hero: 7 / 5 grid. Left the claim and the credentials, right the
+   instrument card (portrait beside the name, then a readout). The bottom
+   padding is short so "01 Selected work" shows in a 900px-tall window. */
+.hero.hero--home { padding: 72px 0 40px; }
+
+.hero-grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 56px;
-  align-items: start;
+  align-items: center;
 }
 
+/* Inline avatar + name: the phone/tablet stand-in for the instrument card's
+   header. Hidden on desktop, where the card carries the portrait. */
+.hero-id {
+  display: none;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+
+  .hero-id-img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    object-position: 50% 22%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+}
+
+.hero-id-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-body, 1rem);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.hero-id-role {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.hero-eyebrow { margin-bottom: 20px; }
+
 .hero-title {
-  font-size: clamp(2.1rem, 5.4vw, 3.6rem);
+  font-size: clamp(2.1rem, 4.3vw, 3.4rem);
   font-weight: 700;
   letter-spacing: -.035em;
   line-height: 1.06;
-  margin: 20px 0 0;
-  max-width: 20ch;
+  margin: 0;
 
+  /* Each phrase is its own block so the entrance can lift them in turn;
+     balance keeps a wrapped phrase from leaving one word on its own line. */
+  .hero-line { display: block; text-wrap: balance; }
+
+  /* Hairline under the accent clause, like an annotation. A background
+     rather than a shadow so it can draw left to right on load. */
   .accent {
     color: var(--accent);
-    /* Hairline under the accent clause, like an annotation. */
-    box-shadow: inset 0 -2px 0 var(--accent-line);
+    background-image: linear-gradient(var(--accent-line), var(--accent-line));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% 3px;
   }
 }
 
-.hero-name {
-  font-family: var(--font-mono);
-  font-size: .82rem;
-  font-weight: 500;
-  letter-spacing: .04em;
-  color: var(--text);
-  margin-top: 22px;
+/* Credentials: a mono label over a readable value, hairlines between. */
+.hero-creds {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 14px;
+  margin-top: 28px;
 
-  span { color: var(--text-faint); }
-}
+  .cred {
+    padding: 0 18px;
+    border-left: 1px solid var(--border);
+    &:first-child { padding-left: 0; border-left: 0; }
+    &:last-child { padding-right: 0; }
+  }
 
-/* Tenure: the one number in the hero, counted from site.career. The figure is
-   set in the display face so it reads as a credential, the trailing phrase stays
-   in the same mono voice as the name line above it. */
-.hero-tenure {
-  margin-top: 10px;
+  dt {
+    font-family: var(--font-mono);
+    font-size: var(--fs-label, .6875rem);
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin-top: 4px;
+    font-size: .9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text);
+    white-space: nowrap;
+  }
 
   .tenure-num {
-    margin-right: 4px;   /* plus the source whitespace between the two spans */
     font-family: var(--font-display);
-    font-size: 1.32rem;
+    font-size: 1.0625rem;
     font-weight: 600;
-    letter-spacing: -.02em;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
     color: var(--accent);
-    line-height: 1;
-  }
-
-  .tenure-text {
-    font-family: var(--font-mono);
-    font-size: .74rem;
-    font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--text-faint);
   }
 }
 
 .hero-blurb {
-  margin-top: 18px;
-  max-width: 62ch;
-  font-size: 1.02rem;
-  line-height: 1.72;
+  margin-top: 22px;
+  max-width: 60ch;
+  font-size: var(--fs-body, 1rem);
+  line-height: 1.7;
   color: var(--text-muted);
 }
 
@@ -646,43 +703,193 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
 [data-theme="dark"] .btn--primary { color: #05110f; &:hover { color: #05110f; } }
 
-/* Portrait: soft square with an offset accent frame. */
-.hero-portrait {
-  position: relative;
-  width: 176px;
+/* Instrument card: portrait beside the name, then a small readout. */
+.hero-card {
+  justify-self: end;
+  width: 100%;
+  max-width: 400px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.hero-card-id {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.hero-card-img {
+  width: 96px;
+  height: 113px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
   flex-shrink: 0;
+}
 
-  img, .portrait-fallback {
-    width: 176px;
-    height: 208px;
-    object-fit: cover;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    background: var(--surface-2);
+.hero-card-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.hero-card-role {
+  margin-top: 6px;
+  font-size: var(--fs-small, .875rem);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.hero-card-loc {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  letter-spacing: .02em;
+  color: var(--text-muted);
+}
+
+/* Readout. Amber (--accent-2) is the signal colour, used only inside the
+   chart: the threshold, the crossing point and the flag. */
+.instrument { padding-top: 16px; }
+
+.instrument-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.instrument-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.hi-axis { stroke: var(--border); stroke-width: 1; }
+.hi-threshold { stroke: var(--accent-2); stroke-width: 1; stroke-dasharray: 3 3; }
+.hi-label { font-family: var(--font-mono); font-size: 11px; fill: var(--text-muted); }
+.hi-label--threshold { fill: var(--accent-2); }
+.hi-area { fill: var(--accent); fill-opacity: .08; }
+.hi-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;    /* pathLength="1": one dash the length of the line, gap longer so no cap shows at offset 1 */
+  stroke-dashoffset: 0;
+}
+.hi-point { fill: var(--accent-2); stroke: var(--surface); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.hi-flag { transform-box: fill-box; transform-origin: 100% 100%; }
+.hi-flag-box { fill: var(--accent-2-soft); stroke: var(--accent-2); stroke-width: 1; }
+.hi-flag-text { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; fill: var(--accent-2); }
+.hi-leader { stroke: var(--accent-2); stroke-width: 1; }
+
+.instrument-caption {
+  margin-top: 6px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  letter-spacing: .08em;
+  color: var(--text-muted);
+}
+
+/* ---- Hero entrance (signature motion, once per load, < 1.3s) ----
+   Each .hero-enter rises 12px and fades over 420ms, 70ms apart (--hd is the
+   step, set inline in index.md). After the headline lands the accent
+   underline draws left to right; the readout line draws and the crossing
+   point + flag pop at the end. Gated on html.js (so content is never hidden
+   without JavaScript) and on motion being allowed. main.js adds .hero-static
+   when the page loaded in a background tab, which skips it. */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hero-underline { from { background-size: 0 3px; } to { background-size: 100% 3px; } }
+@keyframes hi-draw { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
+@keyframes hi-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hi-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero--home:not(.hero-static) {
+    .hero-enter { animation: hero-rise .42s var(--ease) both; animation-delay: calc(var(--hd, 0) * 70ms); }
+    .hero-title .accent { animation: hero-underline .5s var(--ease) .56s both; }
+    .hi-line { animation: hi-draw 1.05s cubic-bezier(.45, 0, .3, 1) .12s both; }
+    .hi-area { animation: hi-fade .5s var(--ease) .7s both; }
+    .hi-point, .hi-flag { animation: hi-pop .22s var(--ease) 1.08s both; }
   }
+}
 
-  .portrait-fallback {
+/* ---- Hero: responsive ---- */
+@media (max-width: 1080px) {
+  .hero-grid { gap: 40px; }
+  .hero-card { padding: 18px; }
+}
+
+/* Where one row of four would wrap (the narrow desktop column, and phones)
+   the credentials become a 2 x 2 grid with hairlines above each item. */
+@media (min-width: 901px) and (max-width: 1080px), (max-width: 560px) {
+  .hero-creds {
     display: grid;
-    place-items: center;
-    font-size: 3rem;
-  }
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 12px -12px -12px 12px;
-    border: 1px solid var(--accent-line);
-    border-radius: var(--radius-lg);
-    z-index: -1;
+    .cred,
+    .cred:first-child,
+    .cred:last-child {
+      padding: 9px 0;
+      border-left: 0;
+      border-top: 1px solid var(--border-soft);
+    }
+    dd { white-space: normal; }
+  }
+}
+
+@media (max-width: 900px) {
+  .hero.hero--home { padding: 28px 0 36px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero-id { display: flex; }
+  .hero-card { justify-self: start; max-width: 420px; }
+  .hero-card-id { display: none; }
+  .instrument { padding-top: 0; }
+}
+
+@media (max-width: 560px) {
+  .hero-eyebrow { display: none; }
+  .hero-title { font-size: 2rem; }
+  .hero-more { display: none; }
+  .hero-blurb { margin-top: 18px; }
+
+  .hero-creds { margin-top: 22px; }
+
+  .hero--home .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 24px;
+
+    .btn { justify-content: center; padding: 10px 6px; }
+    .btn--primary { grid-column: 1 / -1; padding: 12px 18px; }
   }
 }
 
 /* ============================================================
    Focus cards
    ============================================================ */
-.focus-grid {
+/* "What I work on": one card, three columns split by hairlines (the 1px gap
+   shows the border colour through). Title, one sentence, then a link to the
+   evidence, pinned to the bottom so the three links line up. No numbers, no
+   chips: the section head already carries the index. */
+.focus-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1px;
   background: var(--border-soft);
   border: 1px solid var(--border-soft);
@@ -690,31 +897,73 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   overflow: hidden;
 }
 
-.focus-card {
+.focus-item {
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
-  padding: 26px 24px 24px;
-  transition: background .2s var(--ease);
-
-  &:hover { background: var(--surface-2); }
-
-  .focus-index {
-    font-family: var(--font-mono);
-    font-size: .68rem;
-    font-weight: 500;
-    letter-spacing: .1em;
-    color: var(--accent);
-  }
+  padding: 22px 24px;
 
   h3 {
-    font-size: 1.06rem;
-    margin: 12px 0 10px;
+    font-size: var(--fs-h3, 1.125rem);
+    margin-bottom: 8px;
   }
 
   p {
-    font-size: .875rem;
-    line-height: 1.68;
+    font-size: var(--fs-small, .875rem);
+    line-height: 1.65;
     color: var(--text-muted);
   }
+}
+
+.focus-link {
+  margin-top: auto;
+  padding-top: 14px;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  font-weight: 500;
+  letter-spacing: .02em;
+
+  span { display: inline-block; transition: transform .18s var(--ease); }
+  &:hover span { transform: translateX(3px); }
+}
+
+/* Home: the AI Lab side projects as one line under the featured cards,
+   rather than as full cards competing with the Applied ML work. */
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 14px;
+  padding: 14px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  font-size: var(--fs-small, .875rem);
+}
+
+.lab-row-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lab-row-items {
+  a { color: var(--text); font-weight: 500; &:hover { color: var(--accent); } }
+}
+
+.lab-row-sep { color: var(--text-muted); }
+
+.lab-row-more {
+  /* A bare arrow, so give it a finger-sized hit area without moving it. */
+  margin: -6px -8px -6px -10px;
+  padding: 6px 8px 6px 4px;
+  font-family: var(--font-mono);
+  font-weight: 500;
 }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 16px; }
@@ -727,6 +976,12 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   background: var(--chip-bg);
   border-radius: 999px;
   padding: 3px 10px;
+}
+
+@media (max-width: 720px) {
+  .focus-strip { grid-template-columns: minmax(0, 1fr); }
+  .focus-item { padding: 18px 20px; }
+  .lab-row { padding: 12px 16px; }
 }
 
 /* ============================================================
@@ -1542,7 +1797,26 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   p { color: var(--text-muted); max-width: 50ch; margin: 0 auto 24px; font-size: .95rem; }
 
   .eyebrow { justify-content: center; }
-  .hero-actions { justify-content: center; margin-top: 0; }
+}
+
+/* Email leads: the band asks for a conversation, and GitHub is not one. */
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .contact-band { padding: 40px 20px; }
+  .contact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    .btn { justify-content: center; }
+    .btn--primary { grid-column: 1 / -1; }
+  }
 }
 
 
@@ -1682,12 +1956,6 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 /* ============================================================
    Responsive
    ============================================================ */
-@media (max-width: 900px) {
-  .hero-inner { grid-template-columns: 1fr; gap: 34px; }
-  .hero-portrait { order: -1; width: 132px; img, .portrait-fallback { width: 132px; height: 156px; } }
-  .hero { padding-top: 56px; }
-}
-
 @media (max-width: 720px) {
   .wrap { padding: 0 20px; }
   .nav-inner { padding: 0 20px; height: 58px; }

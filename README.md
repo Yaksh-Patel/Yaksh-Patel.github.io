@@ -35,8 +35,10 @@ Push to `main`. `.github/workflows/deploy.yml` builds with Jekyll and publishes 
 | I want to change… | Edit |
 |---|---|
 | Name, role, tagline, socials, nav | `_config.yml` → `author`, `nav_pages` |
-| Hero headline, blurb, affiliations | `_config.yml` → `hero` |
-| "What I work on" cards | `_config.yml` → `focus_areas` |
+| Hero headline, blurb, credential row, readout card labels | `_config.yml` → `hero` (`credentials`, `blurb` / `blurb_more`, `instrument`) |
+| The hero's drift-chart readout (illustrative SVG) | `_includes/hero-instrument.html` |
+| "What I work on" strip and its evidence links | `_config.yml` → `focus_areas` (`link_label`, `link_url`) |
+| Which projects show on home, and their order | `featured` / `weight` in `_projects/*.md` front matter |
 | Years of experience in the hero | `_config.yml` → `career` (counts from the start date, steps every 6 months) |
 | Homepage sections and order | `index.md` |
 | Bio, timeline, toolkit chips | `about/index.md` |
