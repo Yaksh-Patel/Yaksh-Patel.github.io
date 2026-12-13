@@ -185,3 +185,4 @@ exclude:
   - node_modules
   - vendor
   - tools            # diagram generator; not part of the site output
+  - docs             # design notes (UI critique); not part of the site output
