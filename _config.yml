@@ -154,6 +154,13 @@ collections:
 
 # ----- DEFAULTS -----
 defaults:
+  # Share card for link previews (LinkedIn, Slack, WhatsApp). jekyll-seo-tag
+  # reads `image`, emits og:image and switches the Twitter card to
+  # summary_large_image. A page or post can set its own `image:` to override.
+  - scope:
+      path: ""
+    values:
+      image: "/assets/images/og.png"
   - scope:
       path: ""
       type: "posts"

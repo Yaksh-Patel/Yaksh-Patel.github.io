@@ -11,7 +11,9 @@
    mesh instead of shadows and ornament.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600;700&display=swap');
+/* Fonts are requested by a <link> in _layouts/default.html, so the browser
+   finds them while parsing the HTML instead of after this stylesheet lands.
+   Caveat (the sketch handwriting) loads only on pages that contain a sketch. */
 
 /* ---- Tokens: light ---- */
 :root {
@@ -23,7 +25,7 @@
   --border-soft:   #e8edf1;
   --text:          #0c1317;
   --text-muted:    #56676f;
-  --text-faint:    #8798a2;
+  --text-faint:    #60727a;   /* 4.7:1 on --bg: faint is still body-legible */
 
   --accent:        #00786a;
   --accent-hover:  #005e53;
@@ -40,10 +42,23 @@
   --mark-hov-fg:   #ffffff;
   --code-bg:       #f1f4f6;
   --selection:     rgba(0, 120, 106, .16);
+  --chip-bg:       #eceff2;   /* chips and tags: one step off the card */
 
   --font-display:  'Space Grotesk', system-ui, sans-serif;
   --font-body:     'IBM Plex Sans', system-ui, sans-serif;
   --font-mono:     'JetBrains Mono', ui-monospace, monospace;
+
+  /* Type scale. Use these, never a literal size. Mono runs at --fs-label or
+     --fs-meta only: nothing on the site is set smaller than 11px. */
+  --fs-label:      .6875rem;                      /* 11px  mono caps labels */
+  --fs-meta:       .75rem;                        /* 12px  mono dates, tags */
+  --fs-small:      .875rem;                       /* 14px  secondary text */
+  --fs-body:       1rem;                          /* 16px  body */
+  --fs-lead:       1.125rem;                      /* 18px  intro paragraphs */
+  --fs-h3:         1.125rem;                      /* 18px  card titles */
+  --fs-h2:         1.5rem;                        /* 24px  section titles */
+  --fs-h1:         clamp(2rem, 4vw, 2.75rem);     /* page titles */
+  --fs-display:    clamp(2.25rem, 5.4vw, 3.75rem); /* the hero headline */
 
   --wide:          1180px;
   --measure:       68ch;
@@ -65,7 +80,7 @@
   --border-soft:   #1a2227;
   --text:          #e5ecef;
   --text-muted:    #94a3ac;
-  --text-faint:    #67787f;
+  --text-faint:    #7d8e96;
 
   --accent:        #33d6bb;
   --accent-hover:  #5ee2cb;
@@ -82,6 +97,7 @@
   --mark-hov-fg:   #06120f;
   --code-bg:       #131a1f;
   --selection:     rgba(51, 214, 187, .22);
+  --chip-bg:       #1c252b;   /* lighter than --surface, so pills sit on cards */
 }
 
 /* ---- Reset & base ---- */
@@ -93,15 +109,56 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* A flex column so <main> takes up the slack and the footer sits at the
+   bottom of short pages instead of halfway up the screen. */
 body {
   font-family: var(--font-body);
   background: var(--bg);
   color: var(--text);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main { flex: 1 0 auto; }
+main:focus { outline: none; }   /* focused only as the skip-link target */
+
+/* Skip link: off-screen until it takes keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 100;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  transform: translateY(-160%);
+  transition: transform .18s var(--ease);
+
+  &:hover { color: #fff; }
+  &:focus-visible { transform: none; outline-offset: 2px; }
+}
+[data-theme="dark"] .skip-link,
+[data-theme="dark"] .skip-link:hover { color: #05110f; }
+
+/* Hidden from sight, not from screen readers. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 ::selection { background: var(--selection); }
@@ -128,6 +185,28 @@ code, pre { font-family: var(--font-mono); }
   border-radius: 3px;
 }
 
+/* Cross-page navigation: a 180ms cross-fade, with the header held still so
+   only the page under it changes. CSS only; ignored where unsupported. The
+   theme switch is also a view transition (main.js), and it needs the root
+   snapshot unanimated so its circle can clip it -- .theme-switching scopes
+   that case, and drops the header's name so the circle covers it too. */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .18s;
+  animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+}
+
+.site-header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation: none; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+
+html.theme-switching .site-header { view-transition-name: none; }
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 /* ---- Layout primitives ---- */
 .wrap { width: 100%; max-width: var(--wide); margin: 0 auto; padding: 0 28px; }
 .wrap--read { max-width: var(--read); }
@@ -144,7 +223,7 @@ code, pre { font-family: var(--font-mono); }
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: .68rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -170,7 +249,7 @@ code, pre { font-family: var(--font-mono); }
 
   .sec-index {
     font-family: var(--font-mono);
-    font-size: .7rem;
+    font-size: var(--fs-label);
     font-weight: 500;
     letter-spacing: .1em;
     color: var(--accent);
@@ -178,20 +257,23 @@ code, pre { font-family: var(--font-mono); }
   }
 
   h2 {
-    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-size: var(--fs-h2);
     flex-shrink: 0;
   }
 
+  /* The hairline grows out from the heading when the head reveals (see the
+     Reveal block); it is drawn at full length without JavaScript. */
   .sec-line {
     flex: 1;
     height: 1px;
     background: var(--border);
     transform: translateY(-4px);
+    transform-origin: left center;
   }
 
   .sec-more {
     font-family: var(--font-mono);
-    font-size: .72rem;
+    font-size: var(--fs-meta);
     letter-spacing: .04em;
     color: var(--text-muted);
     flex-shrink: 0;
@@ -280,7 +362,7 @@ code, pre { font-family: var(--font-mono); }
     position: relative;
     display: block;
     padding: 7px 13px;
-    font-size: .875rem;
+    font-size: var(--fs-small);
     font-weight: 500;
     color: var(--text-muted);
     border-radius: var(--radius-sm);
@@ -304,8 +386,9 @@ code, pre { font-family: var(--font-mono); }
 .nav-controls { display: flex; align-items: center; gap: 8px; }
 
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   background: transparent;
@@ -313,19 +396,20 @@ code, pre { font-family: var(--font-mono); }
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all .18s var(--ease);
+  transition: border-color .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
 
   &:hover { border-color: var(--accent); color: var(--accent); }
 
-  svg { width: 16px; height: 16px; }
+  /* 40px to look at, 44px to hit. */
+  &::after { content: ""; position: absolute; inset: -2px; }
+
+  svg { width: 17px; height: 17px; }
 }
 
 /* Theme toggle: sun and moon share one grid cell and cross-fade with a
    turn, showing the theme you would switch to (moon in light, sun in dark).
    The switch itself is a circle growing from this button (main.js). */
 .theme-toggle {
-  overflow: hidden;
-
   .theme-icon {
     grid-area: 1 / 1;
     transition: transform .45s var(--ease), opacity .3s var(--ease);
@@ -343,29 +427,95 @@ code, pre { font-family: var(--font-mono); }
 .theme-switching *::before,
 .theme-switching *::after { transition: none !important; }
 
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-
-.hamburger { display: none; }
-
-.mobile-nav {
+.hamburger {
   display: none;
-  border-bottom: 1px solid var(--border-soft);
-  background: var(--surface);
 
-  &.open { display: block; }
-
-  ul { list-style: none; padding: 8px 28px 14px; }
-
-  a {
-    display: block;
-    padding: 10px 0;
-    font-size: .95rem;
-    font-weight: 500;
-    color: var(--text);
-    border-bottom: 1px solid var(--border-soft);
+  /* Menu and close share one cell and swap with a quarter turn. */
+  svg {
+    grid-area: 1 / 1;
+    transition: transform .22s var(--ease), opacity .18s var(--ease);
   }
-  li:last-child a { border-bottom: none; }
+  .hamburger-close { opacity: 0; transform: rotate(-90deg) scale(.6); }
+
+  &[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    .hamburger-open { opacity: 0; transform: rotate(90deg) scale(.6); }
+    .hamburger-close { opacity: 1; transform: none; }
+  }
+}
+
+/* The phone menu drops down from under the sticky header, over the page, so
+   it opens where you are rather than at the top of the document. Height and
+   fade over 220ms; links follow 30ms apart (--i is set in the layout).
+   visibility keeps the closed links out of the tab order. */
+.mobile-nav { display: none; }
+
+@media (max-width: 720px) {
+  .mobile-nav {
+    position: fixed;
+    top: 58px;
+    left: 0;
+    right: 0;
+    z-index: 59;
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    transition: grid-template-rows .22s var(--ease), opacity .22s var(--ease), visibility 0s linear .22s;
+
+    &.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition: grid-template-rows .22s var(--ease), opacity .22s var(--ease), visibility 0s;
+    }
+
+    > ul { min-height: 0; overflow: hidden; list-style: none; padding: 0 20px; }
+    li:first-child { margin-top: 6px; }
+    li:last-child { margin-bottom: 12px; }
+
+    li {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity .18s var(--ease), transform .22s var(--ease);
+    }
+    &.open li {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--i, 0) * 30ms + 40ms);
+    }
+
+    a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 0 0 14px;
+      font-size: var(--fs-body);
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-soft);
+
+      &:hover { color: var(--text); }
+
+      /* Current page: a 2px accent bar at the left of the row. */
+      &.active {
+        color: var(--text);
+        &::before {
+          content: "";
+          position: absolute;
+          left: 0; top: 12px; bottom: 12px;
+          width: 2px;
+          border-radius: 2px;
+          background: var(--accent);
+        }
+      }
+    }
+    li:last-child a { border-bottom: none; }
+  }
 }
 
 /* ============================================================
@@ -574,7 +724,7 @@ code, pre { font-family: var(--font-mono); }
   font-size: .64rem;
   letter-spacing: .02em;
   color: var(--text-muted);
-  background: var(--bg-alt);
+  background: var(--chip-bg);
   border-radius: 999px;
   padding: 3px 10px;
 }
@@ -685,7 +835,7 @@ code, pre { font-family: var(--font-mono); }
   font-size: .66rem;
   letter-spacing: .02em;
   color: var(--text-muted);
-  background: var(--bg-alt);
+  background: var(--chip-bg);
   border-radius: var(--radius-sm);
   padding: 3px 9px;
   transition: all .18s var(--ease);
@@ -853,13 +1003,13 @@ code, pre { font-family: var(--font-mono); }
   margin-bottom: 36px;
 
   h1 {
-    font-size: clamp(1.9rem, 4vw, 2.6rem);
+    font-size: var(--fs-h1);
     letter-spacing: -.03em;
     margin: 14px 0 12px;
   }
 
   p {
-    font-size: 1rem;
+    font-size: var(--fs-body);
     color: var(--text-muted);
     max-width: 62ch;
   }
@@ -867,29 +1017,80 @@ code, pre { font-family: var(--font-mono); }
 
 .post-layout { padding-bottom: 40px; }
 
+/* Posts and projects start their title as far below the header as every
+   other page does; the breadcrumb sits in that space. */
 .post-header {
-  padding-bottom: 22px;
+  padding: 56px 0 22px;
   margin-bottom: 26px;
   border-bottom: 1px solid var(--border-soft);
 
   h1 {
-    font-size: clamp(1.75rem, 3.8vw, 2.4rem);
+    font-size: var(--fs-h1);
     letter-spacing: -.03em;
     margin-bottom: 14px;
   }
 }
 
+/* "Writing / Statistics", "Work / AI Lab": the way back up. */
+.breadcrumb {
+  margin-bottom: 14px;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  li + li::before {
+    content: "/";
+    margin: 0 .7em;
+    color: var(--text-faint);
+  }
+
+  a { color: var(--text-muted); &:hover { color: var(--accent); } }
+}
+
+/* Meta row: each item after the first carries its own separator, and the
+   row wraps between items, so a wrapped line never starts with a stray dot.
+   Use .meta-item spans for the items; a bare span still lays out. */
 .post-header-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   font-family: var(--font-mono);
-  font-size: .7rem;
+  font-size: var(--fs-meta);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--text-faint);
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    svg { width: 13px; height: 13px; flex-shrink: 0; }
+  }
+
+  .meta-item + .meta-item::before {
+    content: "·";
+    margin-right: 4px;
+    color: var(--text-faint);
+  }
 }
+
+/* Tag rows are flex wherever they appear (cards and the article layouts),
+   and a tag never breaks inside its pill. */
+.post-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { white-space: nowrap; }
 
 .post-content {
   font-size: 1.0125rem;
@@ -1369,10 +1570,20 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   svg { width: 15px; height: 15px; color: var(--text-faint); flex-shrink: 0; }
 }
 
+/* Keyboard focus on the Writing search shows on the whole bar (the input
+   itself drops its outline). */
+.search-bar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-line);
+}
+
+/* Footer: the site's links again, the outside links, and the feed. Each row
+   is a flex list whose items carry their own separator, so wrapping never
+   leaves a dot at the start of a line. */
 .site-footer {
   border-top: 1px solid var(--border-soft);
   margin-top: 40px;
-  padding: 30px 0;
+  padding: 28px 0 30px;
 
   .footer-inner {
     max-width: var(--wide);
@@ -1380,32 +1591,92 @@ a.post-category:hover { background: var(--accent); color: #fff; }
     padding: 0 28px;
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px 28px;
     font-family: var(--font-mono);
-    font-size: .7rem;
+    font-size: var(--fs-meta);
     letter-spacing: .04em;
     color: var(--text-faint);
 
     a { color: var(--text-muted); &:hover { color: var(--accent); } }
   }
+
+  .footer-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 0;
+    list-style: none;
+
+    li { display: inline-flex; align-items: center; }
+
+    li + li::before {
+      content: "·";
+      margin: 0 .65em;
+      color: var(--text-faint);
+    }
+
+    a { display: inline-flex; align-items: center; gap: 5px; padding: 3px 0; }
+    svg { width: 12px; height: 12px; }
+  }
+
+  .footer-nav { flex: 1 1 auto; display: flex; justify-content: center; }
 }
 
 /* ============================================================
    Reveal on scroll
    ============================================================ */
-.reveal {
+
+/* Hidden only under html.js, which the inline script in <head> sets before
+   first paint. Without JavaScript nothing here applies and every block is
+   simply there; if main.js never arrives, the head script drops .js again
+   after 2.5s.
+
+   Stagger: --i on an element delays it by 60ms a step (capped at 6 steps).
+   main.js sets it for blocks that come into view together, and on the
+   children of a revealed grid (.reveal-group). A template may set
+   style="--i: n" itself; that wins. Once the entrance has played, main.js adds
+   .reveal-done and these rules stop applying, so a card's own hover
+   transform and transitions work again. */
+.js .reveal:not(.reveal-done) {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity .6s var(--ease), transform .6s var(--ease);
+  transform: translateY(12px);
+  transition: opacity .42s var(--ease), transform .42s var(--ease);
+  transition-delay: calc(min(var(--i, 0), 6) * 60ms);
 
   &.is-visible { opacity: 1; transform: none; }
 }
 
+/* A grid reveals its children one by one instead of fading as a slab. */
+.js .reveal.reveal-group:not(.reveal-done) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+
+  > * {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .42s var(--ease), transform .42s var(--ease);
+    transition-delay: calc(min(var(--i, 0), 6) * 60ms);
+  }
+  &.is-visible > * { opacity: 1; transform: none; }
+}
+
+/* The section hairline grows out from the heading as the head arrives. */
+.js .reveal:not(.reveal-done) .sec-line {
+  transform: translateY(-4px) scaleX(0);
+  transition: transform .6s var(--ease) .12s;
+}
+.js .reveal.is-visible:not(.reveal-done) .sec-line { transform: translateY(-4px) scaleX(1); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  .reveal { opacity: 1; transform: none; }
+  *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; }
+  .js .reveal:not(.reveal-done),
+  .js .reveal.reveal-group:not(.reveal-done) > * { opacity: 1; transform: none; }
+  .js .reveal:not(.reveal-done) .sec-line { transform: translateY(-4px); }
+  @view-transition { navigation: none; }
 }
 
 /* ============================================================
@@ -1422,8 +1693,9 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   .nav-inner { padding: 0 20px; height: 58px; }
   .site-nav { display: none; }
   .hamburger { display: grid; }
-  .mobile-nav ul { padding: 8px 20px 14px; }
-  .footer-inner { padding: 0 20px; flex-direction: column; }
+  .site-footer .footer-inner { padding: 0 20px; flex-direction: column; gap: 12px; }
+  .site-footer .footer-nav { justify-content: flex-start; }
+  .post-header { padding-top: 36px; }
   .section { padding: 56px 0; }
   .feature-band { padding: 26px 22px; }
   .sec-head { flex-wrap: wrap; gap: 10px; .sec-line { display: none; } }

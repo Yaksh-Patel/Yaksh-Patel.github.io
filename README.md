@@ -187,7 +187,8 @@ Two things to keep in mind if you draw another:
 
 ### Math
 
-`$$ ... $$` for display, `$ ... $` for inline. Both work: kramdown 2.x converts
+MathJax loads only on pages that ask for it: add `math: true` to the post's
+front matter. `$$ ... $$` for display, `$ ... $` for inline. Both work: kramdown 2.x converts
 `$$..$$` into `\[..\]` (block) or `\(..\)` (inline), which is exactly what
 MathJax 3 reads, and it leaves single-`$` spans alone for MathJax to pick up via
 the `inlineMath` config in `_layouts/default.html`.

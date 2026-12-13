@@ -4,34 +4,53 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   {% seo %}
+  {% feed_meta %}
 
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/images/favicon.svg' | relative_url }}" />
   <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/images/apple-touch-icon.png' | relative_url }}" />
   <meta name="theme-color" content="#00786a" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0a0e10" media="(prefers-color-scheme: dark)" />
 
+  {%- comment -%}
+    Fonts are linked here, not @imported from the stylesheet, so the request
+    starts while the HTML is still parsing. Caveat is the handwriting face of
+    the hand-drawn sketches; it loads only on a page that has one (or that
+    sets `sketch: true`).
+  {%- endcomment %}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" />
+  {%- if page.sketch or content contains 'class="sketch-svg' %}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap" />
+  {%- endif %}
   <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}" />
 
   {%- comment -%}
-    Set the theme before first paint. Without this the page renders light and
-    then snaps to dark, which is worse than no dark mode at all.
-  {%- endcomment -%}
+    Before first paint: set the theme (without this the page renders light and
+    then snaps to dark), and mark the document `js`. Anything hidden until a
+    script animates it is hidden only under html.js, so with JavaScript off
+    the page is complete. If main.js has not started the reveal 2.5s later
+    (failed to load, threw), drop `js` again rather than leave blank space.
+  {%- endcomment %}
   <script>
     (function () {
+      var root = document.documentElement;
+      root.classList.add('js');
       try {
         var saved = localStorage.getItem('yaksh-theme');
         var dark = saved ? saved === 'dark'
                          : window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
+        root.setAttribute('data-theme', 'light');
       }
+      setTimeout(function () {
+        if (!root.classList.contains('reveal-ready')) root.classList.remove('js');
+      }, 2500);
     })();
   </script>
 
-  {% if site.mathjax %}
+  {% if page.math %}
   <script>
     MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
   </script>
@@ -40,6 +59,7 @@
 </head>
 
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 {% include icons.html %}
 
 <header class="site-header" id="siteHeader">
@@ -53,11 +73,20 @@
       </span>
     </a>
 
+    {%- comment -%}
+      A nav item is current on its own page (aria-current="page") and on any
+      page beneath it, so a post lights up Writing and a project lights up
+      Work (aria-current="true"). Home matches only itself. Shared with the
+      mobile menu below.
+    {%- endcomment -%}
     <nav aria-label="Primary">
       <ul class="site-nav">
         {% for item in site.nav_pages %}
+        {%- assign here = "" -%}
+        {%- if page.url == item.url -%}{%- assign here = "page" -%}
+        {%- else -%}{%- assign n = item.url | size -%}{%- assign head = page.url | slice: 0, n -%}{%- if item.url != "/" and head == item.url -%}{%- assign here = "true" -%}{%- endif -%}{%- endif -%}
         <li>
-          <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} class="active" aria-current="page"{% endif %}>{{ item.title }}</a>
+          <a href="{{ item.url | relative_url }}"{% if here != "" %} class="active" aria-current="{{ here }}"{% endif %}>{{ item.title }}</a>
         </li>
         {% endfor %}
       </ul>
@@ -68,8 +97,9 @@
         <svg class="theme-icon theme-icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
         <svg class="theme-icon theme-icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
       </button>
-      <button class="icon-btn hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
-        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <svg class="hamburger-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="hamburger-close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
     </div>
   </div>
@@ -78,12 +108,15 @@
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
   <ul>
     {% for item in site.nav_pages %}
-    <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a></li>
+    {%- assign here = "" -%}
+    {%- if page.url == item.url -%}{%- assign here = "page" -%}
+    {%- else -%}{%- assign n = item.url | size -%}{%- assign head = page.url | slice: 0, n -%}{%- if item.url != "/" and head == item.url -%}{%- assign here = "true" -%}{%- endif -%}{%- endif -%}
+    <li style="--i: {{ forloop.index0 }}"><a href="{{ item.url | relative_url }}"{% if here != "" %} class="active" aria-current="{{ here }}"{% endif %}>{{ item.title }}</a></li>
     {% endfor %}
   </ul>
 </nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
   {% if page.full_bleed %}
     {{ content }}
   {% else %}
@@ -96,11 +129,19 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <span>© {{ "now" | date: "%Y" }} {{ site.author.name }} · {{ site.author.location }}</span>
-    <span>
-      {% if site.author.github %}<a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">GitHub</a> · {% endif %}
-      {% if site.author.linkedin %}<a href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">LinkedIn</a> · {% endif %}
-      {% if site.author.email %}<a href="mailto:{{ site.author.email }}">Email</a>{% endif %}
-    </span>
+    <nav class="footer-nav" aria-label="Footer">
+      <ul class="footer-list">
+        {% for item in site.nav_pages %}
+        <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <ul class="footer-list">
+      {% if site.author.github %}<li><a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">GitHub</a></li>{% endif %}
+      {% if site.author.linkedin %}<li><a href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">LinkedIn</a></li>{% endif %}
+      {% if site.author.email %}<li><a href="mailto:{{ site.author.email }}">Email</a></li>{% endif %}
+      <li><a href="{{ '/feed.xml' | relative_url }}"><svg aria-hidden="true"><use href="#i-rss"/></svg>RSS</a></li>
+    </ul>
   </div>
 </footer>
 

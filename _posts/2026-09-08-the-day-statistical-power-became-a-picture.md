@@ -4,6 +4,7 @@ date: 2026-09-08
 categories: [statistics]
 tags: [experimentation, hypothesis-testing, power, a-b-testing]
 read_time: 7
+math: true
 excerpt: "One diagram of two overlapping curves, and four things I had been computing for years turned into things I could see."
 ---
 

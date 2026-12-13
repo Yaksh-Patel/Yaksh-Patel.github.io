@@ -66,31 +66,47 @@
     btn.addEventListener('click', function () { switchTheme(btn); });
   }
 
-  /* ---- Mobile nav ---------------------------------------------------- */
+  /* ---- Mobile nav ----------------------------------------------------
+     The button swaps to a close icon and label while the menu is open (CSS
+     keys the icon off aria-expanded). Closes on outside click, Escape (focus
+     goes back to the button), choosing a link, or growing past the phone
+     breakpoint. */
   function initNav() {
     var burger = document.getElementById('hamburger');
     var nav = document.getElementById('mobileNav');
     if (!burger || !nav) return;
 
+    function setOpen(open) {
+      nav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    function isOpen() { return nav.classList.contains('open'); }
+
     burger.addEventListener('click', function (e) {
       e.stopPropagation();
-      var open = nav.classList.toggle('open');
-      burger.setAttribute('aria-expanded', String(open));
+      setOpen(!isOpen());
+    });
+
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) setOpen(false);
     });
 
     document.addEventListener('click', function (e) {
-      if (!burger.contains(e.target) && !nav.contains(e.target)) {
-        nav.classList.remove('open');
-        burger.setAttribute('aria-expanded', 'false');
-      }
+      if (isOpen() && !burger.contains(e.target) && !nav.contains(e.target)) setOpen(false);
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') {
-        nav.classList.remove('open');
-        burger.setAttribute('aria-expanded', 'false');
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        burger.focus();
       }
     });
+
+    var wide = window.matchMedia('(min-width: 721px)');
+    var onWide = function () { if (wide.matches) setOpen(false); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide);
+    else if (wide.addListener) wide.addListener(onWide);
   }
 
   /* ---- Header hairline appears once scrolled ------------------------- */
@@ -104,27 +120,79 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
-  /* ---- Reveal on scroll --------------------------------------------- */
+  /* ---- Reveal on scroll ---------------------------------------------
+     .reveal blocks fade up as they enter the viewport. CSS hides them only
+     under html.js, so they are visible without JavaScript; adding
+     .reveal-ready tells the head script that this ran (otherwise it drops
+     .js after 2.5s).
+
+     Stagger, 60ms a step via --i, with no template changes needed:
+       - a .reveal that is a grid or list (REVEAL_GROUPS, or data-stagger)
+         becomes .reveal-group and its children get --i = 0, 1, 2 ...;
+       - .reveal blocks that enter the viewport in the same observer callback
+         get --i in the order they arrived, so a row of cards ripples while a
+         card scrolled into view on its own does not wait.
+     A --i set in the markup is left alone. Once the entrance has played the
+     block gets .reveal-done, which retires the reveal rules so the element's
+     own hover transitions and transforms apply again. */
+  var REVEAL_GROUPS = '.focus-grid, .topic-grid, .feature-stack, .skill-groups, .chip-set, [data-stagger]';
+  var REVEAL_MS = 420, STEP_MS = 60, MAX_STEP = 6;
+
+  function hasOwnIndex(el) {
+    return el.style.getPropertyValue('--i') !== '';
+  }
+
   function initReveal() {
-    var items = document.querySelectorAll('.reveal');
+    var items = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    root.classList.add('reveal-ready');
     if (!items.length) return;
+
+    items.forEach(function (el) {
+      if (!el.matches(REVEAL_GROUPS)) return;
+      el.classList.add('reveal-group');
+      Array.prototype.forEach.call(el.children, function (child, i) {
+        if (!hasOwnIndex(child)) child.style.setProperty('--i', i);
+      });
+    });
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || !('IntersectionObserver' in window)) {
-      items.forEach(function (el) { el.classList.add('is-visible'); });
+      items.forEach(function (el) { el.classList.add('is-visible', 'reveal-done'); });
       return;
     }
 
+    function show(el, step) {
+      var group = el.classList.contains('reveal-group');
+      if (!group && !hasOwnIndex(el)) el.style.setProperty('--i', step);
+      el.classList.add('is-visible');
+      var last = group ? el.children.length - 1 : parseInt(el.style.getPropertyValue('--i'), 10) || 0;
+      setTimeout(function () { el.classList.add('reveal-done'); },
+        REVEAL_MS + Math.min(last, MAX_STEP) * STEP_MS + 120);
+    }
+
     var obs = new IntersectionObserver(function (entries) {
+      var step = 0;
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          obs.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        show(entry.target, step++);
+        obs.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
     items.forEach(function (el) { obs.observe(el); });
+
+    /* Safety net: whatever should have been seen by now (in or above the
+       viewport) but was not revealed, show. Blocks further down still wait
+       for the scroll. */
+    setTimeout(function () {
+      items.forEach(function (el) {
+        if (el.classList.contains('is-visible')) return;
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          obs.unobserve(el);
+          show(el, 0);
+        }
+      });
+    }, 2500);
   }
 
   /* ---- Writing filters: search + topic + year -------------------------

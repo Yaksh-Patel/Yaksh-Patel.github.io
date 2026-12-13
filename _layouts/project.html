@@ -12,6 +12,13 @@ layout: default
 
 <article class="post-layout">
   <header class="post-header">
+    {%- comment -%} Breadcrumb: the Work page splits on ai_assisted, so does this. {%- endcomment %}
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/projects/' | relative_url }}">Work</a></li>
+        <li>{% if page.ai_assisted %}AI Lab{% else %}Applied ML{% endif %}</li>
+      </ol>
+    </nav>
     <h1>{{ page.title }}{% if page.ai_assisted %} <span class="badge-ai badge-ai--lg" title="Built with AI coding tools, directed by me">AI-built</span>{% endif %}</h1>
     <div class="post-header-meta">
       {% if page.date %}<span>📅 {{ page.date | date: "%B %Y" }}</span>{% endif %}

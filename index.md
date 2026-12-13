@@ -52,7 +52,11 @@ full_bleed: true
 
       <div class="hero-portrait">
         {% if site.author.avatar %}
-        <img src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" />
+        <img src="{{ '/assets/images/avatar-352.jpg' | relative_url }}"
+             srcset="{{ '/assets/images/avatar-352.jpg' | relative_url }} 352w, {{ '/assets/images/avatar-704.jpg' | relative_url }} 704w"
+             sizes="(max-width: 900px) 132px, 176px"
+             width="176" height="208" fetchpriority="high"
+             alt="{{ site.author.name }}" />
         {% else %}
         <div class="portrait-fallback">🧑‍💻</div>
         {% endif %}
