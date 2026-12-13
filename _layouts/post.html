@@ -17,16 +17,23 @@ layout: default
       </ol>
     </nav>
     <h1>{{ page.title }}</h1>
+    {%- comment -%}
+      No literal separators: the items are spaced by the row's gap, so a
+      wrapped line on a phone never starts with a stray dot.
+    {%- endcomment -%}
+    {%- assign topic_slugs = site.topics | map: "slug" %}
     <div class="post-header-meta">
-      <span>📅 {{ page.date | date: "%B %-d, %Y" }}</span>
-      {% if page.categories %}
-      <span>·</span>
+      <span class="meta-item"><svg class="meta-icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time></span>
       {% for cat in page.categories %}
-      <span class="post-category">{{ cat }}</span>
+        {%- if topic_slugs contains cat -%}
+          {% assign topic = site.topics | where: "slug", cat | first %}
+          <a class="post-category" href="{{ '/blog/topics/' | append: cat | append: '/' | relative_url }}">{{ topic.label }}</a>
+        {%- else -%}
+          <span class="post-category">{{ cat }}</span>
+        {%- endif -%}
       {% endfor %}
-      {% endif %}
       {% if page.read_time %}
-      <span>· ⏱ {{ page.read_time }} min read</span>
+      <span class="meta-item"><svg class="meta-icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>{{ page.read_time }} min read</span>
       {% endif %}
     </div>
   </header>
@@ -43,4 +50,6 @@ layout: default
     {% endfor %}
   </div>
   {% endif %}
+
+  {% include page-end.html %}
 </article>

@@ -1,17 +1,56 @@
 {%- comment -%}
-  The topic index: one card per entry in site.topics, linking to its own page.
-  `current` (a slug) marks one as the page you are on, and turns the rest into
-  a "read something else" row.
+  The topic index, built from site.topics.
+
+  Only topics that have posts are offered as somewhere to go: an empty topic
+  never gets a card, a "nothing yet" count or a "Read" link. Its page still
+  exists (blog/topics/), it is just not advertised.
+
+  Parameters:
+    exclude     a slug to leave out (the topic page you are on)
+    as          "line" renders one quiet sentence instead of the card grid:
+                topics with posts as links, then, when `show_empty` is true,
+                the empty ones as plain text ("Also reading towards ...")
+    show_empty  only for as="line"; default false
 {%- endcomment -%}
-<div class="topic-grid">
-  {% for topic in site.topics %}
-    {% assign n = site.posts | where_exp: "p", "p.categories contains topic.slug" | size %}
-    <a class="topic-card{% if include.current == topic.slug %} is-current{% endif %}"
-       href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">
-      <span class="topic-count">{% if n == 0 %}nothing yet{% else %}{{ n }} {% if n == 1 %}note{% else %}notes{% endif %}{% endif %}</span>
+{%- assign tn_shown = 0 -%}
+{%- assign tn_empty = "" -%}
+{%- capture tn_items -%}
+  {%- for topic in site.topics -%}
+    {%- if include.exclude == topic.slug -%}{%- continue -%}{%- endif -%}
+    {%- assign n = site.posts | where_exp: "p", "p.categories contains topic.slug" | size -%}
+    {%- if n == 0 -%}
+      {%- assign tn_empty = tn_empty | append: topic.label | append: "|" -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign tn_shown = tn_shown | plus: 1 -%}
+    {%- if include.as == "line" -%}
+      <a href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.label }}<span class="topic-line-n">{{ n }}</span></a>
+    {%- else -%}
+    <a class="topic-card" href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">
+      <span class="topic-count">{{ n }} {% if n == 1 %}note{% else %}notes{% endif %}</span>
       <h3>{{ topic.label }}</h3>
       <p>{{ topic.blurb }}</p>
-      <span class="topic-go">{% if include.current == topic.slug %}You are here{% else %}Read <svg aria-hidden="true"><use href="#i-arrow"/></svg>{% endif %}</span>
+      <span class="topic-go">Read <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>
     </a>
-  {% endfor %}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign tn_empty_list = tn_empty | split: "|" -%}
+
+{%- if include.as == "line" -%}
+{%- if tn_shown > 0 or include.show_empty and tn_empty_list.size > 0 -%}
+<p class="topic-line">
+  {%- if tn_shown > 0 -%}
+  <span class="topic-line-group"><span class="topic-line-label">Filed under</span> {{ tn_items }}</span>
+  {%- endif -%}
+  {%- if include.show_empty and tn_empty_list.size > 0 -%}
+  {%- if tn_shown > 0 %} <span class="topic-line-sep" aria-hidden="true">/</span> {% endif -%}
+  <span class="topic-line-group"><span class="topic-line-label">Also reading towards</span> <span class="topic-line-quiet">{{ tn_empty_list | join: " · " }}</span></span>
+  {%- endif -%}
+</p>
+{%- endif -%}
+{%- elsif tn_shown > 0 -%}
+<div class="topic-grid">
+  {{ tn_items }}
 </div>
+{%- endif -%}

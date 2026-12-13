@@ -6,6 +6,8 @@ tags: [experimentation, hypothesis-testing, power, a-b-testing]
 read_time: 7
 math: true
 excerpt: "One diagram of two overlapping curves, and four things I had been computing for years turned into things I could see."
+card_include: diagram-power-curves.html   # sketch thumbnail on the post card
+card_viewbox: "0 26 880 440"               # frame the curves and their labels, drop the footnotes
 ---
 
 I have run power calculations for years. Plug in the baseline, plug in the minimum

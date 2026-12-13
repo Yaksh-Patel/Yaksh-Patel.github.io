@@ -1131,25 +1131,39 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   &:hover, &:focus-within { border-left-color: var(--accent); }
 }
 
+/* Post card. The title link's ::after stretches over the whole card, so the
+   card that lifts on hover is also the thing you click; the topic pill is
+   the one inner link and sits above that layer. Keyboard focus on the title
+   gives the card the same border as hover. */
 .post-card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 22px 24px;
   transition: border-color .2s var(--ease), transform .2s var(--ease);
 
-  &:hover { border-color: var(--accent); transform: translateY(-2px); }
+  &:hover,
+  &:focus-within { border-color: var(--accent); transform: translateY(-2px); }
 
   h3 {
     font-size: 1.06rem;
     margin: 8px 0 8px;
-    a { color: var(--text); &:hover { color: var(--accent); } }
+    a {
+      color: var(--text);
+      &:hover { color: var(--accent); }
+      &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+    }
   }
+  &:hover h3 a { color: var(--accent); }
+
+  a.post-category { position: relative; z-index: 1; }
 
   .post-meta {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 6px 10px;
     font-family: var(--font-mono);
     font-size: .68rem;
     letter-spacing: .06em;
@@ -1164,6 +1178,53 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   }
 
   .post-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+}
+
+/* Feature layout: a post with `card_image` / `card_include` carries its
+   sketch at the right, on the same eggshell ground as .sketch-frame (it does
+   not invert with the theme). The thumbnail is decorative; the crop comes
+   from preserveAspectRatio="… slice" on the SVG or object-fit on an image. */
+.post-card--feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  gap: 28px;
+  align-items: stretch;
+
+  .post-card-body { align-self: center; padding: 6px 0; }
+}
+
+.post-card-thumb {
+  position: relative;
+  min-height: 215px;
+  overflow: hidden;
+  background: #f5efdf;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+
+  svg, img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .24s var(--ease);
+  }
+}
+
+.post-card--feature:hover .post-card-thumb,
+.post-card--feature:focus-within .post-card-thumb {
+  svg, img { transform: scale(1.02); }
+}
+
+[data-theme="dark"] .post-card-thumb { filter: brightness(.9) saturate(.94); }
+
+@media (max-width: 720px) {
+  .post-card--feature {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    .post-card-body { padding: 0; }
+  }
+  .post-card-thumb { order: -1; min-height: 0; aspect-ratio: 2 / 1; }
 }
 
 .post-category {
@@ -1911,15 +1972,65 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   }
 
   &:hover .topic-go svg { transform: translateX(3px); }
+}
 
-  /* The topic you are already reading stays in the grid, but stops
-     advertising itself as somewhere to go. */
-  &.is-current {
-    background: var(--accent-soft);
-    border-color: var(--accent-line);
-    &:hover { transform: none; border-color: var(--accent-line); }
-    .topic-go { color: var(--text-faint); }
+/* While the archive is short (blog/index.html `compact_until`), topics are
+   one quiet line under the posts instead of a grid of cards: the ones with
+   posts as links, the rest named but not linked. */
+.topic-line {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  font-size: var(--fs-small, .875rem);
+  line-height: 1.9;
+  color: var(--text-muted);
+
+  a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    margin-right: 10px;
+    font-weight: 500;
   }
+}
+
+.topic-line-label {
+  margin-right: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.topic-line-n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  color: var(--text-muted);
+}
+
+.topic-line-sep { margin: 0 12px 0 2px; color: var(--border); }
+.topic-line-label { white-space: nowrap; }
+
+.topic-more {
+  margin-top: 26px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  letter-spacing: .04em;
+
+  a { display: inline-flex; align-items: center; gap: 6px; }
+  svg { width: 13px; height: 13px; }
+}
+
+/* Post meta row: icon + value pairs (the row itself is styled with the
+   article shell). */
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+
+  .meta-icon { flex-shrink: 0; color: var(--text-muted); }
 }
 
 /* ---- Filter bar: search, topic, year ---- */
@@ -2069,6 +2180,12 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   &:hover { color: var(--accent-hover); }
 }
 
+@media (max-width: 720px) {
+  .topic-line-group { display: block; }
+  .topic-line-group + .topic-line-group { margin-top: 6px; }
+  .topic-line-sep { display: none; }
+}
+
 /* ============================================================
    Hand-drawn sketches inside a post
    ============================================================ */
@@ -2126,6 +2243,191 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   width: min(100vw - 44px, 1000px);
   margin-left: 50%;
   transform: translateX(-50%);
+}
+
+/* ---- Scroll cue for wide sketches and code ----
+   main.js (initScrollCues) wraps each .sketch-frame and article <pre> in
+   .scroll-cue and, while the content is wider than its frame, adds
+   .is-scrollable: a fade at the right edge, in the frame's own colour, that
+   goes away once the reader reaches the end (.is-end). On touch / narrow
+   screens a one-time "swipe" hint sits under the first frames until the
+   reader has scrolled one. Without JavaScript none of this exists and the
+   frames simply scroll. */
+.scroll-cue {
+  position: relative;
+  --cue-bg: var(--code-bg);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 28px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: linear-gradient(to right, transparent, var(--cue-bg) 85%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .2s var(--ease);
+  }
+
+  &.is-scrollable:not(.is-end)::after { opacity: 1; }
+}
+
+.scroll-cue--sketch { --cue-bg: #f5efdf; }
+[data-theme="dark"] .scroll-cue--sketch::after { filter: brightness(.9) saturate(.94); }
+
+.post-content .scroll-cue > pre,
+.sketch .scroll-cue > .sketch-frame { margin: 0; }
+
+.scroll-hint {
+  display: none;
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--text-muted);
+  transition: opacity .32s var(--ease);
+
+  &.is-done { opacity: 0; }
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .scroll-cue.is-scrollable + .scroll-hint { display: block; }
+}
+
+/* ============================================================
+   Page end: author line + next / previous (posts and projects)
+   ============================================================ */
+.page-end {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.page-end-author {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-end-portrait {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.page-end-who { flex: 1; min-width: 0; }
+
+.page-end-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-family: var(--font-display);
+  font-size: var(--fs-body, 1rem);
+  font-weight: 600;
+
+  a { color: var(--text); &:hover { color: var(--accent); } }
+}
+
+.page-end-aff {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  font-weight: 400;
+  letter-spacing: .02em;
+  color: var(--text-muted);
+
+  span { white-space: nowrap; }
+}
+
+.page-end-line {
+  margin-top: 3px;
+  font-size: var(--fs-small, .875rem);
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.page-end-links { display: flex; gap: 8px; flex-shrink: 0; }
+
+.page-end-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta, .75rem);
+  letter-spacing: .02em;
+  color: var(--text-muted);
+  transition: color .18s var(--ease), border-color .18s var(--ease);
+
+  svg { width: 14px; height: 14px; }
+  &:hover { color: var(--accent); border-color: var(--accent); }
+}
+
+.page-end-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.end-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  transition: border-color .2s var(--ease), transform .2s var(--ease);
+
+  &:hover, &:focus-visible { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+  &:hover .end-title { color: var(--accent); }
+}
+
+.end-card--next { text-align: right; align-items: flex-end; }
+
+.end-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label, .6875rem);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.end-arrow { width: 13px; height: 13px; transition: transform .18s var(--ease); }
+.end-arrow--back { transform: scaleX(-1); }
+.end-card:hover .end-arrow { transform: translateX(3px); }
+.end-card:hover .end-arrow--back { transform: scaleX(-1) translateX(3px); }
+
+.end-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3, 1.125rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  transition: color .18s var(--ease);
+}
+
+@media (max-width: 720px) {
+  .page-end-author { flex-wrap: wrap; align-items: flex-start; }
+  .page-end-who { flex-basis: calc(100% - 72px); }
+  .page-end-links { flex-basis: 100%; padding-left: 72px; }
+  .page-end-nav { grid-template-columns: 1fr; }
+  .end-card--next { text-align: left; align-items: flex-start; }
 }
 
 /* ============================================================

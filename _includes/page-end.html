@@ -1,0 +1,106 @@
+{%- comment -%}
+  The closing block of a post or a project page: who wrote it, how to reach
+  him, and somewhere to go next. A reader who lands here from a shared link
+  should not hit a dead end.
+
+  Identity comes from _config.yml (author.*, hero.affiliations); nothing here
+  is written twice.
+
+  Next/previous:
+    posts     Jekyll's page.previous (older) / page.next (newer). A missing
+              side becomes "More writing"; with no neighbours at all, the
+              second slot points to the open resources instead.
+    projects  The Work page's order: by `weight` once every project has one,
+              otherwise Applied ML then AI Lab, newest first in each. The ends
+              of the list become "More work".
+{%- endcomment -%}
+{%- assign pe_avatar = site.author.avatar | default: "" | strip -%}
+{%- assign pe_prev = nil -%}
+{%- assign pe_next = nil -%}
+
+{%- if page.collection == "projects" -%}
+  {%- assign pe_weighted = site.projects | where_exp: "p", "p.weight" -%}
+  {%- if pe_weighted.size == site.projects.size -%}
+    {%- assign pe_list = site.projects | sort: "weight" -%}
+  {%- else -%}
+    {%- assign pe_by_date = site.projects | sort: "date" | reverse -%}
+    {%- assign pe_work = pe_by_date | where_exp: "p", "p.ai_assisted != true" -%}
+    {%- assign pe_lab = pe_by_date | where_exp: "p", "p.ai_assisted == true" -%}
+    {%- assign pe_list = pe_work | concat: pe_lab -%}
+  {%- endif -%}
+  {%- for p in pe_list -%}
+    {%- if p.url == page.url -%}
+      {%- assign pe_i = forloop.index0 -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if pe_i > 0 -%}{%- assign pe_j = pe_i | minus: 1 -%}{%- assign pe_prev = pe_list[pe_j] -%}{%- endif -%}
+  {%- assign pe_j = pe_i | plus: 1 -%}
+  {%- if pe_j < pe_list.size -%}{%- assign pe_next = pe_list[pe_j] -%}{%- endif -%}
+  {%- assign pe_more_url = "/projects/" -%}
+  {%- assign pe_more_label = "More work" -%}
+  {%- assign pe_more_title = "Systems, models, and experiments" -%}
+{%- else -%}
+  {%- assign pe_prev = page.previous -%}
+  {%- assign pe_next = page.next -%}
+  {%- assign pe_more_url = "/blog/" -%}
+  {%- assign pe_more_label = "More writing" -%}
+  {%- assign pe_more_title = "Notes from what I’m reading" -%}
+{%- endif -%}
+
+<footer class="page-end">
+  <div class="page-end-author">
+    {%- if pe_avatar != "" %}
+    <img class="page-end-portrait" src="{{ '/assets/images/avatar-352.jpg' | relative_url }}" alt="{{ site.author.name }}" width="56" height="56" loading="lazy" decoding="async">
+    {%- endif %}
+    <div class="page-end-who">
+      <p class="page-end-name"><a href="{{ '/about/' | relative_url }}">{{ site.author.name }}</a>{% if site.hero.affiliations %}<span class="page-end-aff">{% assign pe_affs = site.hero.affiliations | split: " · " %}{% for a in pe_affs %}<span>{{ a }}</span>{% unless forloop.last %} · {% endunless %}{% endfor %}</span>{% endif %}</p>
+      <p class="page-end-line">{{ site.author.bio | strip }}</p>
+    </div>
+    <div class="page-end-links">
+      {%- if site.author.linkedin %}
+      <a class="page-end-link" href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+      {%- endif %}
+      {%- if site.author.email %}
+      <a class="page-end-link" href="mailto:{{ site.author.email }}"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email</a>
+      {%- endif %}
+    </div>
+  </div>
+
+  <nav class="page-end-nav" aria-label="Keep reading">
+    {%- if pe_prev %}
+    <a class="end-card" href="{{ pe_prev.url | relative_url }}" rel="prev">
+      <span class="end-label"><svg class="end-arrow end-arrow--back" aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
+      <span class="end-title">{{ pe_prev.title }}</span>
+    </a>
+    {%- else %}
+    <a class="end-card" href="{{ pe_more_url | relative_url }}">
+      <span class="end-label">{{ pe_more_label }}</span>
+      <span class="end-title">{{ pe_more_title }}</span>
+    </a>
+    {%- endif %}
+
+    {%- if pe_next %}
+    <a class="end-card end-card--next" href="{{ pe_next.url | relative_url }}" rel="next">
+      <span class="end-label">Next<svg class="end-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="end-title">{{ pe_next.title }}</span>
+    </a>
+    {%- elsif pe_prev %}
+    <a class="end-card end-card--next" href="{{ pe_more_url | relative_url }}">
+      <span class="end-label">{{ pe_more_label }}<svg class="end-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="end-title">{{ pe_more_title }}</span>
+    </a>
+    {%- elsif page.collection == "projects" %}
+    {%- comment -%} A one-project collection: the first slot already says "More work". {%- endcomment -%}
+    <a class="end-card end-card--next" href="{{ '/blog/' | relative_url }}">
+      <span class="end-label">Writing<svg class="end-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="end-title">Notes from what I’m reading</span>
+    </a>
+    {%- else %}
+    <a class="end-card end-card--next" href="{{ '/resources/' | relative_url }}">
+      <span class="end-label">Resources<svg class="end-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="end-title">Open study resources</span>
+    </a>
+    {%- endif %}
+  </nav>
+</footer>

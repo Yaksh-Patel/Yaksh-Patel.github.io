@@ -332,6 +332,80 @@
     if (!heroShouldAnimate()) hero.classList.add('hero-static');
   }
 
+  /* ---- Scroll cue on wide sketches and code ----------------------------
+     A sketch keeps a minimum width on phones and a code block keeps its
+     lines, so both scroll sideways inside their frame -- with nothing to say
+     so. Each frame gets a wrapper whose right-edge fade shows while there is
+     more to the right, and, on touch / narrow screens, a "swipe" hint under
+     it until the reader scrolls one (remembered for the session). Scrollable
+     frames also become focusable regions, so arrow keys can scroll them. */
+  var SWIPED_KEY = 'yaksh-swiped';
+
+  function initScrollCues() {
+    var frames = document.querySelectorAll('.sketch-frame, .post-content pre');
+    if (!frames.length) return;
+
+    var swiped = false;
+    try { swiped = sessionStorage.getItem(SWIPED_KEY) === '1'; } catch (e) {}
+
+    var cues = [];
+    Array.prototype.forEach.call(frames, function (el) {
+      var isSketch = el.classList.contains('sketch-frame');
+      var wrap = document.createElement('div');
+      wrap.className = 'scroll-cue' + (isSketch ? ' scroll-cue--sketch' : '');
+      el.parentNode.insertBefore(wrap, el);
+      wrap.appendChild(el);
+
+      var hint = null;
+      if (!swiped) {
+        hint = document.createElement('p');
+        hint.className = 'scroll-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.textContent = '\u2190 swipe \u2192';
+        wrap.parentNode.insertBefore(hint, wrap.nextSibling);
+      }
+
+      function update() {
+        var scrollable = el.scrollWidth > el.clientWidth + 1;
+        wrap.classList.toggle('is-scrollable', scrollable);
+        wrap.classList.toggle('is-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+        if (scrollable) {
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('role', 'region');
+          el.setAttribute('aria-label', (isSketch ? 'Diagram' : 'Code') + ', scrolls sideways');
+        } else if (el.getAttribute('role') === 'region') {
+          el.removeAttribute('tabindex');
+          el.removeAttribute('role');
+          el.removeAttribute('aria-label');
+        }
+      }
+
+      el.addEventListener('scroll', function () {
+        update();
+        if (el.scrollLeft > 4) {
+          try { sessionStorage.setItem(SWIPED_KEY, '1'); } catch (e) {}
+          document.querySelectorAll('.scroll-hint').forEach(function (h) {
+            h.classList.add('is-done');
+            setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 340);
+          });
+        }
+      }, { passive: true });
+
+      cues.push(update);
+      update();
+    });
+
+    /* Fonts and MathJax can change widths after load. */
+    var pending = false;
+    function updateAll() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; cues.forEach(function (fn) { fn(); }); });
+    }
+    window.addEventListener('resize', updateAll, { passive: true });
+    window.addEventListener('load', updateAll);
+  }
+
   /* ---- Tenure ---------------------------------------------------------
      The hero states years of experience, counted from the start date on the
      element and rounded DOWN to the nearest half year: 3, 3.5, 4, 4.5 ...
@@ -394,5 +468,6 @@
     initTenure();
     initReveal();
     initWritingFilters();
+    initScrollCues();
   });
 })();

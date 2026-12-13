@@ -5,6 +5,15 @@ permalink: /blog/
 description: >
   Notes from what I read — machine learning and production systems, but also
   statistics, mathematics, psychology and philosophy.
+
+# The layout follows the size of the archive. Below `compact_until` posts the
+# page leads with the posts (the newest carries its sketch if it has one), has
+# no filter bar, and lists topics as one quiet line. From `compact_until` on,
+# the full archive returns: filters, year headings, then the topic cards.
+# Topic pages read the same number.
+compact_until: 6
+# Whether topics with no posts are named (unlinked) in the quiet line.
+show_empty_topics: true
 ---
 
 <div class="page-header">
@@ -12,19 +21,12 @@ description: >
   <h1>Notes from what I&rsquo;m reading</h1>
   <p>Machine learning and the systems around it are the day job, so a lot of this is that.
      But the reading has never stayed in one lane — statistics, mathematics, psychology,
-     philosophy — and the notes follow the reading. Everything is dated; pick a topic or a
-     year, or search the lot.</p>
+     philosophy — and the notes follow the reading.</p>
 </div>
 
-{% if site.posts.size > 0 %}
+{% if site.posts.size >= page.compact_until %}
 
 <div class="sec-head sec-head--sub">
-  <h2>By topic</h2>
-  <span class="sec-line"></span>
-</div>
-{% include topic-nav.html %}
-
-<div class="sec-head sec-head--sub sec-head--spaced">
   <h2>Everything, newest first</h2>
   <span class="sec-line"></span>
 </div>
@@ -37,6 +39,20 @@ description: >
 {% endcomment %}
 {% include writing-toolbar.html posts=site.posts %}
 {% include post-archive.html posts=site.posts %}
+
+<div class="sec-head sec-head--sub sec-head--spaced">
+  <h2>By topic</h2>
+  <span class="sec-line"></span>
+</div>
+{% include topic-nav.html %}
+
+{% elsif site.posts.size > 0 %}
+
+<div class="card-list writing-list">
+  {% for post in site.posts %}{% include post-card.html post=post %}{% endfor %}
+</div>
+
+{% include topic-nav.html as="line" show_empty=page.show_empty_topics %}
 
 {% else %}
 <div class="empty-state">

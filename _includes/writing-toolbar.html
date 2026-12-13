@@ -4,7 +4,10 @@
   mirrored into the query string so a filtered view can be linked.
 
   Pass `posts`. Pass `topic` (a slug) on a topic page to drop the topic row,
-  since the page itself is already the topic filter.
+  since the page itself is already the topic filter. Topics with no posts get
+  no chip: a disabled chip is a control that does nothing.
+
+  Only rendered once there are `compact_until` posts (blog/index.html).
 {%- endcomment -%}
 {% assign tb_posts = include.posts %}
 {% assign tb_years = tb_posts | group_by_exp: "p", "p.date | date: '%Y'" %}
@@ -25,7 +28,8 @@
       <button type="button" class="chip-btn is-active" data-topic="">All</button>
       {% for topic in site.topics %}
         {% assign n = tb_posts | where_exp: "p", "p.categories contains topic.slug" | size %}
-        <button type="button" class="chip-btn" data-topic="{{ topic.slug }}"{% if n == 0 %} disabled title="No notes filed here yet"{% endif %}>
+        {% if n == 0 %}{% continue %}{% endif %}
+        <button type="button" class="chip-btn" data-topic="{{ topic.slug }}">
           {{ topic.label }}<span class="chip-num">{{ n }}</span>
         </button>
       {% endfor %}

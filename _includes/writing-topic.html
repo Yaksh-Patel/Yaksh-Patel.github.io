@@ -2,10 +2,16 @@
   The body of a single topic page. Every file in blog/topics/ is front matter
   plus one include of this file, so all topic pages stay identical by
   construction. `page.topic` is the slug it filters on.
+
+  Like /blog/, the search and year filters only appear once there is enough
+  to filter (`compact_until` in blog/index.html's front matter, default 6);
+  until then the posts are a plain list.
 {%- endcomment -%}
 {% assign topic_slug = page.topic %}
 {% assign topic = site.topics | where: "slug", topic_slug | first %}
 {% assign topic_posts = site.posts | where_exp: "p", "p.categories contains topic_slug" %}
+{% assign blog_index = site.pages | where: "url", "/blog/" | first %}
+{% assign compact_until = blog_index.compact_until | default: 6 %}
 
 <div class="page-header">
   <span class="eyebrow"><a href="{{ '/blog/' | relative_url }}">Writing</a> / {{ topic.label }}</span>
@@ -13,9 +19,13 @@
   <p>{{ topic.blurb }}</p>
 </div>
 
-{% if topic_posts.size > 0 %}
+{% if topic_posts.size >= compact_until %}
   {% include writing-toolbar.html posts=topic_posts topic=page.topic %}
   {% include post-archive.html posts=topic_posts %}
+{% elsif topic_posts.size > 0 %}
+  <div class="card-list">
+    {% for post in topic_posts %}{% include post-card.html post=post %}{% endfor %}
+  </div>
 {% else %}
 <div class="empty-state">
   <p>Nothing filed under {{ topic.label }} yet — it is on the reading list, not the written list.</p>
@@ -23,9 +33,21 @@
 </div>
 {% endif %}
 
-<div class="sec-head sec-head--sub">
+{%- comment -%} Count the other topics that have posts; with none, there is no grid to head. {%- endcomment -%}
+{% assign other_topics = 0 %}
+{% for t in site.topics %}
+  {% if t.slug == topic_slug %}{% continue %}{% endif %}
+  {% assign tn = site.posts | where_exp: "p", "p.categories contains t.slug" | size %}
+  {% if tn > 0 %}{% assign other_topics = other_topics | plus: 1 %}{% endif %}
+{% endfor %}
+
+{% if other_topics > 0 %}
+<div class="sec-head sec-head--sub sec-head--spaced">
   <h2>Other topics</h2>
   <span class="sec-line"></span>
   <a class="sec-more" href="{{ '/blog/' | relative_url }}">Everything →</a>
 </div>
-{% include topic-nav.html current=page.topic %}
+{% include topic-nav.html exclude=page.topic %}
+{% elsif topic_posts.size > 0 %}
+<p class="topic-more"><a href="{{ '/blog/' | relative_url }}">Everything I have written <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+{% endif %}
