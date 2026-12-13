@@ -179,13 +179,23 @@ resources:
   - id: "sql-atlas"
     title: "SQL Atlas"
     url: "https://yaksh-patel.github.io/sql-atlas/"
-    count: 107
+    count: 109
     unit: "problems"
     tiles:
       - value: "Postgres"
         label: "runs in your browser"
       - value: "Hidden tests"
         label: "NULLs, ties, duplicates, dates"
+  - id: "case-atlas"
+    title: "Case Atlas"
+    url: "https://yaksh-patel.github.io/case-atlas/"
+    count: 15
+    unit: "cases"
+    tiles:
+      - value: "5 case types"
+        label: "diagnose, test, tune, design, size"
+      - value: "Phone + desktop"
+        label: "no sign-up"
 
 # ----- JEKYLL BUILD -----
 sass:

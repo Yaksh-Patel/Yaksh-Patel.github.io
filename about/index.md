@@ -127,7 +127,9 @@ permalink: /about/
   <a href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">ML Atlas</a>,
   an open {{ ml.count }}-topic ML/DS study guide that covers everything from linear algebra to the LLM era, and
   <a href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">SQL Atlas</a>,
-  a free set of SQL interview problems graded in the browser.
+  a free set of SQL interview problems graded in the browser, and
+  <a href="https://yaksh-patel.github.io/case-atlas/" target="_blank" rel="noopener">Case Atlas</a>,
+  business and analytics cases worked on data that always adds up.
 </p>
 </div>
 

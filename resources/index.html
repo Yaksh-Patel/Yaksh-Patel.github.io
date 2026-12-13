@@ -8,12 +8,13 @@ permalink: /resources/
   <span class="eyebrow">Resources</span>
   <h1>Open study resources</h1>
   <p>Free sites I build and keep up to date for interview preparation and everyday revision.
-     No sign-up, nothing to install, and more on the way.</p>
+     The three Atlases work as one path: learn the ideas in ML Atlas, practise queries in SQL Atlas,
+     then apply both to business cases in Case Atlas. No sign-up, nothing to install, and more on the way.</p>
 </div>
 
 <div class="sec-head reveal">
   <span class="sec-index">01</span>
-  <h2>Study &amp; practice</h2>
+  <h2>The Atlas series</h2>
   <span class="sec-line"></span>
 </div>
 
@@ -25,11 +26,12 @@ permalink: /resources/
 {%- endcomment -%}
 {% assign ml = site.resources | where: "id", "ml-atlas" | first %}
 {% assign sql = site.resources | where: "id", "sql-atlas" | first %}
+{% assign cas = site.resources | where: "id", "case-atlas" | first %}
 
 <div class="feature-stack" style="margin-bottom:56px;">
   <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
-      <span class="eyebrow">Free · Always open</span>
+      <span class="eyebrow">Step 1 · Learn · Free</span>
       <h3>{{ ml.title }}</h3>
       <p>
         {{ ml.count }} {{ ml.unit }} spanning linear algebra, classical ML, neural networks, deep learning
@@ -57,7 +59,7 @@ permalink: /resources/
 
   <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
-      <span class="eyebrow">Free · Always open</span>
+      <span class="eyebrow">Step 2 · Practise · Free</span>
       <h3>{{ sql.title }}</h3>
       <p>
         {{ sql.count }} interview-style PostgreSQL {{ sql.unit }}, graded in the browser against hidden test data
@@ -81,6 +83,35 @@ permalink: /resources/
              alt="A SQL Atlas problem workspace: the problem statement on the left, a PostgreSQL query in the editor on the right, and below it the result table with a note that it matches the expected output." />
         <img class="shot shot--dark" src="{{ '/assets/images/resources/sql-atlas-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
              alt="A SQL Atlas problem workspace: the problem statement on the left, a PostgreSQL query in the editor on the right, and below it the result table with a note that it matches the expected output." />
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-band feature-band--shot reveal">
+    <div class="band-text">
+      <span class="eyebrow">Step 3 · Apply · Free</span>
+      <h3>{{ cas.title }}</h3>
+      <p>
+        {{ cas.count }} business and analytics {{ cas.unit }} across ecommerce, logistics, lending, payments and
+        food delivery: find why a metric dropped with a limited budget of data cuts, read an A/B test,
+        tune a risk cutoff, design a metric or size a market. Every number comes from a seeded model,
+        so the figures always add up. Scored as you go, with a model answer and rubric; works on phones and desktops.
+      </p>
+      <dl class="stat-tiles">
+        <div class="stat-tile"><dt>{{ cas.unit }}</dt><dd>{{ cas.count }}</dd></div>
+        {% for t in cas.tiles %}<div class="stat-tile"><dt>{{ t.label }}</dt><dd>{{ t.value }}</dd></div>{% endfor %}
+      </dl>
+      <a class="btn btn--primary" href="{{ cas.url }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-case"/></svg> Work a case
+      </a>
+    </div>
+    <div class="band-shot">
+      <div class="shot-frame">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>yaksh-patel.github.io/case-atlas</span></div>
+        <img class="shot shot--light" src="{{ '/assets/images/resources/case-atlas-light.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="A Case Atlas case in progress: the case file with its headline numbers and brief on the left, two opened data cuts (sessions by platform and the checkout funnel) in the middle, and the remaining cuts to spend tokens on at the right." />
+        <img class="shot shot--dark" src="{{ '/assets/images/resources/case-atlas-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="A Case Atlas case in progress: the case file with its headline numbers and brief on the left, two opened data cuts (sessions by platform and the checkout funnel) in the middle, and the remaining cuts to spend tokens on at the right." />
       </div>
     </div>
   </div>
