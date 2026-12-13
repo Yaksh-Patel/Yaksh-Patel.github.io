@@ -182,12 +182,18 @@ full_bleed: true
     {%- comment -%}
       The range of the reading, stated up front. No counts here on purpose:
       the homepage is not the place to advertise which shelves are still
-      empty — /blog/ carries the counts.
+      empty — /blog/ carries the counts. Topics with no posts yet show as
+      plain labels, not links to an empty page.
     {%- endcomment -%}
     {% if site.topics.size > 0 %}
     <div class="chip-set chip-set--lead reveal">
       {% for topic in site.topics %}
+      {%- assign topic_posts = site.categories[topic.slug] | default: empty -%}
+      {%- if topic_posts.size > 0 %}
       <a class="chip-btn" href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.label }}</a>
+      {%- else %}
+      <span class="chip-btn chip-btn--quiet">{{ topic.label }}</span>
+      {%- endif %}
       {% endfor %}
     </div>
     {% endif %}

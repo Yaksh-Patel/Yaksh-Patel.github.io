@@ -970,7 +970,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
 .chip {
   font-family: var(--font-mono);
-  font-size: .64rem;
+  font-size: var(--fs-label);
   letter-spacing: .02em;
   color: var(--text-muted);
   background: var(--chip-bg);
@@ -1165,7 +1165,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     align-items: center;
     gap: 6px 10px;
     font-family: var(--font-mono);
-    font-size: .68rem;
+    font-size: var(--fs-label);
     letter-spacing: .06em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -1229,7 +1229,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
 .post-category {
   font-family: var(--font-mono);
-  font-size: .64rem;
+  font-size: var(--fs-label);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--accent);
@@ -1240,7 +1240,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
 .tag {
   font-family: var(--font-mono);
-  font-size: .66rem;
+  font-size: var(--fs-label);
   letter-spacing: .02em;
   color: var(--text-muted);
   background: var(--chip-bg);
@@ -1259,7 +1259,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   vertical-align: 2px;
   margin-left: 10px;
   font-family: var(--font-mono);
-  font-size: .58rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1271,7 +1271,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   padding: 1px 9px;
   white-space: nowrap;
 
-  &.badge-ai--lg { font-size: .64rem; padding: 3px 11px; vertical-align: 4px; }
+  &.badge-ai--lg { font-size: var(--fs-label); padding: 3px 11px; vertical-align: 4px; }
 }
 
 /* ---- Spec rows: label and value must never look alike ---- */
@@ -1290,7 +1290,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
   dt {
     font-family: var(--font-mono);
-    font-size: .6rem;
+    font-size: var(--fs-label);
     font-weight: 500;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -1718,7 +1718,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
     th {
       font-family: var(--font-mono);
-      font-size: .66rem;
+      font-size: var(--fs-label);
       letter-spacing: .08em;
       text-transform: uppercase;
       color: var(--text-faint);
@@ -1943,7 +1943,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 
   .topic-count {
     font-family: var(--font-mono);
-    font-size: .64rem;
+    font-size: var(--fs-label);
     letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -1964,7 +1964,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     gap: 6px;
     margin-top: 2px;
     font-family: var(--font-mono);
-    font-size: .68rem;
+    font-size: var(--fs-label);
     letter-spacing: .04em;
     color: var(--accent);
 
@@ -2056,7 +2056,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
 .filter-label {
   flex: 0 0 42px;
   font-family: var(--font-mono);
-  font-size: .64rem;
+  font-size: var(--fs-label);
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2095,8 +2095,20 @@ a.chip-btn { color: var(--text-muted); }
 
   &:disabled { opacity: .4; cursor: not-allowed; }
 
-  .chip-num { font-size: .62rem; color: var(--text-faint); }
+  .chip-num { font-size: var(--fs-label); color: var(--text-faint); }
 }
+
+/* Home's Writing row: a topic with no posts yet is a plain label (no link,
+   no hover), so the range shows without leading to an empty page. */
+.chip-btn.chip-btn--quiet,
+.chip-btn.chip-btn--quiet:hover {
+  cursor: default;
+  border-style: dashed;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--text-faint);
+}
+
 
 [data-theme="dark"] .chip-btn.is-active {
   color: #05110f;
@@ -2106,7 +2118,7 @@ a.chip-btn { color: var(--text-muted); }
 .filter-count {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: .66rem;
+  font-size: var(--fs-label);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--text-faint);
@@ -2139,7 +2151,7 @@ a.chip-btn { color: var(--text-muted); }
 
   .archive-count {
     font-family: var(--font-mono);
-    font-size: .64rem;
+    font-size: var(--fs-label);
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--text-faint);
@@ -2218,7 +2230,7 @@ a.post-category:hover { background: var(--accent); color: #fff; }
     max-width: 62ch;
     margin: 10px auto 0;
     font-family: var(--font-mono);
-    font-size: .68rem;
+    font-size: var(--fs-label);
     line-height: 1.75;
     letter-spacing: .02em;
     color: var(--text-faint);
