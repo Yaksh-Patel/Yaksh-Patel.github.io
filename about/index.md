@@ -2,22 +2,107 @@
 layout: default
 title: About
 permalink: /about/
-narrow: true
 ---
 
-<div class="page-header">
-  <span class="eyebrow">About</span>
-  <h1>Yaksh Patel</h1>
-  <p>{{ site.author.role }} · {{ site.author.location }}</p>
+{%- comment -%}
+  Header band: who, a one-line lead, how to get in touch, and a face. The
+  lead is the bio's opening line, moved up; the rest of the bio sits under
+  "Approach", below the CV, unchanged. Counts come from `resources:` in
+  _config.yml so this page and /resources/ agree.
+{%- endcomment -%}
+{% assign ml = site.resources | where: "id", "ml-atlas" | first %}
+
+<div class="about">
+
+<header class="about-head">
+  <div class="about-head-text">
+    <span class="eyebrow">About</span>
+    <h1>Yaksh Patel</h1>
+    <p class="about-role">{{ site.author.role }} · {{ site.author.location }}</p>
+    <p class="prose-lead about-lead">
+      I build machine learning systems that make consequential decisions — and I care most
+      about the part everyone skips: what happens after the model ships.
+    </p>
+    <div class="about-actions">
+      <a class="btn" href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn
+      </a>
+      <a class="btn btn--primary" href="mailto:{{ site.author.email }}">
+        <svg aria-hidden="true"><use href="#i-mail"/></svg> Email
+      </a>
+    </div>
+  </div>
+  <div class="about-portrait">
+    <img src="{{ '/assets/images/avatar-352.jpg' | relative_url }}" srcset="{{ '/assets/images/avatar-352.jpg' | relative_url }} 352w, {{ '/assets/images/avatar-704.jpg' | relative_url }} 704w" sizes="200px" alt="Portrait of Yaksh Patel" width="200" height="236" decoding="async" />
+  </div>
+</header>
+
+<div class="post-content about-body">
+
+<h2>Experience</h2>
+
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="tl-head">
+      <div class="tl-role"><span class="tl-company">PayZen</span> <span class="tl-sep" aria-hidden="true">·</span> <span class="tl-title">Senior Data Scientist</span></div>
+      <div class="tl-period">Oct 2024 — Present</div>
+    </div>
+    <div class="tl-org">San Francisco (Remote)</div>
+    <div class="tl-desc">
+      <ul>
+        <li>Build and deploy the ML systems behind credit decisioning and collections strategy</li>
+        <li>Own models end to end — feature pipelines through production deployment — with measurable gains in operational efficiency and portfolio performance</li>
+        <li>Automated portfolio monitoring and reporting pipelines so risk shifts surface early rather than at review time</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-head">
+      <div class="tl-role"><span class="tl-company">Goldman Sachs</span> <span class="tl-sep" aria-hidden="true">·</span> <span class="tl-title">Associate</span></div>
+      <div class="tl-period">Jun 2022 — Oct 2024</div>
+    </div>
+    <div class="tl-org">Bengaluru</div>
+    <div class="tl-desc">
+      <ul>
+        <li>Worked on credit and fraud decision systems for Apple Card, GM Card and Personal Loans</li>
+        <li>Built graph-based approaches for fraud-ring detection and improved underwriting strategy</li>
+        <li>Contributed to model monitoring, validation, and the integration of alternative data sources</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-head">
+      <div class="tl-role"><span class="tl-company">Simpl</span> <span class="tl-sep" aria-hidden="true">·</span> <span class="tl-title">Data Science Intern</span></div>
+      <div class="tl-period">May 2021 — Aug 2021</div>
+    </div>
+    <div class="tl-org">One Sigma Technologies · Bengaluru (Remote)</div>
+    <div class="tl-desc">
+      <ul>
+        <li>Built fraud detection using clustering and graph-based techniques</li>
+        <li>Contributed to onboarding risk policy and scoring systems</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
-<div class="post-content">
+<h2>Education</h2>
 
-<p class="prose-lead">
-  I build machine learning systems that make consequential decisions — and I care most
-  about the part everyone skips: what happens after the model ships.
-</p>
+<div class="timeline">
+  <div class="timeline-item">
+    <div class="tl-head">
+      <div class="tl-role"><span class="tl-company">IIT Kharagpur</span> <span class="tl-sep" aria-hidden="true">·</span> <span class="tl-title">B.Tech. Mechanical Engineering + M.Tech. Financial Engineering</span></div>
+      <div class="tl-period">2017 — 2022</div>
+    </div>
+    <div class="tl-org">Indian Institute of Technology Kharagpur</div>
+    <div class="tl-desc">Dual degree · CGPA 8.41/10</div>
+  </div>
+</div>
 
+<h2>Approach</h2>
+
+<div class="about-approach">
 <p>
   My work has been in credit, fraud and risk at fintechs and a bank, which is a useful place
   to learn ML engineering because the feedback is unforgiving. A model that leaks future
@@ -40,62 +125,10 @@ narrow: true
 <p>
   I write things down here, and I keep
   <a href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">ML Atlas</a>,
-  an open 54-topic ML/DS study guide that covers everything from linear algebra to the LLM era, and
+  an open {{ ml.count }}-topic ML/DS study guide that covers everything from linear algebra to the LLM era, and
   <a href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">SQL Atlas</a>,
   a free set of SQL interview problems graded in the browser.
 </p>
-
-<h2>Experience</h2>
-
-<div class="timeline">
-  <div class="timeline-item">
-    <div class="tl-period">Oct 2024 — Present</div>
-    <div class="tl-title">Senior Data Scientist</div>
-    <div class="tl-org"><strong>PayZen</strong> · San Francisco (Remote)</div>
-    <div class="tl-desc">
-      <ul>
-        <li>Build and deploy the ML systems behind credit decisioning and collections strategy</li>
-        <li>Own models end to end — feature pipelines through production deployment — with measurable gains in operational efficiency and portfolio performance</li>
-        <li>Automated portfolio monitoring and reporting pipelines so risk shifts surface early rather than at review time</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="timeline-item">
-    <div class="tl-period">Jun 2022 — Oct 2024</div>
-    <div class="tl-title">Associate</div>
-    <div class="tl-org"><strong>Goldman Sachs</strong> · Bengaluru</div>
-    <div class="tl-desc">
-      <ul>
-        <li>Worked on credit and fraud decision systems for Apple Card, GM Card and Personal Loans</li>
-        <li>Built graph-based approaches for fraud-ring detection and improved underwriting strategy</li>
-        <li>Contributed to model monitoring, validation, and the integration of alternative data sources</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="timeline-item">
-    <div class="tl-period">May 2021 — Aug 2021</div>
-    <div class="tl-title">Data Science Intern</div>
-    <div class="tl-org"><strong>Simpl</strong> (One Sigma Technologies) · Bengaluru (Remote)</div>
-    <div class="tl-desc">
-      <ul>
-        <li>Built fraud detection using clustering and graph-based techniques</li>
-        <li>Contributed to onboarding risk policy and scoring systems</li>
-      </ul>
-    </div>
-  </div>
-</div>
-
-<h2>Education</h2>
-
-<div class="timeline">
-  <div class="timeline-item">
-    <div class="tl-period">2017 — 2022</div>
-    <div class="tl-title">B.Tech. Mechanical Engineering + M.Tech. Financial Engineering</div>
-    <div class="tl-org">Indian Institute of Technology Kharagpur</div>
-    <div class="tl-desc">Dual degree · CGPA 8.41/10</div>
-  </div>
 </div>
 
 <h2>Toolkit</h2>
@@ -158,5 +191,7 @@ narrow: true
   <a href="https://linkedin.com/in/{{ site.author.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
   and <a href="https://github.com/{{ site.author.github }}" target="_blank" rel="noopener">GitHub</a>.
 </p>
+
+</div>
 
 </div>

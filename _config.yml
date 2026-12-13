@@ -160,6 +160,33 @@ topics:
       Epistemology, ethics, philosophy of mind — largely the question of what counts as
       knowing something, which turns out to matter when you build models of the world.
 
+# ----- OPEN RESOURCES -----
+# One source for the numbers quoted on /resources/ and /about/. When a count
+# changes on the live site, change it here and both pages follow.
+#   count / unit   the headline stat ("107 problems")
+#   tiles          the other two stat tiles on the Resources band
+resources:
+  - id: "ml-atlas"
+    title: "ML Atlas"
+    url: "https://yaksh-patel.github.io/ml-guide"
+    count: 55
+    unit: "topics"
+    tiles:
+      - value: "Maths → LLMs"
+        label: "linear algebra to the LLM era"
+      - value: "Free"
+        label: "no sign-up"
+  - id: "sql-atlas"
+    title: "SQL Atlas"
+    url: "https://yaksh-patel.github.io/sql-atlas/"
+    count: 107
+    unit: "problems"
+    tiles:
+      - value: "Postgres"
+        label: "runs in your browser"
+      - value: "Hidden tests"
+        label: "NULLs, ties, duplicates, dates"
+
 # ----- JEKYLL BUILD -----
 sass:
   style: compressed

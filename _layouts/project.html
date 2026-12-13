@@ -20,31 +20,50 @@ layout: default
       </ol>
     </nav>
     <h1>{{ page.title }}{% if page.ai_assisted %} <span class="badge-ai badge-ai--lg" title="Built with AI coding tools, directed by me">AI-built</span>{% endif %}</h1>
+    {%- comment -%}
+      No emoji and no literal separators: items are spaced by the row's gap,
+      so a wrapped line never starts with a stray dot (same as post.html).
+    {%- endcomment -%}
     <div class="post-header-meta">
-      {% if page.date %}<span>📅 {{ page.date | date: "%B %Y" }}</span>{% endif %}
-      {% if p_status != "" %}<span>· {{ p_status }}</span>{% endif %}
+      {% if page.date %}<span class="meta-item"><svg class="meta-icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %Y" }}</time></span>{% endif %}
+      {% if p_status != "" %}<span class="meta-item">{{ p_status }}</span>{% endif %}
     </div>
     {% if p_github != "" or p_demo != "" or p_paper != "" %}
-    <div class="project-links" style="margin-top:12px;">
+    <div class="project-actions">
       {% if p_github != "" %}
-      <a href="{{ p_github }}" target="_blank" rel="noopener" class="project-link">⌥ GitHub</a>
+      <a class="btn btn--primary" href="{{ p_github }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-github"/></svg> View on GitHub
+      </a>
       {% endif %}
       {% if p_demo != "" %}
-      <a href="{{ p_demo }}" target="_blank" rel="noopener" class="project-link">🚀 Demo</a>
+      <a class="btn" href="{{ p_demo }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-external"/></svg> Live demo
+      </a>
       {% endif %}
       {% if p_paper != "" %}
-      <a href="{{ p_paper }}" target="_blank" rel="noopener" class="project-link">📄 Paper</a>
+      <a class="btn" href="{{ p_paper }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-external"/></svg> Read the paper
+      </a>
       {% endif %}
     </div>
     {% endif %}
   </header>
 
-  {% if page.tags %}
-  <div class="post-tags" style="margin-bottom:20px;">
-    {% for tag in page.tags %}
-    <span class="tag">{{ tag }}</span>
-    {% endfor %}
-  </div>
+  {%- comment -%}
+    Tags already named in the Stack row below, and "AI-Assisted" (the badge
+    says it), are left out so the page does not list the same thing twice.
+  {%- endcomment -%}
+  {%- assign stack_down = p_platform | downcase -%}
+  {%- capture page_tags -%}
+    {%- for tag in page.tags -%}
+      {%- assign t_down = tag | downcase -%}
+      {%- if stack_down contains t_down -%}{%- continue -%}{%- endif -%}
+      {%- if page.ai_assisted and t_down == "ai-assisted" -%}{%- continue -%}{%- endif -%}
+      <span class="tag">{{ tag }}</span>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {% if page_tags != "" %}
+  <div class="post-tags project-page-tags">{{ page_tags }}</div>
   {% endif %}
 
   {% if p_platform != "" or p_role != "" or p_built != "" %}

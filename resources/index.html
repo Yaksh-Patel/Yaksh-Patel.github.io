@@ -17,48 +17,71 @@ permalink: /resources/
   <span class="sec-line"></span>
 </div>
 
+{%- comment -%}
+  Counts and stat tiles come from `resources:` in _config.yml, so this page and
+  the About page quote the same numbers. Screenshots are captured from the live
+  sites at 1440×900 and saved at 800×500 in assets/images/resources/, one per
+  theme; the inactive one is display:none and, being lazy, never downloads.
+{%- endcomment -%}
+{% assign ml = site.resources | where: "id", "ml-atlas" | first %}
+{% assign sql = site.resources | where: "id", "sql-atlas" | first %}
+
 <div class="feature-stack" style="margin-bottom:56px;">
-  <div class="feature-band reveal">
+  <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
       <span class="eyebrow">Free · Always open</span>
-      <h3>ML Atlas</h3>
+      <h3>{{ ml.title }}</h3>
       <p>
-        54 topics spanning linear algebra, classical ML, neural networks, deep learning
+        {{ ml.count }} {{ ml.unit }} spanning linear algebra, classical ML, neural networks, deep learning
         architectures and the LLM era — written as the reference I wanted while preparing
         for system design and modelling interviews, and kept as an everyday revision deck.
       </p>
-      <div class="chip-row">
-        <span class="chip">Machine Learning</span>
-        <span class="chip">Deep Learning</span>
-        <span class="chip">NLP &amp; LLMs</span>
-        <span class="chip">MLOps</span>
-        <span class="chip">System Design</span>
+      <dl class="stat-tiles">
+        <div class="stat-tile"><dt>{{ ml.unit }}</dt><dd>{{ ml.count }}</dd></div>
+        {% for t in ml.tiles %}<div class="stat-tile"><dt>{{ t.label }}</dt><dd>{{ t.value }}</dd></div>{% endfor %}
+      </dl>
+      <a class="btn btn--primary" href="{{ ml.url }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-book"/></svg> Open the guide
+      </a>
+    </div>
+    <div class="band-shot">
+      <div class="shot-frame">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>yaksh-patel.github.io/ml-guide</span></div>
+        <img class="shot shot--light" src="{{ '/assets/images/resources/ml-atlas-light.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="ML Atlas open at its Gradient Boosting topic: the section sidebar on the left, the article with its update equations in the middle, and an on-this-page outline on the right." />
+        <img class="shot shot--dark" src="{{ '/assets/images/resources/ml-atlas-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="ML Atlas open at its Gradient Boosting topic: the section sidebar on the left, the article with its update equations in the middle, and an on-this-page outline on the right." />
       </div>
     </div>
-    <a class="btn btn--primary" href="https://yaksh-patel.github.io/ml-guide" target="_blank" rel="noopener">
-      <svg aria-hidden="true"><use href="#i-book"/></svg> Open the guide
-    </a>
   </div>
 
-  <div class="feature-band reveal">
+  <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
       <span class="eyebrow">Free · Always open</span>
-      <h3>SQL Atlas</h3>
+      <h3>{{ sql.title }}</h3>
       <p>
-        40 interview-style PostgreSQL problems, graded in the browser against hidden test data
+        {{ sql.count }} interview-style PostgreSQL {{ sql.unit }}, graded in the browser against hidden test data
         built to catch NULLs, ties, duplicates and date-boundary mistakes. Real Postgres runs
         in the page through WebAssembly: no server, no sign-up, progress saved in your browser.
         Every problem comes with hints and a worked solution; built for desktop browsers.
       </p>
-      <div class="chip-row">
-        <span class="chip">PostgreSQL</span>
-        <span class="chip">Window functions</span>
-        <span class="chip">Joins</span>
-        <span class="chip">Interview prep</span>
+      <dl class="stat-tiles">
+        <div class="stat-tile"><dt>{{ sql.unit }}</dt><dd>{{ sql.count }}</dd></div>
+        {% for t in sql.tiles %}<div class="stat-tile"><dt>{{ t.label }}</dt><dd>{{ t.value }}</dd></div>{% endfor %}
+      </dl>
+      <a class="btn btn--primary" href="{{ sql.url }}" target="_blank" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-database"/></svg>
+        <span class="lbl-wide">Start practising</span><span class="lbl-narrow">Open (best on desktop)</span>
+      </a>
+    </div>
+    <div class="band-shot">
+      <div class="shot-frame">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>yaksh-patel.github.io/sql-atlas</span></div>
+        <img class="shot shot--light" src="{{ '/assets/images/resources/sql-atlas-light.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="A SQL Atlas problem workspace: the problem statement on the left, a PostgreSQL query in the editor on the right, and below it the result table with a note that it matches the expected output." />
+        <img class="shot shot--dark" src="{{ '/assets/images/resources/sql-atlas-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="A SQL Atlas problem workspace: the problem statement on the left, a PostgreSQL query in the editor on the right, and below it the result table with a note that it matches the expected output." />
       </div>
     </div>
-    <a class="btn btn--primary" href="https://yaksh-patel.github.io/sql-atlas/" target="_blank" rel="noopener">
-      <svg aria-hidden="true"><use href="#i-database"/></svg> Start practising
-    </a>
   </div>
 </div>
