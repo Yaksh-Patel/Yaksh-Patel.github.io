@@ -169,7 +169,7 @@ resources:
   - id: "ml-atlas"
     title: "ML Atlas"
     url: "https://yaksh-patel.github.io/ml-guide"
-    count: 55
+    count: 58
     unit: "topics"
     tiles:
       - value: "Maths → LLMs"
@@ -179,7 +179,7 @@ resources:
   - id: "sql-atlas"
     title: "SQL Atlas"
     url: "https://yaksh-patel.github.io/sql-atlas/"
-    count: 109
+    count: 121
     unit: "problems"
     tiles:
       - value: "Postgres"
@@ -189,11 +189,11 @@ resources:
   - id: "case-atlas"
     title: "Case Atlas"
     url: "https://yaksh-patel.github.io/case-atlas/"
-    count: 15
+    count: 25
     unit: "cases"
     tiles:
-      - value: "5 case types"
-        label: "diagnose, test, tune, design, size"
+      - value: "6 case types"
+        label: "diagnose, test, tune, price, design, size"
       - value: "Phone + desktop"
         label: "no sign-up"
 
