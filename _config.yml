@@ -109,7 +109,7 @@ focus_areas:
       End-to-end ownership: ingestion and feature engineering, training with
       validation that respects temporal ordering, deployment, then the monitoring
       that catches drift before a business metric does.
-    link_label: "Credit default pipeline"
+    link_label: "How I build credit risk models"
     link_url: "/projects/credit-default-pipeline/"
   - title: "Decision systems at scale"
     body: >
