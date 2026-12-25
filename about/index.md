@@ -154,8 +154,7 @@ permalink: /about/
     <div class="chip-row">
       <span class="chip">Feature pipelines</span>
       <span class="chip">Walk-forward validation</span>
-      <span class="chip">MLflow</span>
-      <span class="chip">Optuna</span>
+      <span class="chip">Hyperopt</span>
       <span class="chip">Batch scoring</span>
       <span class="chip">Drift &amp; PSI monitoring</span>
       <span class="chip">Model validation</span>
