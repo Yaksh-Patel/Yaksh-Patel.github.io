@@ -4,7 +4,7 @@ title: "Nothing Widgets"
 date: 2026-05-04
 featured: false
 weight: 11
-description: "A minimal Android widget pack — live ringer, steps, and compass surfaces that scale to whatever home-screen slot you drop them into. Dark, dot-matrix, deliberately sparse."
+description: "Seven minimal Android home-screen widgets: clock, battery, torch, steps, ringer, speed and timer. Dark, dot-matrix, deliberately sparse, and sized to whatever slot you drop them into."
 github: "https://github.com/Yaksh-Patel/Nothings-Widget"
 demo: ""
 paper: ""
@@ -12,66 +12,82 @@ status: "In daily use"
 ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code, Codex"
-platform: "Android 12+ · Kotlin · RemoteViews"
+platform: "Android 12+ · Kotlin · RemoteViews · no libraries"
 tags: [Kotlin, Android, RemoteViews, Widgets, AI-Assisted]
 ---
 
 ## The idea
 
 I wanted the Nothing Phone's widget aesthetic — dark, dot-matrix, almost aggressively
-sparse — with three surfaces I'd actually use every day.
+sparse — on surfaces I'd actually use every day.
 
 | Widget | What it does |
 |---|---|
-| **Ringer** | One-tap cycle through ring / vibrate / silent, current mode drawn as a live orb. Turns red on silent. |
-| **Steps** | Daily count against a goal you set in-app, drawn as a dot-matrix progress ring. |
-| **Compass** | Live heading on a drawn dial. |
+| **Clock** | Time and date in one of fourteen faces, from split-flap to a dotted orbit to the time in words. |
+| **Battery** | Charge drawn as a battery cell. Turns red only when it's genuinely low. |
+| **Torch** | One-tap flashlight that fills in when lit. |
+| **Steps** | A dot-matrix walker on a dotted trail, standing where today's count has reached against your goal. |
+| **Ringer** | One-tap cycle through ring / vibrate / silent, drawn as a live orb. Red on silent. |
+| **Speed** | Live download and upload rate, with totals since boot. |
+| **Timer** | A countdown with presets and quick add-a-minute buttons. |
 
-Each ships **compact and expanded layouts** and picks between them based on the actual slot
-size — not a fixed 2×2 assumption.
+Each one ships layouts from 1×1 up to 4×2, and the launcher picks the right one for the slot. One
+theme repaints them all: dark, light or matched to the wallpaper, with adjustable opacity and an
+accent colour. The warning red is separate from the accent, so picking green can't paint a nearly
+dead battery green.
 
 ## How it's built
 
-Deliberately plain Android. No Compose, no Glance, no DI framework. The only dependency is
-`androidx.appcompat`. Classic `RemoteViews`, with the visuals drawn onto bitmaps at render
-time by a small canvas layer.
+Deliberately plain Android. No Compose, no Glance, no DI framework, and **no dependencies at
+all**, not even `androidx`. Classic `RemoteViews`, with the visuals drawn onto bitmaps at render
+time by a small canvas layer. The release APK is about 0.3 MB, fonts included.
 
 ```
 widget/
 ├── BaseNothingWidgetProvider     shared AppWidgetProvider behaviour
-├── {Compass,Steps,RingerToggle}WidgetProvider
-├── WidgetRenderCoordinator       decides what needs redrawing, and when
-├── WidgetSizeResolver            slot dimensions → compact vs expanded
+├── *WidgetProvider               one per widget
+├── WidgetRenderCoordinator       the catalog; decides what needs redrawing
 ├── WidgetPresence                tracks which widgets are actually pinned
-├── SensorServiceController       starts/stops the sensor stream on demand
-└── renderers/                    one renderer per widget + WidgetArtFactory
+├── SensorServiceController       starts/stops the one service on demand
+├── MinuteTicker                  one minute alarm; never wakes the phone
+├── ThemeWatch                    repaints when the resolved palette changes
+└── renderers/                    one renderer per widget, plus the clock faces
 
-service/WidgetSensorService       foreground service for live sensor data
-util/                            CompassMath · AudioController · Haptics
+service/WidgetSensorService       runs for speed, a lit torch, live sync
+util/                             StepReader · TimerController · …
 ```
+
+## What it costs when nobody is looking
+
+Most of the engineering went into battery:
+
+- **Steps need no service.** The phone's step counter is a hardware total, so nothing has to stay
+  alive for a step to count. The app reads it once a minute while the screen is on.
+- **The timer costs nothing while it runs.** The launcher draws the countdown itself, and one
+  alarm marks the end.
+- **Speed stops with the screen.** It samples once a second, and pauses when the screen is off.
 
 ## What I actually contributed
 
-The code is AI-written. The two things that make it not-a-toy came out of review, not out
-of the first draft:
+The code is AI-written. The calls that make it not-a-toy came out of review, not out of the
+first draft:
 
 - **The foreground service only runs when it has to.** The initial version kept a sensor
   service alive permanently — a constant battery tax for widgets the user might not even
-  have added. I pushed for `WidgetPresence`: track what's actually pinned, and if no steps
-  or compass widget exists, stop the service entirely.
-- **Bitmap caching in the render path.** Sensor ticks arrive far faster than the display
+  have added. I pushed for `WidgetPresence`: track what's actually pinned, and if nothing on the
+  home screen needs the service, stop it entirely.
+- **Redrawing only when something changed.** Sensor ticks arrive far faster than the display
   meaningfully changes, and the first pass allocated a fresh bitmap on every one of them.
-  Redraws are now gated on progress moving by at least one dot (~1.6%) — enough to smooth
-  out sensor noise without the ring feeling laggy.
+  Bitmaps are now cached on what actually changes a pixel, so a tick that moves nothing is free.
+- **Cutting widgets that worked.** Weather, calendar, data usage, storage and Do Not Disturb were
+  all built, and I had them removed. The app lost its location, calendar and internet permissions
+  with them, which is a better feature than any of the five.
 
-Neither is a clever algorithm. Both are the kind of thing you only catch if you know what
+None of these is a clever algorithm. They're the kind of thing you only catch if you know what
 a widget does to a phone's battery when nobody's watching — which is exactly the gap
 between *code that compiles* and *code you'd keep installed*.
 
-The renderer layer is split per widget specifically so adding a fourth surface stays a
-small contained change rather than a refactor.
-
-- **minSdk** 31 (Android 12) · **targetSdk** 35 · JDK 17 · Kotlin
+- **minSdk** 31 (Android 12) · **targetSdk** 36 · JDK 17 · Kotlin
 
 Build steps and the full architecture notes are in the
 [repository README](https://github.com/Yaksh-Patel/Nothings-Widget).
