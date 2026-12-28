@@ -2491,6 +2491,21 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   .ps-pop-title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-body); }
   .ps-pop-links { margin: 0; }
 }
+.band-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; .btn { margin-top: 0; } }
+
+/* ---- Practice questions ---- */
+.qa-list { border-top: 1px solid var(--border-soft); }
+.qa {
+  border-bottom: 1px solid var(--border-soft);
+  scroll-margin-top: 84px;
+
+  summary { padding: 12px 0; cursor: pointer; font-weight: 500; &:hover { color: var(--accent); } }
+  &[open] summary { color: var(--accent); }
+}
+.qa-answer { padding: 0 0 14px 18px; > * + * { margin-top: 10px; } }
+.qa-links { font-size: var(--fs-small); a { margin-right: 18px; } }
+@media print { .qa-tools, .qa-links { display: none; } }
+
 .ps-table tr { scroll-margin-top: 84px; }
 .ps-table tr:target { background: var(--accent-soft); }
 .ps-makes { color: var(--text-muted); }

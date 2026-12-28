@@ -1,0 +1,52 @@
+[
+  {
+    "q": "Walk me through a machine learning project from start to finish.",
+    "a": "I'd describe it as **a loop with a hand-over at every stage**. Frame the question and set a baseline. Turn raw data into one clean table. Split it, explore it and prepare it. Build features. Compare models, then tune one and check it once on data it has never seen. After that, package it, deploy it, automate testing and release, and monitor it.\n\nIt's a loop because the world keeps changing after launch. Sometimes you retrain the same recipe on newer data; sometimes the data itself has changed and you go back to that stage. The trap is ending the plan at \"deploy\", with nothing in place for the day the data changes.",
+    "section": "the-whole-pipeline-on-one-page",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "How do you decide whether a problem is regression, classification or unsupervised learning?",
+    "a": "Start from **the decision the output feeds**, then check whether you have past answers. If you have labels, meaning the right answer for past cases, it's supervised: a number makes it regression, a category makes it classification. With no labels it's unsupervised, such as clustering or anomaly detection.\n\nThe same data can support several. A dispatcher who needs an arrival time needs regression. One who can only act on a warning needs classification, either directly or by putting a threshold on a regression. The trap is choosing from the column type: a numeric column doesn't make the problem regression.",
+    "section": "what-kind-of-problem-you-have",
+    "atlas": "mlconcepts",
+    "atlas_label": "ML Paradigms"
+  },
+  {
+    "q": "When would you advise against using machine learning?",
+    "a": "When something simpler does the job, or when **nobody would act on the prediction**. If the rule is known and stable, as with tax, write the rule. If a lookup answers the question, use the lookup. If there are no past answers, collect labels first. If no error is acceptable, let a person or a rule make the final call.\n\nThe reason is cost: a model needs data pipelines, retraining, monitoring and someone who understands it, for as long as it runs. I'd build the rule or lookup anyway. If ML does turn out to be worth it, that becomes the baseline and the fallback when the model service is down.",
+    "section": "when-not-to-use-ml"
+  },
+  {
+    "q": "Marketing wants a model that tells them whether sending a discount will increase sales. What would you do?",
+    "a": "I'd suggest **an experiment before a predictive model**, because this is a question about cause. Sending the discount is something we control, and they want to know what it changes. A model trained on past sales can say who is likely to buy, but some of those people would have bought anyway.\n\nSo I'd send the discount to a random group, hold it back from another, and compare sales. The trap is reading a high predicted chance of buying as proof that the discount works. If they later want to know which customers respond most, that is causal inference, and data from the experiment is a good place to start.",
+    "section": "when-not-to-use-ml",
+    "atlas": "abtest",
+    "atlas_label": "A/B Testing & Experimentation"
+  },
+  {
+    "q": "A colleague emails you a trained model file and asks you to put it in production. What do you ask for?",
+    "a": "I'd ask for everything the file can't tell me: **the code that builds its features, the package versions it needs, the input schema and its test score**. I'd also want to know which data it was trained on and what baseline it beat.\n\nA model file alone isn't a finished hand-over. Without the feature code I'd have to guess how each input was computed, and a wrong guess gives bad predictions without any error. Without versions it may not load, or may behave differently. If those pieces don't exist, I'd make the training reproducible first, because automating something nobody can rebuild automates the wrong thing.",
+    "section": "mistakes-id-watch-for"
+  },
+  {
+    "q": "How much automation does a machine learning project need?",
+    "a": "As much as **the cost of a wrong or stale prediction** justifies. A model behind a quarterly report can stay reproducible but manual for ever: code in Git, a pinned environment, data built by a script and fixed splits. A model that prices something every second needs automated releases, monitoring and controlled retraining before it takes real traffic.\n\nThe trade-off is running cost against the risk of the model going stale without anyone noticing. I'd never skip the reproducible level, because it's cheap and everything later depends on it. The common mistake is jumping to automated retraining on top of a notebook nobody else can rerun. Go up one level at a time.",
+    "section": "from-notebook-to-automated",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "What is the difference between a data scientist and an ML engineer?",
+    "a": "Roughly, a data scientist owns **finding the right model**, and an ML engineer owns **running it reliably**. The first covers framing, features, modelling, evaluation and explaining results. The second turns the model into a service that is fast, tested and automated. Data engineers sit before both, making the data reliable and easy to query.\n\nThe boundaries move with company size: in a small team one person may cover several roles. Problems tend to appear between roles, so agree who checks that production features match the training ones, and who watches the model after launch. A data scientist can borrow someone else's infrastructure, but can't hand over the question of whether the model is still right.",
+    "section": "who-owns-what"
+  },
+  {
+    "q": "In this project, which predicts New York taxi trip times at pickup, how much did machine learning add over a simple lookup?",
+    "a": "**About 1.0 minute of average error from the model, plus 0.3 from tuning and extra data**, against 3.8 from the lookup itself. On May 2024, the test month, guessing the overall median for every trip missed by 9.41 minutes on average. Looking up the route's usual time, with no model, brought that to 5.59. LightGBM, a gradient-boosted tree model, reached 4.63 with default settings, 4.40 after tuning and 4.30 after refitting on one more month of data.\n\nSo one good idea about the data did more than the model and the tuning together. The trap is quoting only the improvement over the naive guess, which gives the model credit for the lookup's work.",
+    "section": "one-number-followed-all-the-way",
+    "atlas": "boosting",
+    "atlas_label": "Gradient Boosting"
+  }
+]

@@ -240,7 +240,8 @@ problem**, and it's worse in cloud storage, where every file is a separate netwo
 So partition by the column you nearly always filter on (usually a date), and only when each
 partition stays large. DuckDB's guide suggests
 [100 MB to 10 GB per file](https://duckdb.org/docs/current/guides/performance/file_formats).
-Don't partition by a column with many distinct values, such as a customer id. For taxi data, one file per month is right.
+Don't partition by a column with many distinct values, such as a customer id. For taxi data, one file per month is
+enough: at 45 MB it's already below that range, so there is no reason to split it further.
 
 ## Choosing an engine
 

@@ -1,0 +1,52 @@
+[
+  {
+    "q": "What is the difference between a data warehouse, a data lake and a lakehouse?",
+    "a": "A **warehouse** is a database for large analytical queries, with a declared table structure and SQL. A **lake** is a folder of files in cheap object storage that accepts anything, including images and logs, but promises little about consistency. A **lakehouse** adds those promises to the lake through a table format such as Iceberg or Delta, which keeps a log of the files that make up each table. That gives you all-or-nothing writes, safe schema changes and reads of past versions.\n\nIf your data is tabular and already in a warehouse, stay there. A lakehouse makes sense when several engines share big tables, at the price of more parts to look after.",
+    "section": "lakes-warehouses-and-the-three-layers",
+    "atlas": "pipelines",
+    "atlas_label": "Data Engineering for ML"
+  },
+  {
+    "q": "ETL or ELT: which would you choose, and why?",
+    "a": "**ELT by default**: load the raw data first, then transform it inside the platform. Storage is cheap, and you will probably get the cleaning wrong at least once. With an untouched raw copy, you fix the code and rerun it, without asking the source for the data again.\n\nI'd choose ETL, transforming before loading, when something must never land in raw form, such as card numbers or health records we have no right to hold. The trade-off is being able to rebuild against holding data you shouldn't. Either way, never edit the raw copy by hand, because after that nobody can tell what the source really said.",
+    "section": "the-etl-pipeline-end-to-end",
+    "atlas": "pipelines",
+    "atlas_label": "Data Engineering for ML"
+  },
+  {
+    "q": "Why is Parquet usually better than CSV for analytics and training data?",
+    "a": "Because Parquet stores **each column together**, so a reader fetches only the columns it needs. Similar values sit side by side, so they compress well. It also saves the minimum and maximum of each block of rows, which lets a reader skip blocks that can't match a filter. And it keeps the types, so a date comes back as a date, where every reader of a CSV has to guess.\n\nCSV is still fine for small hand-overs to people and spreadsheets. One trap is splitting Parquet into too many partitions: thousands of tiny files can be far slower than one, especially in cloud storage, where every file is a separate request.",
+    "section": "file-formats-and-partitioning-measured"
+  },
+  {
+    "q": "What is a point-in-time join, and why does it matter for training data?",
+    "a": "It joins each training row only to facts that were **already known at that row's prediction moment**. Without it, future information leaks in, and the model looks excellent offline and fails in production.\n\nSay the feature is a route's recent average trip time. An average over the whole day includes trips that hadn't finished yet, and even the trip being predicted. The honest version takes the latest value from before the prediction, which is called an **as-of join**. The detail people miss is that every fact has two times: when it happened and when it became available to you. Join on the second. A trip's duration, for example, is known at drop-off, not at pickup.",
+    "section": "point-in-time-correctness",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "You join a lookup table to your training data and the row count changes. What happened, and how do you prevent it?",
+    "a": "If rows were gained, **the lookup has duplicate keys**, so each match copied the left row. If rows were lost, it was probably an inner join with missing or mismatched keys. Null never equals anything in SQL, not even null, and `\"0042\"` doesn't match `42`.\n\nTo prevent it, check that the lookup key is unique before joining, use a left join, then assert that the row count is unchanged and measure the share of unmatched rows. In pandas, `validate=\"many_to_one\"` raises an error on duplicate keys. Don't just remove duplicates afterwards, which hides the cause. Look at which rows failed to match as well: they may all belong to one type of customer.",
+    "section": "joins-that-go-wrong",
+    "atlas": "coding",
+    "atlas_label": "Python, SQL & DSA"
+  },
+  {
+    "q": "A scheduled data job fails halfway and gets run again. How do you make sure the data is still correct?",
+    "a": "Make each step **idempotent**, meaning that running it twice leaves the same result as running it once. The simplest way is to replace a whole partition, such as one month, and never blindly append. Write to a temporary file first and swap it in at the end, so readers see the old version or the new one, never half of each.\n\nThe date should be a parameter. Code that calls `today()` inside a transformation can't be rerun correctly for a past date, which you need for a backfill. The danger with appending is silence: the rows are doubled, and a model will still train on them without complaint.",
+    "section": "idempotency-and-backfills"
+  },
+  {
+    "q": "This month's data arrives with a new column and far more missing values than usual. What should your pipeline do?",
+    "a": "It should notice through automatic checks, and **respond according to severity**. Stop the run and keep serving yesterday's table if a key column is gone, keys are duplicated or the row count has halved. Set aside individual rows that are out of range, with a reason. For a new column or a slowly rising null share, warn and investigate that week.\n\nThose rules belong in a **data contract**: an agreement on columns, types, allowed values, freshness and owner, with checks that run on every batch. If the jump in missing values breaks an agreed limit on an important feature, I'd stop. I'd also find out which rows are affected, because a new kind of record often explains it.",
+    "section": "contracts-checks-and-drift",
+    "atlas": "pipelines",
+    "atlas_label": "Data Engineering for ML"
+  },
+  {
+    "q": "In this project, built on New York taxi records, the cleaning rules removed 3.6% of rows in January 2024 and 6.7% in January 2025. What did you make of that?",
+    "a": "Mostly that **a cleaning rule had stopped meaning what it used to**. The rule removed trips with a fare or total that wasn't positive, on the assumption that they were refunds. By January 2025, 71,270 of the rows it removed, 56% of them, were a different kind of trip: a negative meter fare but a positive total, ordinary durations, and no matching original charge.\n\nFor a model of trip time they were probably worth keeping, since the fare isn't used. The series kept the simple rule so that every part shares one dataset, and the cost is that the model never sees those trips. The lesson is to give every rejected row a reason and track the rates.",
+    "section": "the-rejects-are-data-too"
+  }
+]

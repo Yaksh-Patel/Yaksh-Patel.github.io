@@ -1,0 +1,56 @@
+[
+  {
+    "q": "How do you decide between batch and online predictions?",
+    "a": "Ask when you first know the inputs and when the answer is used. If there are hours between the two, use **batch**: a scheduled job scores all the rows and writes a table. If the inputs exist only at the moment of the request and someone is waiting, you need an **online** service.\n\nI'd start from batch: it has no uptime to guard, and a failed run can be repeated. A weekly campaign list is batch; pricing a basket at checkout is online. The trap is building a live service for a result people read once a morning. Also check whether the possible inputs are few enough to score in advance and serve from a lookup.",
+    "section": "decide-how-predictions-are-delivered",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "What is a service level objective, and what would you set for a model service?",
+    "section": "agree-what-working-means",
+    "a": "A **service level objective** (SLO) is a written reliability target: an indicator you can measure, a target and a window. For example, 99.9% of requests in the last 30 days answered correctly in under 200 ms. The gap to 100% is the **error budget**; 99.9% over 30 days allows about 43 minutes of complete failure. While budget is left you ship, and when it is gone you fix reliability first.\n\nFor a model I'd write three: availability and speed for the service, freshness for batch output, and quality once outcomes arrive, such as weekly error under an agreed limit. Also decide the fallback: what the caller does when the model doesn't answer."
+  },
+  {
+    "q": "What is the difference between a shadow release, a canary and an A/B test?",
+    "a": "They answer different questions. In a **shadow** release the new model gets a copy of every request, and its answers are logged but never used, so you can compare models without exposing users. A **canary** sends a small share of real traffic to the new model and asks \"is anything broken?\" over minutes or hours. An **A/B test** holds a fixed random split for a planned sample size and asks \"is it better?\" on a business measure, over days or weeks.\n\nShadow's blind spot: if the prediction changes what happens next, such as a discount, you never see the effect of the new model's choices. Then you need the A/B test, split by user and not by request.",
+    "section": "release-a-new-model-without-betting-on-it",
+    "atlas": "abtest",
+    "atlas_label": "A/B Testing & Experimentation"
+  },
+  {
+    "q": "In this project, a model predicts how long a New York taxi trip will take. A sample-size calculation said that showing a tuned version beats the default would need about 491 trips in shadow but 22,200 in a 50/50 split. Why such a gap?",
+    "a": "Because in shadow both models score the **same** trips, so you can subtract their errors trip by trip. Much of the difference between an easy trip and a hard one cancels out. In a split, each model gets different trips and that noise stays in.\n\nThe gain to detect was 0.236 minutes of mean absolute error, with 80% power at the 5% level. A 5% canary would have needed about 108,000 trips, so a small canary is a poor judge of accuracy; use it to catch breakage. One caution: those sums treat trips as independent, and six minutes of one rainy evening isn't New York. I'd still run the shadow for a full week.",
+    "section": "why-shadow-needs-so-few-trips",
+    "atlas": "abtest",
+    "atlas_label": "A/B Testing & Experimentation"
+  },
+  {
+    "q": "Would you serve a model from a general container service or from a managed model endpoint? What are you trading?",
+    "a": "For a small model in a team that already runs web services, I'd choose the **container service**, such as Cloud Run, Container Apps or ECS. It runs any web app, moves easily to another cloud, and on some platforms costs nothing when idle.\n\nA **managed endpoint**, such as SageMaker AI or Azure ML, understands model versions, offers a wider choice of GPUs and can split traffic between models. In return you follow the platform's contract for routes and formats, moving away takes rework, and you usually pay for at least one machine all the time. It earns that when models are large, many, or need GPUs and audit trails. An 8 MB tree model doesn't.",
+    "section": "container-service-or-managed-endpoint",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "How would you work out how many copies of a prediction service you need?",
+    "a": "Measure two things: requests per second at the peak, and seconds of one core's time per request. Multiply them, divide by how full you're willing to run each core, say 0.6, and round up. That gives the number of single-core copies.\n\nFor example, 3.9 requests a second at 0.0029 seconds each, divided by 0.6, is about 0.02, so one copy is plenty. Leave headroom because requests arrive in clumps, and as a core approaches full, the queue in front of it grows without limit. Look at the slow calls too, not only the median. Then run at least two copies if an outage matters; that is a decision about failure and not about load.",
+    "section": "size-it-before-you-rent-it",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "Your service scales to zero, and the first request after a quiet spell is very slow. What is happening and what would you do?",
+    "a": "That is a **cold start**: no copy is running, so the platform must fetch the image, start the process and load the model before it can answer.\n\nFirst cut the causes you control: a smaller image, fewer slow imports, a smaller model file. If the delay is still not acceptable, keep one copy warm and pay for it. Scaling to zero suits test environments and services used now and then. Check the **readiness** check as well. It should pass only once the model is loaded; one that always says yes sends requests to a copy that can't answer them. And set a maximum number of copies, or a loop in someone's client becomes your bill.",
+    "section": "autoscaling-and-cold-starts",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "You released a new model an hour ago and its predictions look wrong. What must already be in place for you to go back safely?",
+    "a": "Going back should be one command that anyone on call can run, and that has been rehearsed on a quiet day. It needs three things:\n\n- the previous image, kept and addressed by an exact version, never `latest`;\n- the model version returned with every response, so you can tell which model gave which answer;\n- requests and responses that stay compatible between neighbouring versions.\n\nThe awkward case is a new model that needs a new input. Add the field as optional first, ship that, and only then ship the model that uses it. Don't rely on automatic rollback alone: it usually watches error codes, and a model that gives everyone the same wrong number still returns status 200.",
+    "section": "rollback-is-a-feature-you-build",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  }
+]

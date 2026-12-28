@@ -685,8 +685,8 @@ with mlflow.start_run(run_name="optuna-tpe") as parent:
 
 **Parameters** are what you set, **metrics** are what you measured, and **artefacts** are files: plots,
 tables, the model. The **signature** is the model's contract: column names, types and output shape. This one
-says the model wants the eleven pickup-time columns, that `passenger_count` may be missing, and that it
-returns one number per row. MLflow checks inputs against it at prediction time. It also warned me that
+lists the eleven pickup-time columns I passed in (the pipeline ignores one, the month), and says that
+`passenger_count` may be missing and that the model returns one number per row. MLflow checks inputs against it at prediction time. It also warned me that
 the integer columns cannot hold a missing value; if yours can go missing in production, declare them as floats.
 
 Always reload what you saved and compare. Here the reloaded model gave the same predictions on 1,000
@@ -993,7 +993,7 @@ the taxi model; copy the left column for yours.
 | What it does | Predicts trip length in minutes for a New York yellow taxi, at pickup |
 | Intended use | Teaching example, shaped like an arrival-time estimate |
 | Not for | Pricing, judging drivers, other cities, other vehicle types |
-| Inputs | Eleven columns known at pickup: zones, boroughs, vendor, passenger count, hour, weekday, month, weekend and night flags |
+| Inputs | Ten columns known at pickup: zones, boroughs, vendor, passenger count, hour, weekday, weekend and night flags |
 | Output | One number, in minutes: an estimate of the median, not a promise |
 | Training data | NYC TLC yellow taxi records, January to April 2024, 100,000 cleaned trips sampled per month |
 | Removed rows | Under 1 or over 180 minutes; distance zero or 100 miles and over; fare or total not above zero; dates outside the month |

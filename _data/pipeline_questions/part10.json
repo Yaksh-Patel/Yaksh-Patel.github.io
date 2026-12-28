@@ -1,0 +1,58 @@
+[
+  {
+    "q": "What is actually inside a pickled model, and why is loading one a security risk?",
+    "a": "A pickle is closer to a small program than to a snapshot: it holds the learned numbers plus instructions such as \"import this class and fill it with these values\". Loading the file runs those instructions. A pickle can name any function, so a malicious one can do anything your account is allowed to do, before you've inspected the object. `joblib` and `cloudpickle` files carry the same risk.\n\nSo load pickles only from a source you control, such as your own training job. Check the file's hash first, against a value stored somewhere the file's writer can't change. For a scikit-learn model from outside, `skops` is safer, because it refuses types you haven't approved.",
+    "section": "4-loading-runs-whatever-the-file-says",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "What is training-serving skew, and how do you prevent it?",
+    "a": "Training-serving skew means the live service builds features differently from training, so a good model gets wrong inputs and nothing raises an error. It often starts when someone rewrites the training SQL in another language. A typical slip is the clock: training data in local time, a server running in UTC, and every hour-of-day feature shifted.\n\nI'd use three defences, strongest first:\n\n1. Put the feature steps inside the saved pipeline, so they travel with the model.\n2. Have exactly one function that turns a raw request into model columns.\n3. Test that both paths agree, by rebuilding real training rows through the service's code and comparing every column.\n\nOverall error can hide skew that affects only a few rows.",
+    "section": "ship-the-features-with-the-model",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "The model file hasn't changed, but predictions are different after a release. What do you check?",
+    "a": "Check the code and libraries around the file first, because a pickle stores the names of your classes and not their code. If someone edited a custom transformer, the same bytes load without complaint and give different answers, and a hash of the file still passes. Library versions come next: compare what is installed with what was recorded at training. Then compare the inputs, since time zones and missing-value handling can shift features.\n\nTo stop it happening again, version the feature code with the model, pin the packages, and store **golden rows**: a few inputs with their expected outputs, replayed at every load. Include awkward cases, and prove the rows work by breaking the code on purpose.",
+    "section": "2-the-code-is-there-but-different",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "Would you ship a model as a joblib file, in the library's own format, or as ONNX?",
+    "a": "Choose by who loads it and where. **joblib** suits one team with Python on both sides and pinned versions, since it keeps custom steps too. You give up safety with untrusted files. The library's own format, such as LightGBM's, suits boosted trees you want to keep for years or read from another language, but it holds only the trees. **ONNX** suits production without Python, or a measured latency target.\n\nThe trap with ONNX is thinking the job ends with the model. Custom feature steps still have to be converted or rewritten, then tested. It may also use 32-bit numbers, so compare it with the original on real rows and look at the largest gap as well as the average.",
+    "section": "which-format-when",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "In this project, a FastAPI service predicts taxi trip time with a 500-tree LightGBM model. A single prediction takes about 4.1 ms inside the service. Would converting the model to ONNX make it much faster?",
+    "a": "No, because the trees take only 0.34 ms of the 4.1 ms. Even a model that took no time at all would save under a tenth. The rest is pandas and scikit-learn doing table work on a table with one row. The first thing to try is replacing the pandas join with a dictionary lookup.\n\nBatching helps more when callers have many trips, because that overhead is shared. Over HTTP on a laptop, one trip took 6.6 ms at the median and a batch of 1,000 took 45 ms. The general lesson is to time each step before optimising, since the slow part is often not the model.",
+    "section": "where-the-time-goes",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "Your prediction API fails its health checks whenever a large batch is being scored. What is the likely cause, and how do you fix it?",
+    "a": "The likely cause is `model.predict` running inside an `async def` endpoint. That code runs on the **event loop**, the single thread that juggles all requests, so a long computation blocks everyone else, health checks included. The platform may then restart a service that was only busy.\n\nIn FastAPI, use plain `def` for prediction endpoints, which moves the work to a pool of threads. Keep `async def` for code that mostly waits, such as an awaited database call. Threads won't add much throughput for Python computation, so scale with more processes or containers, and set the model's own threads to 1 so that they don't fight over cores. I'd also cap the batch size.",
+    "section": "threads-workers-and-async",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "What is the difference between a liveness check and a readiness check for a model service?",
+    "a": "Liveness asks \"is this process alive?\", and a failure should restart it. Readiness asks \"should this copy get traffic now?\", and a failure should only take it out of rotation until it recovers. A model service is ready once the model has loaded and passed its checks, so load it at start-up and not inside a request. If a bad model stops the new copy from ever becoming ready, a rolling deployment keeps the old version serving.\n\nThe trap is making the liveness check depend on a database. When the database blinks, every copy gets restarted at once, and a short problem becomes an outage. Outside dependencies belong in readiness, if anywhere.",
+    "section": "a-service-with-fastapi",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "How would you write a Dockerfile for a model service so that it builds quickly and is safe to run?",
+    "a": "Order the steps from what changes least to what changes most, and ship only what serving needs. Docker caches each layer, so copy the requirements file and install packages before copying your code. Otherwise every small code edit reinstalls everything.\n\nFor safety and repeatability:\n\n- pin the base image and every package version\n- use two stages, so build tools stay out of the final image\n- run as a plain user, not root\n- use `.dockerignore` to keep data and secrets out\n\nThe classic trap is copying in a `.env` file and deleting it in a later step. Layers keep history, so the secret is still in the image. Pass secrets in when the container runs.",
+    "section": "the-dockerfile",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  }
+]

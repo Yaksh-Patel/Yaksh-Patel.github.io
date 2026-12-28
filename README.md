@@ -159,6 +159,10 @@ after each one (the order can fork). A post joins with `series: <key>` and
 the whole series shows as one card. The box at the top of each part and the links at
 the bottom come from `_includes/series-box.html` and `series-nav.html`.
 
+The interview questions are written once, in `_data/pipeline_questions/partNN.json`, and
+shown twice: at the end of each part and all together on `/blog/pipeline-questions/`.
+`section` must be a heading id in that part, and `atlas` a topic id in ML Atlas.
+
 The flow chart page, `/blog/pipeline-sheet/`, is written once in
 `_data/pipeline_sheet.json`. After changing that file, redraw the chart:
 

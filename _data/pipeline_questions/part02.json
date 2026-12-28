@@ -1,0 +1,52 @@
+[
+  {
+    "q": "A product manager says, \"Customers complain that our arrival times are wrong. Can we use machine learning?\" What do you ask first?",
+    "a": "I'd ask **what someone would do differently if the prediction were perfect**. If nobody can say, the project should stop there. Then I'd pin down five more things: what one row is, when the prediction is made, exactly what the target is, how long the truth takes to arrive, and what each kind of mistake costs.\n\nThe prediction moment matters most, because it decides which columns are allowed. For an arrival time quoted at pickup, the final fare doesn't exist yet, so it can't be an input. I'd put the answers on one page, with a \"stop if\" line, and get the person who asked to agree to it.",
+    "section": "from-a-question-to-a-prediction",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "What is the difference between a success metric, a model metric and a guardrail?",
+    "a": "A **success metric** says whether the business problem got better, a **model metric** says whether one model beats another, and a **guardrail** is a limit you refuse to break. For arrival times, those could be complaints per 1,000 trips, mean absolute error in minutes, and a maximum response time.\n\nThey arrive at different moments. You see the model metric today on held-out data, and the success metric weeks after release. The link between them is an assumption: a smaller average error may not reduce complaints if people only mind the badly late trips. The real test is a controlled release, where some users get the new version and some keep the old one.",
+    "section": "three-kinds-of-measure",
+    "atlas": "metrics",
+    "atlas_label": "Evaluation Metrics"
+  },
+  {
+    "q": "Why do you need a baseline, and how do you choose one?",
+    "a": "A baseline tells you **what a score is worth**; without one, \"our error is 4 minutes\" means nothing. I'd compute several, from laziest to cleverest: a constant such as the median, then a median per group, then whatever process is in place today. That last one matters most, because it's what the model would replace.\n\nFor classification, start with always predicting the common class. For time series, use the last value or the same day last week, which is surprisingly hard to beat. The trap is a straw man. Beating the overall average is easy, so compare with the best simple rule and ask whether the difference pays for running a model.",
+    "section": "baselines-before-models"
+  },
+  {
+    "q": "Predicting too low costs your users about three times as much as predicting too high. How does that change what you build?",
+    "a": "I'd predict **a higher quantile instead of the middle**. The best quantile is the cost of under-predicting divided by the sum of both costs: `3 / (3 + 1)`, or 0.75. In words, give a number that three quarters of outcomes fall below.\n\nMean absolute error treats both directions as equal, so choosing a model on it alone can reject the one users would prefer. I'd compare options on expected cost, using held-out data. I'd also check how often outcomes really exceed the prediction, because estimated quantiles are noisy and the world moves. You don't need exact costs: a rough ratio from the business is enough to change the answer.",
+    "section": "when-the-two-kinds-of-mistake-differ",
+    "atlas": "loss",
+    "atlas_label": "Loss Functions"
+  },
+  {
+    "q": "Your model isn't good enough and someone suggests collecting more data. How do you check whether that would help?",
+    "a": "Draw a **learning curve**: train the same model on growing samples and score each one on the same validation set. If the error is still falling at the full size, more rows are worth asking for. If the curve has gone flat, more rows of the same kind will buy little, and new columns are the better place to look.\n\nWith small data, repeat each size with several samples, because one draw is noisy. For rare events, count the events and not the rows: a million rows with 80 frauds is a small dataset. It also helps to estimate how much of the variation can be explained at all, so nobody expects the impossible.",
+    "section": "four-feasibility-checks",
+    "atlas": "biasvar",
+    "atlas_label": "Bias-Variance Tradeoff"
+  },
+  {
+    "q": "You rerun a training script with the same seed and get different predictions. What could cause that?",
+    "a": "The seed fixes only one source of difference. **The code, packages, data and settings must match too, and so must the order of the rows.** A SQL query without `ORDER BY` can return rows in a different order each time, and some libraries sample rows by position, so the same data in a new order gives a different model.\n\nI'd compare file hashes, check the environment against its lockfile, then sort by a unique key or save the training table once and reuse it. Across machines or on GPUs, exact equality is often out of reach, because floating-point sums depend on the order of adding. There, \"same to two decimals, same conclusion\" is a sensible standard.",
+    "section": "what-reproducible-means"
+  },
+  {
+    "q": "When would you use a notebook, and when would you move the code into scripts?",
+    "a": "Use a notebook **to look at data and answer one question**, and move code out once it's reused or has to run without you. Notebooks are quick and visual, but they have hidden state: cells can run in any order, and a variable from a deleted cell survives until the kernel restarts. The page may show results its code can't produce.\n\nMy rule would be that anything copied a second time becomes a function in an importable package, so the notebook, the tests and the service all share it. Before sharing a notebook, restart it and run everything. Strip its outputs before committing, because they can hold rows of personal data.",
+    "section": "notebooks-used-well",
+    "atlas": "coding",
+    "atlas_label": "Python, SQL & DSA"
+  },
+  {
+    "q": "In this project, which predicts New York taxi trip times, only 4,181 of the 11,158 routes in training have five or more trips. Is that a problem?",
+    "a": "Less than it looks, because **the traffic is concentrated on the common routes**. In April 2024, the validation month, 95.3% of trips were on a route with five or more past trips, and only 1.9% were on a route never seen in training. So route history covers most of the problem.\n\nThe rare routes still need a plan. The lookup falls back to the median for the pickup zone when a route has fewer than five trips. That fallback is weak, since it ignores how far the trip is going. The general habit is to count coverage both ways, by group and by row, because either figure alone can mislead you.",
+    "section": "four-feasibility-checks"
+  }
+]

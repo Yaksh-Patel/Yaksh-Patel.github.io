@@ -11,7 +11,7 @@
     <span class="series-pos">Part {{ page.part }} of {{ sr.parts.size }}{% if sr_me.track %} <span class="series-track">{{ sr_me.track }}</span>{% endif %}</span>
   </p>
   {%- if sr.sheet %}
-  <p class="series-sheet"><a href="{{ sr.sheet.url | relative_url }}">{{ sr.sheet.label }}</a></p>
+  <p class="series-sheet"><a href="{{ sr.sheet.url | relative_url }}">{{ sr.sheet.label }}</a>{% if sr.questions %}<br><a href="{{ sr.questions.url | relative_url }}">{{ sr.questions.label }}</a>{% endif %}</p>
   {%- endif %}
   <details{% if page.part == 1 %} open{% endif %}>
     <summary>All parts, in reading order</summary>

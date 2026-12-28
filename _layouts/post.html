@@ -42,6 +42,11 @@ layout: default
 
   <div class="post-content">
     {{ content }}
+    {%- if page.series == "ds-pipeline" %}
+    <h2 id="interview-questions">Interview questions</h2>
+    <p>Say your answer aloud before you open one. All parts are on <a href="{{ '/blog/pipeline-questions/' | relative_url }}">one page</a>.</p>
+    {% include series-questions.html part=page.part post=page %}
+    {%- endif %}
   </div>
 
   {% if page.series %}{% include series-nav.html %}{% endif %}

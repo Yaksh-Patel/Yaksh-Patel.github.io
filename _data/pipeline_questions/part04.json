@@ -1,0 +1,54 @@
+[
+  {
+    "q": "What is data leakage, and how would you spot it?",
+    "a": "Leakage means the model was trained or scored with **information it won't have when it's used**. Scores go up, and the live model disappoints. Common forms are a column recorded after the prediction moment, medians or scales computed on all the data, a random split on time-ordered rows, and the same person on both sides of the split.\n\nTo spot it, ask of every column whether it's known at prediction time. Then be suspicious of a surprisingly large improvement, or one feature that dominates the model. It can be indirect too: a taxi tip looks harmless as an input for trip time, but people tip a share of the fare, and the fare partly depends on time.",
+    "section": "leakage-measured",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "How do you decide how to split data into training, validation and test sets?",
+    "a": "Make the held-out data differ from the training data **in the same way future data will**. If rows are independent and nothing changes over time, a random split is honest. For a rare class, stratify so each part keeps the same share. With several rows per customer or patient, keep each one on a single side. If you're predicting the future, split by time.\n\nSplit before exploring, because every chart and average can influence your choices. In the taxi project, a random hold-out from January to March 2024 gave an average error of 3.80 minutes, while the same model scored 4.13 on April. The random split would have promised too much.",
+    "section": "which-split-when",
+    "atlas": "crossval",
+    "atlas_label": "Cross-Validation"
+  },
+  {
+    "q": "Explain the difference between MCAR, MAR and MNAR.",
+    "a": "They describe **why a value is missing**. MCAR, missing completely at random, means the gap has nothing to do with any value, like a sensor dropping readings by chance. MAR, missing at random, means the gap depends only on things you can see, such as an old app version that doesn't send the field. MNAR, missing not at random, means it depends on the hidden value itself, like people with very high incomes skipping the income question.\n\nYou can find evidence against MCAR by checking whether gaps relate to other columns. You can't separate MAR from MNAR using the data alone, because the evidence you'd need is what's missing. That takes knowledge of how the data was collected.",
+    "section": "why-values-go-missing",
+    "atlas": "stats",
+    "atlas_label": "Statistics & Inference"
+  },
+  {
+    "q": "An important numeric column is 30% empty. Would you drop the rows, fill the gaps or leave them?",
+    "a": "It depends on **the model and the purpose**. For boosted trees such as LightGBM, I'd leave the gaps, because each split learns which side missing rows should go to. For a linear or logistic model, I'd start with the median plus a 0/1 \"was missing\" flag, then compare a group median or an iterative fill on validation data.\n\nI wouldn't drop rows for a predictive model, because live rows will have gaps too and still need an answer. If someone will read the coefficients, median filling is risky: it can shrink the column's effect even when gaps are pure chance. There I'd use **multiple imputation**, which fills the table several times and pools the results.",
+    "section": "which-one-when",
+    "atlas": "linlog",
+    "atlas_label": "Linear & Logistic Regression"
+  },
+  {
+    "q": "Which models need feature scaling, and why?",
+    "a": "Models that use **distances, penalties or gradient steps** need it: kNN, k-means, SVMs, ridge, lasso, regularised logistic regression and neural networks. Without scaling, a column in feet drowns out one in miles, and a penalty treats the same effect differently depending on its units.\n\nTrees don't need it, because they only ask whether a value is above a threshold, so order matters and size doesn't. Plain linear regression gives the same predictions either way; only the coefficients are rescaled. Two traps: learn the scaling from training rows only, and scale before tuning a penalty, since the same penalty means something different on each scale.",
+    "section": "scaling",
+    "atlas": "reg",
+    "atlas_label": "Regularization"
+  },
+  {
+    "q": "What is target encoding, and how can it go wrong?",
+    "a": "Target encoding replaces each category with **the average target for that category**, which turns a column with hundreds of levels into one number. It goes wrong when a row's own answer is part of its average. For a category seen once, the \"average\" is the answer, so training scores look superb and new data disappoints.\n\nThe fix is **cross-fitting**: compute each row's value from the other folds. Rare categories should also be pulled towards the overall average, which is called smoothing. In scikit-learn's `TargetEncoder`, `fit_transform` on the training data cross-fits, but `fit` followed by `transform` doesn't. Decide too what a category never seen in training gets; the overall average is a sensible default.",
+    "section": "target-encoding-without-fooling-yourself",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "A standard outlier rule flags about 6% of your rows. Do you delete them?",
+    "a": "No, not until I know **what produced them**. An outlier can be an error, a rare truth or the very thing you're looking for. The usual rule, 1.5 times the interquartile range beyond the quartiles, assumes a roughly symmetric shape. On skewed data such as trip times or customer spending, it flags perfectly real long trips or big customers.\n\nI'd look at the flagged rows, try the rule on a log scale, and prefer a limit I can say in words, such as \"a taxi trip lasts between 1 and 180 minutes\". Then correct, remove, cap or keep. Never remove hard cases from the test set just because they look odd: the score improves and nothing else does.",
+    "section": "outliers"
+  },
+  {
+    "q": "In this project, which predicts New York taxi trip times, passenger count was empty in 6.7% of training trips. How did you handle it?",
+    "a": "First by finding out why. The gaps weren't random: four columns were empty on exactly the same rows, and those were **exactly the trips with one payment code**, called Flex Fare. They were longer too, with a median of 14.7 minutes against 11.9. So the gap was a fact about the kind of trip.\n\nThat led to keeping one missing flag, not four identical ones, checking that the flag is knowable at pickup, and watching the share, which rose from 4.1% in January 2024 to 10.8% in March. The filling method hardly mattered: across three fills and dropping the column, the linear model's April error stayed between 4.89 and 4.90 minutes.",
+    "section": "the-passenger-count-investigated"
+  }
+]

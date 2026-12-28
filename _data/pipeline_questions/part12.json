@@ -1,0 +1,54 @@
+[
+  {
+    "q": "How does CI/CD for machine learning differ from CI/CD for ordinary software?",
+    "a": "There is a second way for a new version to appear: the code stays the same, but the data moves on and a pipeline trains a new model. That is **continuous training**, and ordinary software doesn't have it.\n\nContinuous integration still checks every code change, but it also tests data and models. Continuous delivery still releases by a repeatable process, but it may deliver a whole training pipeline as well as a service. A code change that touches features or training must also produce a new model, and that model has to pass the same promotion check as any other. When a check says no, the current model keeps running, so doing nothing is always a safe result.",
+    "section": "three-automations-ci-cd-and-ct",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "What tests would you write for a machine learning system?",
+    "a": "Several cheap kinds, because no single one finds everything:\n\n- **Code tests**: does each function do what its name says?\n- **Data tests**: does each new batch match a schema, and does the schema reject bad rows?\n- **Feature tests**: is a feature the same in training and in the service?\n- **Model tests**: is it better than a simple baseline, overall and by group, and does it move the right way when an input changes?\n- **Contract and smoke tests**: does the API accept and return what callers expect, and is the deployed service alive?\n\nThe trap is testing only the API. Every request can return 200 while the features are wrong, so I'd write the feature tests first.",
+    "section": "what-can-break-and-which-test-sees-it",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "A pipeline has just retrained your model. How do you decide whether the new one replaces the current one?",
+    "a": "Score both models on the same recent, labelled rows that neither was trained on, and apply rules agreed beforehand. The current model is the **champion** and the new one the **challenger**. I'd use three rules: the challenger clearly beats a simple baseline, it isn't worse than the champion by more than a small margin once chance is allowed for, and no important group gets much worse.\n\nRe-score the champion now; last quarter's report used different data. For a routine refresh, \"not worse\" can be enough, because newer data is a reason in itself. For a more complex design, ask for a clear win. And don't judge every challenger on the same month, or one will eventually win by luck.",
+    "section": "the-gate-champion-against-challenger",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "In this project, which predicts taxi trip duration, one retrained model moved the overall error only from 4.40 to 4.48 minutes, under the 4.6 ceiling. Why was it still blocked?",
+    "a": "Because the average hid a group that had been badly damaged. Trips starting in Brooklyn had dropped out before training. They were only about 1% of the rows, so the overall error barely moved, but the error on Brooklyn trips rose by 116%.\n\nA single threshold on the average would have shipped it. Two other rules stopped it: the comparison with the current model, and a **slice rule** that no group of trips may get more than 10% worse. The lesson is to check error by segment before promoting, and to check the training batch before training, since a model trained on a broken month can look fine overall. The scores here are for May 2024, the test month.",
+    "section": "the-gate-champion-against-challenger",
+    "atlas": "metrics",
+    "atlas_label": "Evaluation Metrics"
+  },
+  {
+    "q": "Across dev, staging and production, would you train the model once and move the file up, or move the training code up and retrain in each environment?",
+    "section": "dev-staging-production",
+    "a": "For most small teams I'd promote the **model**: train once, then move the same file up through the environments. It is simpler, and what you tested is what you ship. Promote the **code** instead, retraining in each environment, when only production may see the full data. A model trained in dev on a small sample says little about production.\n\nEither way, keep the environments in separate cloud projects or accounts, so a mistake in one can't touch another, and let them differ only in configuration. Build the service image once and move that same build along. Rebuilding between staging and production ships something you didn't test."
+  },
+  {
+    "q": "Your ML test suite is all green. How do you know the tests are any good?",
+    "a": "Break the code on purpose and see whether a test fails. This is **mutation testing**: plant one realistic bug at a time, such as a weekday shifted by one, a removed filter or a wrong unit, then run the suite against each. A bug that survives shows you which test is missing.\n\nCheck for skipped tests too. They look almost like passes, so list them and run the full suite somewhere that has the data. Don't lean on the model quality test alone: some bugs barely move the average error, and a saved model can't show a training bug until the next retrain. Small feature tests find the bug and name it.",
+    "section": "run-them-then-break-the-code-on-purpose"
+  },
+  {
+    "q": "Would you let a pipeline retrain and deploy a model with no human involved?",
+    "a": "I'd automate the **training** early and the **promotion** late, because they carry different risks. A new model that nobody serves harms nobody. Promotion changes what users get, so it needs a check you trust.\n\nThe trade-off is speed against the chance of shipping a bad model unattended. Start with scheduled retraining, a script that compares the new model with the current one, and a person who approves. Move to automatic promotion once that script has agreed with people many times in a row. For regulated decisions, keep a named approver. The trap is retraining on every drift alert: sooner or later the pipeline trains on corrupted data, and does it at night.",
+    "section": "when-to-retrain",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "Someone questions a prediction made three months ago. What must you have recorded to explain how it was produced?",
+    "a": "You need **lineage**: the ability to walk back from a prediction to everything that made the model. That starts with the model version, saved with every response and log line. From the version you should reach:\n\n- the Git commit of the code;\n- the data used, with row counts and a file hash or table snapshot id;\n- the hyperparameters and random seed;\n- the exact package versions;\n- the evaluation report, and who approved the release.\n\nA Git commit alone isn't enough, because the same code trained on different data gives a different model. A good test is to pick last month's model and rebuild it from its record. If you can't, the record is missing something.",
+    "section": "know-exactly-what-is-running",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  }
+]

@@ -328,7 +328,7 @@ the same validation month:
 | 300,000 | 4.10 |
 
 This is a **learning curve**. With 10,000 rows the model loses to the route median
-(4.97). It needs tens of thousands before it earns its place. And it's still improving at
+(4.97), though that median had all 300,000 rows to learn from. It needs tens of thousands before it earns its place. And it's still improving at
 300,000: tripling the rows from 100,000 took off 0.22 minutes, about what tuning buys
 later in the series (4.10 to 3.90). So more rows are worth asking for, and they cost less
 effort than most modelling ideas. If the curve had been flat, more rows of the same kind

@@ -9,7 +9,8 @@ permalink: /resources/
   <h1>Open study resources</h1>
   <p>Free sites I build and keep up to date for interview preparation and everyday revision.
      The three Atlases work as one path: learn the ideas in ML Atlas, practise queries in SQL Atlas,
-     then apply both to business cases in Case Atlas. No sign-up, nothing to install, and more on the way.</p>
+     then apply both to business cases in Case Atlas. Below them is a written series that follows one
+     dataset through the whole job. No sign-up, nothing to install, and more on the way.</p>
 </div>
 
 <div class="sec-head reveal">
@@ -112,6 +113,58 @@ permalink: /resources/
              alt="A Case Atlas case in progress: the case file with its headline numbers and brief on the left, two opened data cuts (sessions by platform and the checkout funnel) in the middle, and the remaining cuts to spend tokens on at the right." />
         <img class="shot shot--dark" src="{{ '/assets/images/resources/case-atlas-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
              alt="A Case Atlas case in progress: the case file with its headline numbers and brief on the left, two opened data cuts (sessions by platform and the checkout funnel) in the middle, and the remaining cuts to spend tokens on at the right." />
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head reveal">
+  <span class="sec-index">02</span>
+  <h2>The data science pipeline</h2>
+  <span class="sec-line"></span>
+</div>
+
+{%- comment -%}
+  The series lives in Writing; its parts and links come from _data/series.yml.
+  Screenshots: /blog/pipeline-sheet/ with the pointer on step 3, one per theme.
+{%- endcomment -%}
+{% assign ds = site.data.series.ds-pipeline %}
+{% assign ds_first = site.posts | where: "series", "ds-pipeline" | where: "part", 1 | first %}
+{% assign ds_questions = 0 %}{% for f in site.data.pipeline_questions %}{% assign ds_questions = ds_questions | plus: f[1].size %}{% endfor %}
+<div class="feature-stack" style="margin-bottom:56px;">
+  <div class="feature-band feature-band--shot reveal">
+    <div class="band-text">
+      <span class="eyebrow">Read · Free</span>
+      <h3>{{ ds.title }}</h3>
+      <p>
+        One public dataset, New York taxi trips, taken from raw files to a monitored model in
+        {{ ds.parts | size }} parts: cleaning, features, regression, classification and clustering, tuning,
+        packaging, cloud deployment, CI/CD and monitoring. Read it all or follow one track. The one-sheet
+        puts every step in a single flow chart, with the tools and the AWS, Google and Azure service for each.
+      </p>
+      <dl class="stat-tiles">
+        <div class="stat-tile"><dt>parts</dt><dd>{{ ds.parts | size }}</dd></div>
+        <div class="stat-tile"><dt>steps on one sheet</dt><dd>{{ site.data.pipeline_sheet.steps | size }}</dd></div>
+        <div class="stat-tile"><dt>practice questions, with answers</dt><dd>{{ ds_questions }}</dd></div>
+      </dl>
+      <div class="band-actions">
+        <a class="btn btn--primary" href="{{ ds_first.url | relative_url }}">
+          <svg aria-hidden="true"><use href="#i-book"/></svg> Start at Part 1
+        </a>
+        <a class="btn" href="{{ ds.sheet.url | relative_url }}">The one-sheet</a>
+        <a class="btn" href="{{ ds.questions.url | relative_url }}">Interview questions</a>
+        <a class="btn" href="https://github.com/Yaksh-Patel/ds-pipeline-nyc-taxi" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-github"/></svg> Code
+        </a>
+      </div>
+    </div>
+    <div class="band-shot">
+      <div class="shot-frame">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>yaksh-patel.github.io/blog/pipeline-sheet</span></div>
+        <img class="shot shot--light" src="{{ '/assets/images/resources/pipeline-sheet-light.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="The pipeline on one sheet: hand-drawn boxes for each step joined by arrows, with a small card open over step 3 listing its tools and the AWS, Google and Azure service." />
+        <img class="shot shot--dark" src="{{ '/assets/images/resources/pipeline-sheet-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="The pipeline on one sheet: hand-drawn boxes for each step joined by arrows, with a small card open over step 3 listing its tools and the AWS, Google and Azure service." />
       </div>
     </div>
   </div>

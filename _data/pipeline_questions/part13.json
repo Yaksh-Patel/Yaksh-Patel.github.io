@@ -1,0 +1,58 @@
+[
+  {
+    "q": "What is the difference between covariate drift, label drift and concept drift?",
+    "a": "They are changes in different parts of the data. **Covariate drift** means the inputs change, for example more trips start at the airport. **Label drift** means the mix of outcomes changes, for example fewer trips run late. **Concept drift** means the link between inputs and outcome changes: the same route at the same hour now takes longer.\n\nThe cures differ. Covariate drift often needs nothing, unless the new region was thin in training. Label drift usually calls for recalibrating or moving the threshold. Concept drift calls for newer data or a missing feature. The trap is watching only the inputs: if they stay put and only the link moves, no input monitor can see it. You need outcomes for that.",
+    "section": "three-kinds-of-drift",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "True outcomes for your model arrive months later. How do you monitor it in the meantime?",
+    "a": "Watch what you can see now, and treat it as a warning, not proof. I'd combine:\n\n- **input checks**: missing values, unknown categories, shifted distributions and the spread of predictions;\n- a **proxy**, something earlier that moves with the outcome, such as complaints or how often staff overrule the model, checked on past data first;\n- a small **random sample** labelled by people each week;\n- **performance estimation**, which predicts the model's error before labels exist.\n\nThe trap is trusting that last one too far. It assumes the link between inputs and outcomes hasn't changed, so it can't see concept drift. Use it as a bridge, and store predictions with a key so late outcomes can be joined.",
+    "section": "when-the-truth-is-late-or-missing",
+    "atlas": "mlops",
+    "atlas_label": "MLOps & Deployment"
+  },
+  {
+    "q": "What is the population stability index, and would you alert when it goes above 0.25?",
+    "a": "The **population stability index** (PSI) scores how far a variable's distribution has moved between a reference period and now. You cut the reference into bins, usually ten with equal counts, and for each bin multiply the change in share by the log of the ratio of shares. Then you add them up.\n\nI wouldn't rely on 0.25 alone. The usual 0.1 and 0.25 limits are a convention, and they ignore sample size and the number of bins. With only 100 rows, PSI averages 0.092 when nothing has changed. Instead, score each ordinary week of the reference period against the whole of it, and use the largest value as your limit. Compare whole weeks with whole weeks.",
+    "section": "where-01-and-025-come-from",
+    "atlas": "stats",
+    "atlas_label": "Statistics & Inference"
+  },
+  {
+    "q": "Your drift monitor runs a Kolmogorov-Smirnov test on each feature and fires every week, but the model is fine. What is wrong?",
+    "a": "The alert is on the p-value, and at production volume that mostly measures how many rows you have. A p-value asks \"could this difference be chance?\". No two periods are ever exactly the same, so with enough rows the answer is nearly always no, even for a tiny change.\n\nAlert on the **size** of the change instead: the KS statistic, which is the largest gap between the two cumulative distributions, or the Wasserstein distance, which is in the feature's own units. Set the limit from past ordinary weeks. Keep p-values for small windows. Then ask whether anyone would act on the alert. If not, it belongs on a dashboard, because people soon mute an alert that fires every week.",
+    "section": "why-p-values-fail-here",
+    "atlas": "stats",
+    "atlas_label": "Statistics & Inference"
+  },
+  {
+    "q": "In this project, a taxi trip duration model trained on January to April 2024 had its lowest error in January 2025: 3.44 minutes, against 4.30 in May 2024. Had it improved?",
+    "a": "No, the trips had become easier. The average trip was 14.7 minutes in January 2025 against 17.5 in May 2024, and short trips are easier to predict in minutes. A simple baseline, each route's median time, improved as well, from 5.50 to 4.19.\n\nThe fair measure is **skill**, the share of the baseline's error that the model removes. That fell from 21.7% to 17.9%, the lowest of the three months checked. So the month with the best error had the worst skill. Always chart a model's error next to the error of a simple baseline, or you'll praise and blame the model for the season.",
+    "section": "how-the-model-really-did",
+    "atlas": "metrics",
+    "atlas_label": "Evaluation Metrics"
+  },
+  {
+    "q": "A model's performance has suddenly dropped in production. Walk me through what you do.",
+    "a": "If users are being hurt now, switch to a simple fallback first and investigate afterwards. Then I'd go in this order:\n\n1. **What changed?** A release, a feature or a schema. If one matches, roll back the model and its features together.\n2. **Is it the data?** Missing rates, row counts, the newest timestamp, and rows dropped by each cleaning rule.\n3. **How bad is it?** Error, bias and the gap to a baseline, by week and by segment, compared with the same weeks last year.\n4. **Is it real drift?** Only then consider retraining, and test whether it helps.\n\nThe trap is retraining first. If a broken feed caused the drop, you'd train the fault into the next model.",
+    "section": "when-it-goes-wrong",
+    "atlas": "systemdesign",
+    "atlas_label": "ML System Design"
+  },
+  {
+    "q": "When you retrain, should you use all your history or only the most recent data?",
+    "a": "Test it on recent held-out weeks, because the answer depends on how fast the world is changing and how seasonal it is. An **expanding window** keeps everything: more rows and seasons, but also old patterns that may no longer hold. A **sliding window** keeps only recent months: it adapts faster, but has fewer rows and can forget a season.\n\nFor example, a model refreshed on spring data alone may do worse in January than an older one that had seen a winter. With strong seasons, I'd want at least a full year. Compare each option with the current model on the same rows, with an interval, and keep the current one if nothing beats it.",
+    "section": "when-to-retrain-and-on-what",
+    "atlas": "timeseries",
+    "atlas_label": "Time Series Modeling"
+  },
+  {
+    "q": "A classifier's ROC AUC has stayed steady for months, but users say most of its flags are now wrong. How can both be true?",
+    "a": "**ROC AUC** measures only ranking: how often a random positive scores above a random negative. It says nothing about whether the probabilities are right or how the flags behave at your threshold. If positives become rarer while the model keeps predicting the old rate, the ranking can hold while precision, the share of flags that are correct, falls sharply.\n\nCompare the average predicted probability with the actual rate; a gap shows it in one line. The fix is usually to recalibrate on recent labels or move the threshold, which is much cheaper than a new model. To catch it sooner, monitor the base rate, calibration, and precision and recall at the threshold you really use.",
+    "section": "classifiers-clusters-and-language-models",
+    "atlas": "calibration",
+    "atlas_label": "Calibration"
+  }
+]

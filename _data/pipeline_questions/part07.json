@@ -1,0 +1,58 @@
+[
+  {
+    "q": "Explain precision and recall. When would you care more about one than the other?",
+    "a": "**Precision** is the share of flagged cases that were right, and **recall** is the share of real positives that were found. I'd favour precision when acting is expensive or intrusive, such as blocking a card, and recall when a miss is dangerous, such as disease screening. Moving the threshold usually trades one for the other, so quoting one alone is easy to game: flag everyone and recall is 1. I'd fix a minimum for one and maximise the other. Precision also depends on how common positives are, so a model tested on a 50:50 sample will disappoint in production, where positives are rarer.",
+    "section": "from-probabilities-to-four-counts",
+    "atlas": "confusion",
+    "atlas_label": "Confusion Matrix & ROC"
+  },
+  {
+    "q": "When would you use PR AUC instead of ROC AUC?",
+    "a": "When positives are rare and someone will act on the flags. **ROC AUC** is the chance that a random positive scores above a random negative. It doesn't depend on the base rate, the share of positives, which makes it good for comparing periods. But its false positive rate is divided by a huge pool of negatives, so it can look excellent while most flags are wrong. **PR AUC** summarises precision against recall and ignores true negatives, so it shows that problem. The trap is quoting it alone: a useless model scores the base rate, not 0.5. So 0.537 is good when 0.101 of cases are positive and poor when half are.",
+    "section": "metrics-that-judge-the-ranking",
+    "atlas": "confusion",
+    "atlas_label": "Confusion Matrix & ROC"
+  },
+  {
+    "q": "What does it mean for a classifier to be calibrated, and how do you check and fix it?",
+    "a": "A model is **calibrated** when the cases it calls 30% turn out positive 30% of the time. It matters whenever the probability feeds a calculation or a cost-based threshold. ROC AUC can't see it, because it only judges order. I'd check with a reliability curve, which plots average prediction against the observed share in each group, and with log loss. To fix it, I'd fit a small correction on data the model wasn't trained on: **Platt scaling**, which has two parameters and suits small samples, or **isotonic regression**, which is more flexible but needs more rows. Calibration belongs to a model and a period, so when the base rate moves, refit the calibrator on recent labels.",
+    "section": "making-the-probabilities-honest",
+    "atlas": "calibration",
+    "atlas_label": "Calibration"
+  },
+  {
+    "q": "Only about one case in ten is positive, and a colleague wants to use SMOTE before training. What would you do?",
+    "a": "I'd train on the data as it is first, then calibrate and choose the threshold. SMOTE invents new positives between existing ones. Rebalancing mainly pushes scores upwards, so F1 at the default 0.5 improves, but moving the threshold usually gives the same gain. The price is that the outputs stop being honest probabilities. To settle it, I'd compare both versions on PR AUC and on F1 with a tuned threshold, using validation data left at its real balance. Any resampling must stay inside the training fold. If results still fall short, I'd look for more positives or better features. Undersampling negatives is sensible for speed on huge data, if the probabilities are corrected afterwards.",
+    "section": "class-imbalance-what-helps-and-what-harms",
+    "atlas": "imbalanced",
+    "atlas_label": "Imbalanced Datasets"
+  },
+  {
+    "q": "Your model outputs a probability, and the business says a missed case costs five times as much as a false alarm. Where do you set the threshold?",
+    "a": "At about 0.17, provided the probabilities are calibrated. Flagging a case with probability `p` costs `(1 - p)` times the false alarm cost on average, and leaving it costs `p` times the miss cost. Flagging is cheaper once `p` reaches false alarm cost divided by the sum of both costs, here 1/6. Only the ratio matters, and no search is needed. If the probabilities run too high or too low, that cut is wrong, so I'd calibrate first and confirm the cost on validation data. If a team can only review a fixed number of cases, capacity decides instead: sort by score and take the top slice. I'd store the threshold with the model, under a version.",
+    "section": "from-costs",
+    "atlas": "metrics",
+    "atlas_label": "Evaluation Metrics"
+  },
+  {
+    "q": "A logistic regression gives a feature an odds ratio of 0.58. How do you explain that to a non-technical colleague?",
+    "a": "It means the **odds** are 42% lower when the feature goes up by one unit, with the other features held still. It doesn't mean the event is 42% less likely. Odds are the probability divided by one minus the probability, and the two readings are close only when the event is rare. For a colleague I'd translate it into probability: predict for every row with the feature on, again with it off, and average the difference. A sentence like \"on average it lowers the chance by 2.9 percentage points\" is one people can use. I'd add that this is an association, so it doesn't promise what would happen if we changed the feature.",
+    "section": "reading-the-coefficients",
+    "atlas": "linlog",
+    "atlas_label": "Linear & Logistic Regression"
+  },
+  {
+    "q": "Would you choose logistic regression or gradient boosting for a tabular classification problem?",
+    "a": "I'd fit both, and let the size of the gap and the need for explanation decide. **Logistic regression** is fast and readable and usually gives sensible probabilities, but it assumes straight lines in the log-odds, so I have to supply curves and interactions. **Gradient boosting** finds those itself and is usually stronger on tabular data, but it can overfit and is harder to explain. The trap is comparing boosting with a lazy logistic: splines for curved features and one-hot categories can close much of the gap. I'd choose logistic if the coefficients must be defended or there are only a few hundred rows, and boosting if a real, measured gain is worth the lost readability.",
+    "section": "a-real-bake-off",
+    "atlas": "boosting",
+    "atlas_label": "Gradient Boosting"
+  },
+  {
+    "q": "In this project, a classifier predicts at pickup whether a New York taxi trip will run more than 10 minutes over its route's usual time. Its ROC AUC was 0.865 on April 2024, the validation month. Why is that number flattering?",
+    "a": "Because part of the score comes from a quirk in the label. Routes with fewer than 5 training trips have no usual time of their own, so they borrow the pickup zone's median, a poor yardstick for a long, unusual trip. These rare routes were 4.7% of April trips, but 51% of them counted as late, and they made up 24% of all late trips. The model gains by spotting them, which says nothing about traffic. On known routes alone, ROC AUC was 0.838, and PR AUC fell from 0.537 to 0.384. That is still real skill against a late rate of 0.080. I'd report the known-route figures and take the label back to whoever defined it.",
+    "section": "how-much-of-that-is-the-labels-quirk",
+    "atlas": "confusion",
+    "atlas_label": "Confusion Matrix & ROC"
+  }
+]

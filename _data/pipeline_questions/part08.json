@@ -1,0 +1,56 @@
+[
+  {
+    "q": "How does k-means work, and what does it assume about the data?",
+    "a": "k-means splits rows into `k` groups by repeating two steps: assign each row to its nearest centre, then move each centre to the mean of its rows. It stops when nothing changes. It minimises **inertia**, the total squared distance from rows to their centres. That formula gives you the assumptions: round groups of similar spread, numeric columns on comparable scales, few outliers, and every row belonging somewhere. You also have to choose `k`. The trap is the starting point. A single run can settle in a poor arrangement, so use k-means++ starts and run several, keeping the lowest inertia. scikit-learn does only one k-means++ start by default, so set `n_init` yourself.",
+    "section": "k-means-and-what-it-assumes",
+    "atlas": "kmeansflow",
+    "atlas_label": "k-Means, Step by Step"
+  },
+  {
+    "q": "How do you choose the number of clusters?",
+    "a": "Compare several values of `k` on more than one check, then pick one that the data supports and people can use. I'd look at four things:\n\n- the **elbow** in inertia, though real data often has no clear bend\n- the **silhouette**, which compares distance to a row's own group with distance to the next one\n- the **gap statistic**, which compares against structureless data and can answer \"one group\"\n- **stability**: do the same groups come back when you resample the rows?\n\nThey often disagree, and that is normal. The use then decides: someone planning shifts can't run forty patterns. The trap is maximising the silhouette alone, because one giant group plus a few extremes can win it.",
+    "section": "choosing-the-number-of-groups",
+    "atlas": "clustering",
+    "atlas_label": "Clustering"
+  },
+  {
+    "q": "When would you pick HDBSCAN or a Gaussian mixture over k-means?",
+    "a": "Pick HDBSCAN when groups have odd shapes, you don't know how many there are, and some rows should be left out as noise. Pick a **Gaussian mixture** when rows really do sit between groups, because it gives each row a probability for every group and allows stretched ellipses. Stay with k-means when you need a fixed number of groups that are easy to explain and new rows must get a label cheaply.\n\nEach has a price. HDBSCAN weakens in many columns, and scikit-learn's version has no `predict` for new rows. A mixture with full covariances needs a lot of parameters, so reduce the columns first when rows are few.",
+    "section": "the-other-clustering-families",
+    "atlas": "clustering",
+    "atlas_label": "Clustering"
+  },
+  {
+    "q": "Explain PCA. How do you decide how many components to keep?",
+    "a": "PCA finds the direction along which the rows vary most, then the next one at right angles to it, and so on. Each component is a weighted sum of the original columns, and the weights, called **loadings**, tell you what it means. To choose how many, look for where the variance per component flattens, or set a target such as 90% of the variance. If the components feed a supervised model, treat the number as a hyperparameter and use the validation score.\n\nStandardise first when units differ, or the column with the biggest numbers takes over. The trap is assuming high variance means useful: a small component may be the one that predicts your target.",
+    "section": "fewer-columns-pca-svd-and-nmf",
+    "atlas": "dimred",
+    "atlas_label": "Dimensionality Reduction"
+  },
+  {
+    "q": "A colleague shows you a t-SNE plot with clear islands and says they've found customer segments. What do you say?",
+    "a": "I'd say the plot is a lead, not evidence, because t-SNE can draw islands where no groups exist. It keeps close neighbours close and gives up almost everything else, so blob size means nothing, distance between blobs means little, and gaps may be invented.\n\nI'd ask for three checks. Rerun it with other seeds and perplexity values and see whether the islands survive. Cluster the original columns, or a PCA version of them, and see whether the same groups appear. Then test whether the groups differ on columns that weren't used to make them. One thing I'd refuse is a silhouette score computed on the picture itself, since even random noise can look well clustered after the map.",
+    "section": "t-sne-and-umap-maps-you-can-misread",
+    "atlas": "dimred",
+    "atlas_label": "Dimensionality Reduction"
+  },
+  {
+    "q": "You run k-means on customers and the groups turn out to be just big, medium and small spenders. What went wrong, and what would you do?",
+    "a": "Most likely one column with large numbers dominated the distance, so the algorithm sorted by size. k-means adds up squared differences, and a column in thousands drowns one measured in fractions. To confirm it, cluster on that column alone and see whether you get the same groups.\n\nThen fix the preparation. Take logs of long-tailed amounts, standardise columns that have different units, and drop or combine columns that say the same thing twice. If the question is about behaviour, use **shares** instead of totals, such as the fraction of spend in each category. Scaling isn't neutral, though: it gives every column an equal vote, so choose the columns on purpose.",
+    "section": "prepare-it-scale-skew-distance",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "You've built an anomaly detector but have almost no labels. How do you know whether it works?",
+    "a": "Use three kinds of evidence. First, have someone review the top `m` rows and record the share that were worth looking at, which is **precision@m**; set `m` to what the team can check in a day. Second, plant errors: corrupt some rows in ways you fear, such as a slipped decimal, and see how high they rank. Third, compare detectors that work differently and read the rows they disagree on.\n\nDon't treat a setting like `contamination=0.01` as an estimate of how many anomalies exist. It flags 1% because you asked for 1%. When reviewers find a repeated pattern, write it down as a rule, which is cheaper and easier to explain.",
+    "section": "scoring-a-detector-with-almost-no-labels"
+  },
+  {
+    "q": "In this project, 118 New York taxi pickup zones were clustered by the hours they are busy. With no labels, how could you show that the five groups mean something?",
+    "a": "The best evidence is that the groups differ on columns the algorithm never saw. They were built only from each zone's share of pickups per hour, yet a typical nightlife zone has 52% of its trips at weekends and a typical morning commute zone 20%. Usual trip time differs too, 13 minutes against 33. k-means couldn't have arranged that.\n\nThe groups also had to be stable. Five had the best average agreement across bootstrap resamples, 0.75, where 1 is identical. The honest caveat is a silhouette of only 0.30, which is weak, so these are useful cuts through a continuum and not five natural types. Testing the hourly columns themselves would prove nothing, because the algorithm made those differ.",
+    "section": "profile-and-name-the-groups",
+    "atlas": "clustering",
+    "atlas_label": "Clustering"
+  }
+]

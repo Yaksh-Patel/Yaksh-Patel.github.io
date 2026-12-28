@@ -1,0 +1,58 @@
+[
+  {
+    "q": "How do you decide whether a candidate feature is worth building?",
+    "a": "I ask four questions. Does it exist at prediction time? Would it have **this value** at prediction time? Is there a reason it should work? Can production compute it the same way? The first two catch leakage, meaning information from the future or from the answer. The second is the one people miss: average traffic speed between 5 and 6 pm is a column in the historical table, but nobody knows it at 5:10 pm. The third weeds out patterns that stop working without warning. The fourth is practical, because a two-hour batch job can't serve a request that needs an answer in 50 milliseconds.",
+    "section": "what-makes-a-good-feature",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "How would you give the hour of day to a model, and does the choice of model matter?",
+    "a": "The model decides it. For linear models, neural networks and anything based on distance, I'd use **cyclical encoding**: put the hour on a circle and pass its sine and cosine. As a plain number, 23 and 0 look as far apart as hours can be, although they are neighbours on the clock. You need both columns, because the sine alone gives 2 am and 10 am the same value. One-hot encoding, a 0/1 column per hour, also works and can follow sharper bends, at the price of 24 columns. For tree models I'd leave the plain integer, since a tree can cut the day wherever it likes.",
+    "section": "dates-and-times-the-clock-is-a-circle",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  },
+  {
+    "q": "What is the difference between filter, wrapper and embedded feature selection?",
+    "a": "They differ in how much the model is involved. **Filters** score each column against the target one at a time, usually with no model: correlation, the F-test, mutual information. They are cheap, but they keep duplicate copies of a good feature and can drop one that only helps in combination. **Wrappers** train a model repeatedly on different subsets, as recursive feature elimination does, so they are slower but judge features together. **Embedded** methods read the selection off a model as it trains, such as the weights lasso sets to exactly zero. With thousands of columns I'd start with filters, then use something model-based on what is left.",
+    "section": "choosing-features-why-and-how",
+    "atlas": "reg",
+    "atlas_label": "Regularization"
+  },
+  {
+    "q": "You add a rolling three-hour average of demand as a feature for an hourly forecast, and the error drops to almost zero. What went wrong?",
+    "a": "The rolling window almost certainly includes the hour being predicted. A rolling mean computed on the series as it stands ends at the current row, so the target sits inside its own feature. With a couple of lags beside it, a linear model can recover the answer by plain algebra. The fix is to **shift first, then roll**: `s.shift(1).rolling(3).mean()`, so the window ends one step before the prediction.\n\nThe same rule sets the lags: if you forecast a day ahead, the shortest usable lag is 24 hours. Treat a near-perfect score on a forecast as a bug to find, and ask of every window what was known at the time.",
+    "section": "lags-and-rolling-windows",
+    "atlas": "timeseries",
+    "atlas_label": "Time Series Modeling"
+  },
+  {
+    "q": "Permutation importance says three of your features are close to useless. Do you drop all three?",
+    "a": "Not all at once. Low importance means \"not needed by this model, **given the others**\". If the three are correlated with each other, shuffling one does little harm because the model still reads the same signal from the other two. Each looks unimportant, yet dropping them all could wreck the model. I'd check their correlations first, then either remove one, refit and look again, or shuffle the correlated group together and see how much worse the error gets. I'd also measure on held-out data, because importance measured on training data rewards overfitting.",
+    "section": "when-features-overlap-importance-lies",
+    "atlas": "explain",
+    "atlas_label": "Explainability"
+  },
+  {
+    "q": "A colleague has 200 rows and 5,000 columns. They pick the 20 columns most related to the label, then cross-validate and report an AUC of 0.89. Do you believe it?",
+    "a": "No, because the selection saw every label before cross-validation began, including those in the held-out folds. With that many columns, some will match the labels by luck, and the same luck is in the rows used for scoring. On data like this made of pure noise, the wrong order averages an AUC of 0.89, while selecting inside each fold gives 0.51, about a coin flip. Selection learns from the target, so it is part of the model. I'd put the selector and the classifier in one `Pipeline` and cross-validate that, so the columns are chosen again from each training fold.",
+    "section": "selecting-outside-cross-validation",
+    "atlas": "crossval",
+    "atlas_label": "Cross-Validation"
+  },
+  {
+    "q": "Boosted trees mostly ignore useless columns. So why not keep every feature you have?",
+    "a": "On accuracy alone, keeping them is often reasonable: with plenty of rows, losing one good feature usually hurts more than keeping several bad ones. The case for removing features is **running cost**. Each one needs a pipeline, a monitor, an owner and a plan for when its source changes, and each is another way for leakage or drift to get in. So I'd rank the features on held-out data, plot validation error against the number kept, and look for the elbow. Then I'd ship the smallest set whose error is within noise of the best, or within a difference nobody would notice. With few rows, overfitting is a further reason to cut.",
+    "section": "how-many-to-keep-the-elbow",
+    "atlas": "biasvar",
+    "atlas_label": "Bias-Variance Tradeoff"
+  },
+  {
+    "q": "In this project, which predicts New York taxi trip duration at pickup, ten pure-noise columns were planted among 32 candidates. What did that show about feature selection?",
+    "a": "It showed that a rule of \"importance above zero\" filters out almost nothing. With 30,000 training rows, tree split count, tree gain and mean absolute SHAP each kept all 10 noise columns. Boruta, which compares each feature with shuffled copies, kept none. Neither did permutation importance, which here had to beat the spread between shuffles. The F-test also kept no noise, but it threw away the hour, whose effect isn't a straight line. That gave it the worst validation error: 4.04 minutes, against 3.93 with no selection at all. The habit to take away is to plant a few random columns and distrust anything that ranks below the best of them.",
+    "section": "ten-planted-noise-columns",
+    "atlas": "explain",
+    "atlas_label": "Explainability"
+  }
+]

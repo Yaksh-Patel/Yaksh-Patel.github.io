@@ -1,0 +1,56 @@
+[
+  {
+    "q": "Why is random search usually better than grid search?",
+    "a": "Because usually only a few hyperparameters matter, and random search tries more distinct values of those few. A 6 by 4 grid spends 24 trials testing six values of the important setting, four times each. Twenty-four random trials test 24 values of it. A grid's cost also multiplies: five settings with five values each is 3,125 trials.\n\nRandom search has a handy guarantee too. With 60 independent draws, the chance of missing the best 5% of the space is only 4.6%, however many settings there are. The trap is that this means the best 5% of the space you drew. If your ranges are wrong, no method saves you. A grid is still fine for one or two settings.",
+    "section": "random-search",
+    "atlas": "hyperparam",
+    "atlas_label": "Hyperparameter Tuning"
+  },
+  {
+    "q": "How does Bayesian optimisation choose the next hyperparameters to try?",
+    "a": "It uses the trials already finished to decide where to look next. It fits a cheap model of score against hyperparameters, called the **surrogate**, and then an **acquisition function** picks the next point by weighing places that look good against places nobody has tried. TPE, the default in Optuna and Hyperopt, does this by modelling where the good trials sit and where the rest sit, then proposing points common among the good and rare among the bad.\n\nTwo limits matter in practice. It starts with a batch of random trials, so on a very small budget it is mostly random search. And trials launched all at once can't learn from each other, so running in parallel loses some advantage.",
+    "section": "bayesian-optimisation",
+    "atlas": "hyperparam",
+    "atlas_label": "Hyperparameter Tuning"
+  },
+  {
+    "q": "What is nested cross-validation, and when do you need it?",
+    "a": "Nested cross-validation puts the whole tuning search inside an outer cross-validation, so the score comes from folds the search never saw. The inner loop picks the hyperparameters and the outer loop scores the result. You need it when data is too scarce to spare a separate test set.\n\nThe reason is the **winner's curse**: the best of many trials is partly the luckiest, so its own validation score flatters it. The effect grows with more trials and smaller validation sets. The trap is expecting a model at the end. Nested cross-validation estimates how well your procedure works; you then run the search once more on all the training data to get the model you use.",
+    "section": "the-winners-curse",
+    "atlas": "crossval",
+    "atlas_label": "Cross-Validation"
+  },
+  {
+    "q": "Your final model does clearly worse on the test set than in validation. Do you go back and tune some more?",
+    "a": "Not against that test set. Once you tune in response to its score, it has become a second validation set, and you need fresh data for an honest number.\n\nFirst find out why it dropped, by scoring a simple baseline on both sets. If the baseline got worse by the same proportion, the test period is probably just harder and the model has kept its edge. If only the model got worse, suspect overfitting to the validation data, leakage, or a validation split that doesn't copy how the model is used. Report the test score as it is. If you do rework the model, choose on validation data and get a new untouched set for the final check.",
+    "section": "the-test-set-once-and-the-refit",
+    "atlas": "crossval",
+    "atlas_label": "Cross-Validation"
+  },
+  {
+    "q": "Once the hyperparameters are chosen, do you retrain on the training and validation data together before shipping?",
+    "section": "refit-on-everything",
+    "a": "Yes, usually. Refit the same recipe on training plus validation data, because the model that ships should learn from the most rows and the freshest ones. The test set stays out, so its score is still honest. In the taxi project, adding April 2024, the validation month, to the training data took the error on May 2024, the test month, from 4.40 to 4.30 minutes.\n\nTwo traps. With early stopping, the refit has nothing left to stop on, so reuse the tree count you found or scale it with the rows. And if you refit once more with the test data included, that model has no holdout score. Its first honest one comes from live data."
+  },
+  {
+    "q": "What is the trade-off in stopping bad trials early, as successive halving does?",
+    "a": "You save a lot of compute, at the risk of dropping a configuration that starts slowly and finishes best. **Successive halving** gives every configuration a small budget, such as a few trees or epochs, keeps the best share, and gives the survivors more. That lets you try many more configurations for the same cost.\n\nThe typical victim is a low learning rate, which looks terrible after a few trees and may win after a thousand. **Hyperband** hedges by running several versions, from many configurations with a tiny start to a few with the full budget. I'd use it when training is iterative and early scores say something about final ones. If they don't, the savings aren't worth it.",
+    "section": "successive-halving-hyperband-and-asha",
+    "atlas": "hyperparam",
+    "atlas_label": "Hyperparameter Tuning"
+  },
+  {
+    "q": "What is the difference between permutation importance and SHAP, and what can neither of them tell you?",
+    "a": "Permutation importance is about the whole model: shuffle one column in held-out data and see how much the score gets worse. **SHAP** explains single predictions by sharing out the gap between that prediction and the average prediction among the features. Averaging the size of those shares gives an overall view too.\n\nNeither tells you about cause. They describe what the model used, so changing a feature in the real world may not move the outcome. Correlated features are the other trap. Shuffle one and its twin covers for it, so both look less important, while SHAP splits the credit between them in a fairly arbitrary way. Read such features as a group, and check any suspiciously strong one for leakage.",
+    "section": "explaining-the-model",
+    "atlas": "explain",
+    "atlas_label": "Explainability"
+  },
+  {
+    "q": "In this project, a LightGBM model predicts taxi trip minutes at pickup. Did tuning or feature work help more?",
+    "a": "Feature work helped far more. On April 2024, the validation month, default LightGBM on plain pickup columns missed by 5.56 minutes on average. That was worse than a lookup table of each route's median time, at 4.97. Adding route history features brought the default model to 4.10, a gain of 1.46 minutes. Tuning then took it to 3.90, a gain of 0.20, and 0.13 of that came just from growing more trees.\n\nThe order affects the credit, because tuned settings without route history reached 4.37, so tuning can partly make up for missing features. Even so, default settings with good features beat tuned settings without them. So score a baseline and fix the features before starting a search.",
+    "section": "what-tuning-can-and-cannot-buy",
+    "atlas": "featureeng",
+    "atlas_label": "Feature Engineering"
+  }
+]

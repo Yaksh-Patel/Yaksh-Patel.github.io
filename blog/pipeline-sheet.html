@@ -57,7 +57,7 @@ narrow: true
       {%- endfor %}
       </tbody>
     </table>
-    <p>Terraform can describe the setup on any of the three, and GitHub Actions can test, build and release to them. For a checklist of what should be true at each stage, see <a href="{% assign p = series | where: 'part', 13 | first %}{{ p.url | relative_url }}#the-whole-series-on-one-page">the end of Part 13</a>.</p>
+    <p>Terraform can describe the setup on any of the three, and GitHub Actions can test, build and release to them. For a checklist of what should be true at each stage, see <a href="{% assign p = series | where: 'part', 13 | first %}{{ p.url | relative_url }}#the-whole-series-on-one-page">the end of Part 13</a>. To test yourself, try the <a href="{{ '/blog/pipeline-questions/' | relative_url }}">interview questions for every part</a>.</p>
   </div>
 
   {%- comment -%} One small card, filled from these templates by the script below. {%- endcomment -%}
