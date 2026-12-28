@@ -39,9 +39,9 @@
           <span class="post-category">{{ cat }}</span>
         {%- endif -%}
       {% endfor %}
-      {% if post.read_time %}<span>{{ post.read_time }} min</span>{% endif %}
+      {% if post.series %}<span>{{ site.data.series[post.series].parts.size }} parts</span>{% elsif post.read_time %}<span>{{ post.read_time }} min</span>{% endif %}
     </div>
-    <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+    <h3><a href="{{ post.url | relative_url }}">{% if post.series %}{{ site.data.series[post.series].title }}{% else %}{{ post.title }}{% endif %}</a></h3>
     {% if post.excerpt %}
     <p class="post-excerpt">{{ post.excerpt | strip_html | truncate: 170 }}</p>
     {% endif %}

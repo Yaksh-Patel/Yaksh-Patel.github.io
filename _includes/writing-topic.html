@@ -9,7 +9,7 @@
 {%- endcomment -%}
 {% assign topic_slug = page.topic %}
 {% assign topic = site.topics | where: "slug", topic_slug | first %}
-{% assign topic_posts = site.posts | where_exp: "p", "p.categories contains topic_slug" %}
+{% assign topic_posts = site.posts | where_exp: "p", "p.categories contains topic_slug" | where_exp: "p", "p.series_child != true" %}
 {% assign blog_index = site.pages | where: "url", "/blog/" | first %}
 {% assign compact_until = blog_index.compact_until | default: 6 %}
 
@@ -37,7 +37,7 @@
 {% assign other_topics = 0 %}
 {% for t in site.topics %}
   {% if t.slug == topic_slug %}{% continue %}{% endif %}
-  {% assign tn = site.posts | where_exp: "p", "p.categories contains t.slug" | size %}
+  {% assign tn = site.posts | where_exp: "p", "p.categories contains t.slug" | where_exp: "p", "p.series_child != true" | size %}
   {% if tn > 0 %}{% assign other_topics = other_topics | plus: 1 %}{% endif %}
 {% endfor %}
 

@@ -41,8 +41,16 @@
   {%- assign pe_more_label = "More work" -%}
   {%- assign pe_more_title = "Systems, models, and experiments" -%}
 {%- else -%}
-  {%- assign pe_prev = page.previous -%}
-  {%- assign pe_next = page.next -%}
+  {%- comment -%} Parts 2+ of a series are reached through Part 1, never by date. {%- endcomment -%}
+  {%- assign pe_posts = site.posts | where_exp: "p", "p.series_child != true" -%}
+  {%- for p in pe_posts -%}
+    {%- if p.url == page.url -%}
+      {%- assign pe_i = forloop.index0 -%}
+      {%- if pe_i > 0 -%}{%- assign pe_j = pe_i | minus: 1 -%}{%- assign pe_next = pe_posts[pe_j] -%}{%- endif -%}
+      {%- assign pe_j = pe_i | plus: 1 -%}
+      {%- assign pe_prev = pe_posts[pe_j] -%}
+    {%- endif -%}
+  {%- endfor -%}
   {%- assign pe_more_url = "/blog/" -%}
   {%- assign pe_more_label = "More writing" -%}
   {%- assign pe_more_title = "Notes from what I’m reading" -%}
@@ -67,7 +75,7 @@
     </div>
   </div>
 
-  <nav class="page-end-nav" aria-label="Keep reading">
+  {% unless page.series %}<nav class="page-end-nav" aria-label="Keep reading">
     {%- if pe_prev %}
     <a class="end-card" href="{{ pe_prev.url | relative_url }}" rel="prev">
       <span class="end-label"><svg class="end-arrow end-arrow--back" aria-hidden="true"><use href="#i-arrow"/></svg>Previous</span>
@@ -102,5 +110,5 @@
       <span class="end-title">Open study resources</span>
     </a>
     {%- endif %}
-  </nav>
+  </nav>{% endunless %}
 </footer>

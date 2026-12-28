@@ -169,7 +169,8 @@ full_bleed: true
 {% endif %}
 
 <!-- ===== WRITING ===== -->
-{% if site.posts.size > 0 %}
+{%- assign lead_posts = site.posts | where_exp: "p", "p.series_child != true" -%}
+{% if lead_posts.size > 0 %}
 <section class="section">
   <div class="wrap">
     <div class="sec-head reveal">
@@ -199,7 +200,7 @@ full_bleed: true
     {% endif %}
 
     <div class="card-list">
-      {% for post in site.posts limit:3 %}
+      {% for post in lead_posts limit:3 %}
         <div class="reveal">{% include post-card.html post=post %}</div>
       {% endfor %}
     </div>

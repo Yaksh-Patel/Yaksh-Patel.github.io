@@ -1,0 +1,74 @@
+<svg viewBox="0 0 880 640" role="img" aria-labelledby="ds12b-t ds12b-d" class="sketch-svg">
+<title id="ds12b-t">Eight planted bugs against three test files</title>
+<desc id="ds12b-d">A hand-drawn grid. Each row is a bug planted in the code on purpose; the three columns are the data tests, the feature tests and the model tests; each cell says how many tests failed. Data tests caught refunds and stray dates, one failure each. Feature tests caught mean instead of median with 1, trip distance leaked in with 3, no fallback for new routes with 2, miles turned into kilometres with 1, and the late boundary with 1. Model tests caught only the missing fallback, with 3. One row, weekday numbers off by one, is empty and marked in red: nobody noticed.</desc>
+<defs>
+  <filter id="ds12b-pen" filterUnits="userSpaceOnUse" x="-240" y="-240" width="1440" height="1200" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.021" numOctaves="3" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="ds12b-pen2" filterUnits="userSpaceOnUse" x="-240" y="-240" width="1440" height="1200" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="41" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="ds12b-grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" result="t"/>
+    <feColorMatrix in="t" type="saturate" values="0"/>
+  </filter>
+  <marker id="ds12b-ab" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#2f6fa8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ds12b-ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#2f8f57" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ds12b-ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#b4402c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ds12b-ai" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#4a5560" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ds12b-ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#a9a293" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ds12b-ap" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M 0.8,1.2 L 9,5 L 0.8,8.8" fill="none" stroke="#7b52ab" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="880" height="640" rx="3" fill="#f5efdf"/><rect x="0" y="0" width="880" height="640" filter="url(#ds12b-grain)" opacity="0.055" style="mix-blend-mode:multiply"/><rect x="0.5" y="0.5" width="879" height="639" rx="3" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+<text x="40" y="66" fill="#7b8590" font-size="23" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">the bug I planted</text>
+<text x="500" y="48" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">data</text><text x="500" y="74" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">tests</text>
+<text x="630" y="48" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">feature</text><text x="630" y="74" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">tests</text>
+<text x="760" y="48" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">model</text><text x="760" y="74" fill="#4a5560" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">tests</text>
+<g fill="none" stroke="#4a5560" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 36,92 L 842,92"/></g>
+<text x="40" y="134" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">refunds kept in the data</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 474,125 l 8,10 l 16,-24"/></g>
+<text x="512" y="134" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">1</text>
+<text x="630" y="132" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="760" y="132" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="40" y="190" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">stray dates kept</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,154 L 842,154"/></g>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 474,181 l 8,10 l 16,-24"/></g>
+<text x="512" y="190" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">1</text>
+<text x="630" y="188" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="760" y="188" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="40" y="246" fill="#b4402c" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">weekday numbers off by one</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,210 L 842,210"/></g>
+<g fill="none" stroke="#b4402c" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 466,218 L 818,218 Q 832,218 832,232 L 832,242 Q 832,256 818,256 L 466,256 Q 452,256 452,242 L 452,232 Q 452,218 466,218 Z"/></g><g fill="none" stroke="#b4402c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.4" filter="url(#ds12b-pen2)"><path d="M 466,218 L 818,218 Q 832,218 832,232 L 832,242 Q 832,256 818,256 L 466,256 Q 452,256 452,242 L 452,232 Q 452,218 466,218 Z" transform="translate(0.9,0.7)"/></g>
+<text x="642" y="244" fill="#b4402c" font-size="24" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">nobody noticed</text>
+<text x="40" y="302" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">mean instead of median</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,266 L 842,266"/></g>
+<text x="500" y="300" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 604,293 l 8,10 l 16,-24"/></g>
+<text x="642" y="302" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">1</text>
+<text x="760" y="300" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="40" y="358" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">trip distance leaked in</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,322 L 842,322"/></g>
+<text x="500" y="356" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 604,349 l 8,10 l 16,-24"/></g>
+<text x="642" y="358" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">3</text>
+<text x="760" y="356" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="40" y="414" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">no fallback for new routes</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,378 L 842,378"/></g>
+<text x="500" y="412" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 604,405 l 8,10 l 16,-24"/></g>
+<text x="642" y="414" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">2</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 734,405 l 8,10 l 16,-24"/></g>
+<text x="772" y="414" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">3</text>
+<text x="40" y="470" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">miles turned into kilometres</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,434 L 842,434"/></g>
+<text x="500" y="468" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 604,461 l 8,10 l 16,-24"/></g>
+<text x="642" y="470" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">1</text>
+<text x="760" y="468" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<text x="40" y="526" fill="#4a5560" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">late means 10+, not over 10</text>
+<g fill="none" stroke="#a9a293" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.6" filter="url(#ds12b-pen2)"><path d="M 36,490 L 842,490"/></g>
+<text x="500" y="524" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#2f8f57" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 604,517 l 8,10 l 16,-24"/></g>
+<text x="642" y="526" fill="#2f8f57" font-size="25" font-weight="600" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">1</text>
+<text x="760" y="524" fill="#a9a293" font-size="26" font-weight="600" text-anchor="middle" font-family="Caveat, 'Bradley Hand', cursive">·</text>
+<g fill="none" stroke="#4a5560" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0" filter="url(#ds12b-pen)"><path d="M 36,558 L 842,558"/></g>
+<text x="40" y="594" fill="#2f6fa8" font-size="21" font-weight="500" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">the number beside a tick is how many tests failed</text>
+<text x="40" y="620" fill="#2f6fa8" font-size="21" font-weight="500" text-anchor="start" font-family="Caveat, 'Bradley Hand', cursive">the model tests saw one bug in eight: a good score hides a lot</text>
+</svg>

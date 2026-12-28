@@ -1,0 +1,23 @@
+# Multi-part posts. A post joins with `series: <key>` and `part: <n>` in its
+# front matter; every part after the first also sets `series_child: true`, which
+# keeps it out of the home page and the Writing lists (Part 1 stands for all).
+#
+# `prev` / `next` are lists of part numbers, not simply n-1 / n+1, because the
+# reading order forks: after Part 5 you follow one track, then rejoin at Part 9.
+# `slug` must match the post's file name after the date.
+ds-pipeline:
+  title: "The Data Science Pipeline, End to End"
+  parts:
+    - { n: 1,  slug: ds-pipeline-01-the-map,             short: "The map",                            group: "Start here",        prev: [],        next: [2] }
+    - { n: 2,  slug: ds-pipeline-02-framing-and-setup,   short: "Framing and setup",                  group: "Start here",        prev: [1],       next: [3] }
+    - { n: 3,  slug: ds-pipeline-03-raw-data,            short: "Raw data to a training table",       group: "Data",              prev: [2],       next: [4] }
+    - { n: 4,  slug: ds-pipeline-04-eda-preprocessing,   short: "EDA and preprocessing",              group: "Data",              prev: [3],       next: [5] }
+    - { n: 5,  slug: ds-pipeline-05-features,            short: "Feature engineering and selection",  group: "Data",              prev: [4],       next: [6, 7, 8] }
+    - { n: 6,  slug: ds-pipeline-06-regression,          short: "Regression",                         group: "Pick one track",    prev: [5],       next: [9], track: "Regression track" }
+    - { n: 7,  slug: ds-pipeline-07-classification,      short: "Classification",                     group: "Pick one track",    prev: [5],       next: [9], track: "Classification track" }
+    - { n: 8,  slug: ds-pipeline-08-unsupervised,        short: "Unsupervised",                       group: "Pick one track",    prev: [5],       next: [9], track: "Unsupervised track" }
+    - { n: 9,  slug: ds-pipeline-09-tuning-final-model,  short: "Tuning and the final model",         group: "Everyone rejoins",  prev: [6, 7, 8], next: [10] }
+    - { n: 10, slug: ds-pipeline-10-packaging,           short: "Packaging, beyond the .pkl",         group: "Everyone rejoins",  prev: [9],       next: [11] }
+    - { n: 11, slug: ds-pipeline-11-cloud-deployment,    short: "Cloud and deployment",               group: "Everyone rejoins",  prev: [10],      next: [12] }
+    - { n: 12, slug: ds-pipeline-12-cicd,                short: "CI/CD and automation",               group: "Everyone rejoins",  prev: [11],      next: [13] }
+    - { n: 13, slug: ds-pipeline-13-monitoring,          short: "Monitoring and logging",             group: "Everyone rejoins",  prev: [12],      next: [] }

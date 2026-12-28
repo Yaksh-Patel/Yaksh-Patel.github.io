@@ -38,9 +38,13 @@ layout: default
     </div>
   </header>
 
+  {% if page.series %}{% include series-box.html %}{% endif %}
+
   <div class="post-content">
     {{ content }}
   </div>
+
+  {% if page.series %}{% include series-nav.html %}{% endif %}
 
   {% if page.tags.size > 0 %}
   <hr />

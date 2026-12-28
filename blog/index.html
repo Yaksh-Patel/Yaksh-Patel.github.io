@@ -24,7 +24,9 @@ show_empty_topics: true
      philosophy — and the notes follow the reading.</p>
 </div>
 
-{% if site.posts.size >= page.compact_until %}
+{%- comment -%} Parts 2+ of a series stay behind Part 1's card. {%- endcomment -%}
+{%- assign lead_posts = site.posts | where_exp: "p", "p.series_child != true" -%}
+{% if lead_posts.size >= page.compact_until %}
 
 <div class="sec-head sec-head--sub">
   <h2>Everything, newest first</h2>
@@ -37,8 +39,8 @@ show_empty_topics: true
   cards the filter is meant to find. Pagination is off in _config.yml for the
   same reason.
 {% endcomment %}
-{% include writing-toolbar.html posts=site.posts %}
-{% include post-archive.html posts=site.posts %}
+{% include writing-toolbar.html posts=lead_posts %}
+{% include post-archive.html posts=lead_posts %}
 
 <div class="sec-head sec-head--sub sec-head--spaced">
   <h2>By topic</h2>
@@ -46,10 +48,10 @@ show_empty_topics: true
 </div>
 {% include topic-nav.html %}
 
-{% elsif site.posts.size > 0 %}
+{% elsif lead_posts.size > 0 %}
 
 <div class="card-list writing-list">
-  {% for post in site.posts %}{% include post-card.html post=post %}{% endfor %}
+  {% for post in lead_posts %}{% include post-card.html post=post %}{% endfor %}
 </div>
 
 {% include topic-nav.html as="line" show_empty=page.show_empty_topics %}

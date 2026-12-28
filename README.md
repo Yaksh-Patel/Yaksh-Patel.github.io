@@ -150,6 +150,15 @@ reading, not only what has been written up.
 > paging it would hide cards the filter is supposed to find, and would publish a
 > second copy of the listing at `/blog/page2/`.
 
+### A multi-part series
+
+`_data/series.yml` lists the parts, their groups and which part comes before and
+after each one (the order can fork). A post joins with `series: <key>` and
+`part: <n>` in its front matter. Every part after the first also sets
+`series_child: true`, which keeps it out of the home page and the Writing lists, so
+the whole series shows as one card. The box at the top of each part and the links at
+the bottom come from `_includes/series-box.html` and `series-nav.html`.
+
 ### Hand-drawn diagrams
 
 Sketches like the one in the statistical-power post are inline SVG includes:

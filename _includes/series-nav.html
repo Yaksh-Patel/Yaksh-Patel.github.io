@@ -1,0 +1,28 @@
+{%- comment -%}
+  End of a series post: where to go next. Follows `prev` / `next` in
+  _data/series.yml, so Part 5 offers the three tracks and each track rejoins
+  at Part 9. The last part offers the start again.
+{%- endcomment -%}
+{%- assign sr = site.data.series[page.series] -%}
+{%- assign sr_me = sr.parts | where: "n", page.part | first -%}
+<nav class="series-next" aria-label="Series navigation">
+  {%- if sr_me.next.size > 0 %}
+  <p class="series-next-label">{% if sr_me.next.size > 1 %}Next: pick your track{% else %}Next in the series{% endif %}</p>
+  <div class="series-next-cards series-next-cards--{{ sr_me.next.size }}">
+  {%- for k in sr_me.next %}
+    {%- assign t = sr.parts | where: "n", k | first %}
+    {%- assign t_post = site.posts | where: "series", page.series | where: "part", k | first %}
+    {%- if t_post %}
+    <a class="end-card" href="{{ t_post.url | relative_url }}"{% if sr_me.next.size == 1 %} rel="next"{% endif %}>
+      <span class="end-label">Part {{ k }}<svg class="end-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      <span class="end-title">{{ t.short }}</span>
+    </a>
+    {%- endif %}
+  {%- endfor %}
+  </div>
+  {%- endif %}
+  <p class="series-back">
+    {%- if sr_me.prev.size > 0 %}Back to{% for k in sr_me.prev %}{% assign t = sr.parts | where: "n", k | first %}{% assign t_post = site.posts | where: "series", page.series | where: "part", k | first %}{% if t_post %} <a href="{{ t_post.url | relative_url }}">Part {{ k }}: {{ t.short }}</a>{% unless forloop.last %},{% endunless %}{% endif %}{% endfor %}{% endif -%}
+    {%- unless page.part == 1 or sr_me.prev contains 1 -%}{% assign first_post = site.posts | where: "series", page.series | where: "part", 1 | first %}{% if first_post %} · <a href="{{ first_post.url | relative_url }}">The map</a>{% endif %}{%- endunless -%}
+  </p>
+</nav>

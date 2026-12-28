@@ -17,7 +17,7 @@
 {%- capture tn_items -%}
   {%- for topic in site.topics -%}
     {%- if include.exclude == topic.slug -%}{%- continue -%}{%- endif -%}
-    {%- assign n = site.posts | where_exp: "p", "p.categories contains topic.slug" | size -%}
+    {%- assign n = site.posts | where_exp: "p", "p.categories contains topic.slug" | where_exp: "p", "p.series_child != true" | size -%}
     {%- if n == 0 -%}
       {%- assign tn_empty = tn_empty | append: topic.label | append: "|" -%}
       {%- continue -%}

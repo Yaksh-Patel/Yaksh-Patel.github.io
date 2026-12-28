@@ -2392,6 +2392,75 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   margin-top: 28px;
 }
 
+/* ============================================================
+   Series (multi-part posts): box, outline, track-aware next cards
+   ============================================================ */
+.series-box, .toc {
+  margin: 0 0 28px;
+  padding: 16px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+.series-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+}
+.series-title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-body); }
+.series-pos, .series-group-name, .series-next-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.series-pos { align-self: center; }
+.series-track {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--accent-2-soft);
+  color: var(--accent-2);
+}
+.series-box details { margin-top: 8px; }
+.series-box summary, .toc summary {
+  cursor: pointer;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--accent);
+}
+.series-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 28px;
+  margin-top: 14px;
+}
+.series-group-name { margin: 0 0 4px; }
+.series-group ol, .toc ul { margin: 0; padding-left: 1.6em; font-size: var(--fs-small); }
+.series-group li { padding: 2px 0; }
+.series-group li::marker { font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--text-faint); }
+.series-group a, .toc a { color: var(--text); &:hover { color: var(--accent); } }
+.series-group .is-current { font-weight: 600; color: var(--accent); }
+
+.post-content .toc { margin-top: 24px; }
+.post-content .toc ul { margin-top: 10px; columns: 2; column-gap: 28px; }
+.post-content .toc li { margin: 0; padding: 2px 0; break-inside: avoid; }
+.post-content h2, .post-content h3 { scroll-margin-top: 84px; }
+
+.series-next { margin-top: 44px; }
+.series-next-label { margin: 0 0 10px; }
+.series-next-cards { display: grid; gap: 12px; }
+.series-next-cards--3 { grid-template-columns: repeat(3, 1fr); }
+.series-back { margin: 14px 0 0; font-size: var(--fs-small); color: var(--text-muted); a { color: var(--accent); } }
+
+@media (max-width: 640px) {
+  .series-groups, .series-next-cards--3 { grid-template-columns: 1fr; }
+  .post-content .toc ul { columns: 1; }
+}
+
 .end-card {
   display: flex;
   flex-direction: column;

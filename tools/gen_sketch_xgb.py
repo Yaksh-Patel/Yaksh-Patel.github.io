@@ -162,7 +162,9 @@ def pipeline_figure():
     s.append(rich(BX - 20, 906, "Step 3 · new data X_{test} : m × n_{test}", INK_2, 20, weight=500))
     s.append(rich(CX, 942, "z_{test} = z^{(0)}_{test} + η Σ_{t} M^{(t)}_{test} w^{(t)}", INK, 24, "middle"))
     s.append(rich(CX, 978, "p_{test} = σ(z_{test}),     ŷ = 𝟙(p_{test} ≥ 0.5)", INK, 24, "middle"))
-    margin(936, ["everything : n_{test} × 1", "only M changes"])
+    # this box is 40 wider than the others, so its notes start further right
+    for i, t in enumerate(["everything : n_{test} × 1", "only M changes"]):
+        s.append(rich(684, 936 + 22 * i, t, BLUE, 19, weight=500))
 
     s.append("</svg>")
     return "".join(s)
