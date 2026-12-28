@@ -87,7 +87,14 @@ gave them. **No person has checked the marks.**
 - **A check by a person.** Until then, treat the marks as one kind of model grading another.
 - **Hosted models, cloud services and vector databases:** not run. The one-sheet names the usual
   choices, but none of them was tested here.
-- **A live demo.** The saved answers are in the repository instead.
+- **A live demo on this site.** The model needs a computer to run on, so there is nothing to click here. Every
+  saved answer is in the repository.
+
+## Try it
+
+The repository comes with a small chat page that runs in your browser and on your own computer. It shows the
+answer as it is written, and each citation opens the passage behind it. You need about 10 GB of disk and
+16 GB of memory, and the [README](https://github.com/Yaksh-Patel/ds-docs-rag#run-it-on-your-computer) has every step.
 
 ## Read more
 
