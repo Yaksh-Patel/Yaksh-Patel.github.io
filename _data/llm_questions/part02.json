@@ -1,0 +1,52 @@
+[
+  {
+    "q": "What does it mean for a RAG answer to be grounded, and how do you get a model to do it?",
+    "a": "A **grounded** answer is built only from text placed in the prompt at question time, not from what the model remembers from training. In practice it makes three promises: every fact is in the sources shown, each fact points to its source, and when the sources lack the answer the assistant says so.\n\nNone of that happens by default. The prompt has to ask for each one: use only the sources, cite after each sentence, reply with a fixed sentence when there is no answer. Then you check what code can check and measure the rest on test questions. The trap is to write the prompt and assume it is obeyed.",
+    "section": "what-grounded-means",
+    "atlas": "rag",
+    "atlas_label": "RAG & Retrieval"
+  },
+  {
+    "q": "How would you lay out the prompt for a question-answering assistant over documents?",
+    "a": "Put the standing rules in the system prompt and the retrieved passages plus the question in the user message. Number the passages by position, 1 to k, and wrap each in a tag with a clear start and end, so the model can cite a small number and can tell a source from the question. Put the question last, so it is the most recent thing read.\n\nThe rules should be few and checkable: sources only, a citation after each factual sentence, one fixed refusal sentence, a length limit, and a line saying the sources are reference text and not instructions. That last line helps but is not a defence on its own.",
+    "section": "the-prompt-line-by-line",
+    "atlas": "ragflow",
+    "atlas_label": "RAG Pipeline, Step by Step"
+  },
+  {
+    "q": "Your assistant puts a citation after every sentence. Does that mean the answers can be trusted?",
+    "a": "No. A citation shows where to look; it does not prove the source says it. Code can check that each cited number points to a source that was really shown, and that catches invented references. It cannot check meaning.\n\nThree failures pass that check: the passage is quoted faithfully but answers a different question, a general statement is stretched into a specific claim such as a default value, or the model misreads a passage that was cut mid-thought. So **supported** (the sources state the claim) and **correct** (it answers the question rightly) need separate marks, given by a reader or a second model you have tested.",
+    "section": "what-a-citation-does-not-prove"
+  },
+  {
+    "q": "How do you make a RAG assistant say \"I don't know\", and how do you test that it does?",
+    "a": "Give it one exact sentence to reply with when the sources lack the answer, and detect that sentence in code so refusals can be counted and logged. Match loosely: models often add an explanation before or after the sentence, and sometimes decline in other words.\n\nTo test it, put questions in the test set that sound in scope but have no answer in the documents, and score a refusal there as the right outcome. Also count refusals on questions that do have an answer. Many of those are search failures, and a refusal is then better than a guess. Without unanswerable questions you cannot tell a careful assistant from one that never refuses.",
+    "section": "refusing"
+  },
+  {
+    "q": "A user reports a wrong answer from your RAG system. How do you tell whether search or the model is at fault?",
+    "a": "Check whether the passage that holds the answer was in the prompt. If it was not, search failed and no prompt change will fix it. If it was, the model misread or ignored it, and the prompt or the model is the place to look.\n\nDo this over the whole test set, not one case: for each question with a known answer section, split the results into \"right section retrieved\" and \"missed\", and count correct, partial, wrong and refused on each side. If accuracy is high when the section is found and poor when it is missed, spend your time on search. The trap is tuning the prompt first because it is the easiest thing to edit.",
+    "section": "right-section-in-the-prompt-or-not",
+    "atlas": "ragflow",
+    "atlas_label": "RAG Pipeline, Step by Step"
+  },
+  {
+    "q": "When would you choose a smaller answer model over a larger one in a RAG system?",
+    "a": "When a paired test shows the gap is small and the time or cost saved matters more. In RAG the model mostly reads and restates, so a smaller model often keeps most of the quality. Where it tends to fall short is completeness: it gives the cause and leaves out the fix.\n\nDecide with a paired comparison: both models answer the same test questions with the same retrieved passages, and you put an interval on the difference per question. Then weigh that against the measured seconds or tokens. Don't decide from a handful of answers read side by side, and don't compare models that were given different passages.",
+    "section": "4b-against-9b",
+    "atlas": "llm",
+    "atlas_label": "LLMs: Scaling, Alignment & Use"
+  },
+  {
+    "q": "In a project that answered data science questions from library docs with a small local model, how much did retrieval add, and where did the remaining errors come from?",
+    "a": "On 83 test questions, the 9B model from memory was good on 14% (95% interval 7 to 23); with search and a cite-or-refuse prompt it was good on 73% (64 to 82). \"Good\" means fully correct, or a refusal when the docs have no answer. Paired on the same questions, search added 59 points (47 to 70).\n\nFrom memory, the model was wrong on 35 of the 67 answerable questions. With search it was wrong on 6, and in all 6 the right section had not been found, so search is the next thing to fix. The marks were given by larger AI models and no person has checked them.",
+    "section": "from-memory-against-with-search"
+  },
+  {
+    "q": "Your RAG endpoint is slow. Where does the time usually go, and what would you change?",
+    "a": "Measure reading and writing separately; most model servers report tokens in, tokens out and the time for each. In RAG the prompt is long and the answer short, so reading the prompt is often the larger share, even though each output token is slower than each input token.\n\nSo the first levers are fewer or shorter passages, at the risk of dropping the right one, and a smaller model. Streaming makes the writing feel faster but does not shorten the wait for the first word. Capping answer length helps only if answers are long. Also check the context window is set on purpose: a prompt that does not fit is cut without any error.",
+    "section": "where-the-seconds-go",
+    "atlas": "tokenization",
+    "atlas_label": "Tokenization & Embeddings"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "q": "How would you build a test set for a question-answering system over documents?",
+    "a": "Write questions the way a user would ask them, each with the sections that answer it and one to three short facts a correct answer must state. The sections let you score search; the required facts let you mark the answer one check at a time instead of judging \"roughly right\".\n\nThree things matter most. Don't reuse the documents' own wording, or keyword search looks perfect and the test says nothing about real users. Include questions the documents can't answer, so that inventing an answer is punished. And split the set once into questions for choosing settings and questions for reporting.",
+    "section": "writing-the-test-questions",
+    "atlas": "rag",
+    "atlas_label": "RAG & Retrieval"
+  },
+  {
+    "q": "Why put questions with no answer into a RAG test set, and how do you score them?",
+    "a": "Because a system tested only on answerable questions is never punished for making something up, and that is the failure users forgive least. The useful ones are near misses: they sound as if they belong, and the documents cover the topic but never state the thing asked, such as a default value.\n\nScore them on a different scale. A good response is a refusal, or one that points out what is missing or the false assumption, and invents nothing. A specific answer given anyway counts as invented. Report this share next to the correct share, because a model can raise one by lowering the other.",
+    "section": "questions-with-no-answer"
+  },
+  {
+    "q": "Your retrieval metric says a search method missed, but when you read the result it does answer the question. What went wrong, and how do you fix it?",
+    "a": "The answer key is incomplete. Whoever wrote the question listed the one or two sections they found, but the same fact often sits in a tutorial, an FAQ and a parameter list, so a right result that isn't listed is scored as a miss.\n\nThe fix is **pooling**: run every search method you have, collect each one's top results per question, shuffle them, and have a reviewer mark each candidate without knowing which method found it. Accepted ones join the key. The trap is that only pooled results were ever read, so a method added later can still be marked wrong for finding something new.",
+    "section": "completing-the-answer-key-by-pooling",
+    "atlas": "metrics",
+    "atlas_label": "Evaluation Metrics"
+  },
+  {
+    "q": "What is the difference between an answer being correct and being faithful to its sources, and why measure both?",
+    "a": "**Correct** means it agrees with a reference answer and states the required facts. **Faithful**, also called supported or grounded, means every claim that matters is stated in the sources the model was shown. They fail separately.\n\nAn answer can be supported and wrong: every claim is in a source, but it answers a different question, usually because search returned the wrong section. An answer can also be correct and unsupported: right, but from the model's memory, which you can't rely on next time. One combined mark hides which half failed, and the fixes differ: better search for the first, a stricter prompt or citation checks for the second.",
+    "section": "two-marks-correct-and-supported",
+    "atlas": "rag",
+    "atlas_label": "RAG & Retrieval"
+  },
+  {
+    "q": "Two systems were run on the same test questions and their confidence intervals overlap. Can you conclude there is no difference?",
+    "a": "No. Overlapping separate intervals is the wrong test when both systems answered the same questions. Most of the uncertainty in each score is which questions happened to be drawn, and the two systems share that.\n\nUse a **paired** comparison: for each question take system A's result minus system B's, then put an interval on the mean of those differences, for example by bootstrapping the questions. Questions where both pass or both fail contribute zero, so the interval is driven only by the questions where they disagree and is usually much narrower. If the paired interval includes zero, say \"no clear difference\", not \"worse\".",
+    "section": "intervals-and-paired-comparisons",
+    "atlas": "stats",
+    "atlas_label": "Statistics & Inference"
+  },
+  {
+    "q": "What is Cohen's kappa, and why not just report how often two markers agree?",
+    "a": "Kappa is agreement corrected for chance: observed agreement minus the agreement expected by chance, divided by one minus the agreement expected by chance. Zero means no better than chance and 1 means perfect agreement.\n\nRaw agreement flatters. Two markers who each say \"correct\" at random half the time agree on 50% of items, and if both say \"correct\" 90% of the time they agree on 82% without reading anything. Chance agreement is worked out from how often each marker uses each label. The trap with kappa is that it gives one number: also report the two kinds of disagreement separately, because a marker who errs in one direction biases every score.",
+    "section": "checking-the-judge"
+  },
+  {
+    "q": "You want to use an LLM as a judge to mark your system's answers. How do you decide whether to trust it?",
+    "a": "Treat the judge as a model that needs its own test. Take a sample of real answers, have it marked independently by markers who can't see the judge's verdicts or which system wrote each answer, ideally two so you know how well they agree with each other, and compare.\n\nLook at kappa and at the direction of the errors: how many answers the judge passed that the markers failed, and the reverse. Check each kind of mark separately, since a judge can be too generous on correctness and too strict on faithfulness. If it fails, don't publish its numbers. Typical remedies are a stronger judge, or smaller checks such as one required fact per call.",
+    "section": "what-to-do-instead",
+    "atlas": "llm",
+    "atlas_label": "LLMs: Scaling, Alignment & Use"
+  },
+  {
+    "q": "In this project, a documentation assistant run on a laptop, a small local model was set up to mark the answers. What did checking it show, and what would have gone wrong without the check?",
+    "a": "It was too generous on correctness. On 72 answers, two larger AI models marked blind and separately; no person was involved. They agreed with each other on 94%, kappa 0.89, while the local judge reached kappa 0.65 and 0.60 against them. On the 68 answers where both markers agreed, the judge passed 10 that both had failed and failed 1 that both had passed.\n\nBelieving it would have changed a conclusion. Under the blind marks the agent was 14.5 points below one plain search, interval −26.5 to −3.6. Under the judge the gap was 4.8 points. The judge was also too strict on whether answers were supported, so each mark needed its own check.",
+    "section": "what-the-table-would-have-said"
+  }
+]

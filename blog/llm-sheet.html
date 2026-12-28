@@ -1,0 +1,66 @@
+---
+layout: default
+title: "An LLM App on One Sheet"
+description: "Eighteen steps from a pile of documents to an app that answers with sources, as one flow chart, with the tools and the AWS, Google and Azure service for each."
+permalink: /blog/llm-sheet/
+sketch: true
+narrow: true
+---
+{%- comment -%}
+  Everything here comes from _data/llm_sheet.json: the flow chart (through
+  tools/gen_sketch_llm_sheet.py), the pop-up details and both tables.
+{%- endcomment -%}
+{%- assign sheet = site.data.llm_sheet -%}
+{%- assign series = site.posts | where: "series", "llm-app" -%}
+<article class="post-layout pipeline-sheet">
+  <header class="post-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/blog/' | relative_url }}">Writing</a></li>
+        {% assign first = series | where: "part", 1 | first %}<li><a href="{{ first.url | relative_url }}">{{ site.data.series.llm-app.title }}</a></li>
+      </ol>
+    </nav>
+    <h1>An LLM app on one sheet</h1>
+  </header>
+
+  <div class="post-content">
+    <p class="ps-intro">Eighteen steps, from a pile of documents to an app that answers with sources or says it can't. Follow the arrows. Point at a step, or tap it, for what you do there, what I used, the cloud services and a link to the part that explains it. The same details are in two tables below the chart.</p>
+
+    <figure class="sketch sketch--wide">
+      <div class="sketch-frame">{% include diagram-llm-sheet.html %}</div>
+      <figcaption>The whole route. The test questions come before the tuning, and both red arrows depend on them.</figcaption>
+    </figure>
+
+    <h2 id="steps">Every step</h2>
+    <p>"Used" is what this project ran. The app itself ran on one laptop; a larger AI model (Claude) wrote the test questions and marked the answers. "Not run" lists common choices I haven't tried here.</p>
+    <table class="ps-table">
+      <thead><tr><th>Step</th><th>What you do, and with what</th></tr></thead>
+      <tbody>
+      {%- for s in sheet.steps %}
+        <tr id="step-{{ s.n }}">
+          <td><strong>{{ s.n }}. {{ s.title }}</strong><br>{% for k in s.parts %}{% assign p = series | where: "part", k | first %}<a href="{{ p.url | relative_url }}">Part&nbsp;{{ k }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
+          <td>{{ s.do }}<br><span class="ps-makes">You end up with {{ s.makes }}.<br>{{ s.tools }}.</span></td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+
+    <h2 id="cloud">The same job on three clouds</h2>
+    <p><strong>Not run:</strong> I used none of the services in this table. The app ran on a laptop. Pick one cloud and read only its line. Steps 1, 3, 7, 10 and 14 need no cloud service of their own. The names follow each provider's documentation as of December 2026, and they change often: Vertex AI is now part of Google's Gemini platform, and Azure AI Search is now called Foundry IQ.</p>
+    <table class="ps-table">
+      <thead><tr><th>Need</th><th>Service on each cloud (not run)</th></tr></thead>
+      <tbody>
+      {%- for d in sheet.needs %}
+        <tr>
+          <td>{{ d.label }}<br><span class="ps-makes">Step {{ d.steps | join: ", " }}</span></td>
+          <td><strong>AWS:</strong> {{ d.aws }}<br><strong>Google:</strong> {{ d.google }}<br><strong>Azure:</strong> {{ d.azure }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    <p>A filter for prompt attacks lowers the risk but doesn't remove it. The one in Bedrock Guardrails, for example, <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html">doesn't check tool results</a>. <a href="{% assign p = series | where: 'part', 4 | first %}{{ p.url | relative_url }}">Part 4</a> covers what protects you.</p>
+    <p>Start with <a href="{{ first.url | relative_url }}">Part 1: search, the part that fails first</a>. To test yourself, try the <a href="{{ '/blog/llm-questions/' | relative_url }}">interview questions for every part</a>. For the steps around an ordinary model, see <a href="{{ '/blog/pipeline-sheet/' | relative_url }}">the pipeline on one sheet</a>.</p>
+  </div>
+
+  {% include sheet-pop.html sheet=sheet series=series %}
+</article>

@@ -1,0 +1,484 @@
+{
+ "steps": [
+  {
+   "n": 1,
+   "phase": "Plan",
+   "title": "Frame the job",
+   "do": "Say who asks, what they ask about, and what a wrong answer costs. That cost decides how often the app should refuse.",
+   "makes": "a one-page brief",
+   "tools": "Used: a page of text",
+   "tool_lines": [
+    "(a page of text)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": null
+  },
+  {
+   "n": 2,
+   "phase": "Data",
+   "title": "Collect the docs",
+   "do": "Gather the documents, turn them into plain text and split them at their headings. Keep the web address of each section, so answers can point to it.",
+   "makes": "clean sections",
+   "tools": "Used: Python. Not run: Docling and the cloud services",
+   "tool_lines": [
+    "(Python)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": "docs"
+  },
+  {
+   "n": 3,
+   "phase": "Data",
+   "title": "Write test questions",
+   "do": "Before you tune anything, write questions in a user's words and note which sections answer them. Include some the docs can't answer. Tune on one part and keep the rest for the final score.",
+   "makes": "a dev and a test set",
+   "tools": "Used: JSON files, with questions written by a larger AI model (Claude). Not run: Ragas",
+   "tool_lines": [
+    "(JSON files, written",
+    "by a larger AI model)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": null
+  },
+  {
+   "n": 4,
+   "phase": "Search",
+   "title": "Cut into chunks",
+   "do": "Cut the text into pieces small enough to search and to fit in a prompt. Try more than one way of cutting.",
+   "makes": "short passages",
+   "tools": "Used: Python. Not run: LangChain text splitters and the cloud services",
+   "tool_lines": [
+    "(Python)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": "chunk"
+  },
+  {
+   "n": 5,
+   "phase": "Search",
+   "title": "Embed and index",
+   "do": "Turn each chunk into numbers that stand for its meaning. Build a word index beside it.",
+   "makes": "a search index",
+   "tools": "Used: Qwen3-Embedding on Ollama, bm25s, NumPy. Not run: pgvector, FAISS and the cloud services",
+   "tool_lines": [
+    "(Qwen3-Embedding,",
+    "bm25s, NumPy)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": "embed"
+  },
+  {
+   "n": 6,
+   "phase": "Search",
+   "title": "Search",
+   "do": "Find the chunks that fit the question: by words, by meaning, or by both with the two rankings combined.",
+   "makes": "the top few chunks",
+   "tools": "Used: bm25s, NumPy. Not run: Qdrant and the cloud services",
+   "tool_lines": [
+    "(bm25s, NumPy)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": "search"
+  },
+  {
+   "n": 7,
+   "phase": "Search",
+   "title": "Score the search",
+   "do": "Count how often the right section comes back, before any answer is written. Choose the settings on the dev questions only.",
+   "makes": "a hit rate",
+   "tools": "Used: Python, NumPy. Not run: Ragas",
+   "tool_lines": [
+    "(Python, NumPy)"
+   ],
+   "parts": [
+    1,
+    3
+   ],
+   "cloud": null
+  },
+  {
+   "n": 8,
+   "phase": "Search",
+   "title": "Rerank, or skip it",
+   "do": "A reranker reads the question and each result together and sorts them again. It adds time, so keep it only if your score rises. The two I tried didn't help.",
+   "makes": "a yes or a no",
+   "tools": "Used: MiniLM and BGE rerankers in sentence-transformers. Not run: Cohere Rerank and the cloud services",
+   "tool_lines": [
+    "(MiniLM and BGE, in",
+    "sentence-transformers)"
+   ],
+   "parts": [
+    1
+   ],
+   "cloud": "rerank"
+  },
+  {
+   "n": 9,
+   "phase": "Answer",
+   "title": "Choose the model",
+   "do": "Compare two or three models on the same questions and the same search results. Take the smallest that is good enough.",
+   "makes": "one model",
+   "tools": "Used: Qwen 3.5 4B and 9B on Ollama. Not run: hosted models for the answers and the cloud services",
+   "tool_lines": [
+    "(Qwen 3.5 4B and 9B,",
+    "on Ollama)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": "model"
+  },
+  {
+   "n": 10,
+   "phase": "Answer",
+   "title": "Build the prompt",
+   "do": "Number the sources, ask for a citation after each fact, and give the exact words for a refusal. Keep the prompt in Git with the code.",
+   "makes": "a tested prompt",
+   "tools": "Used: Python. Not run: LangChain, LlamaIndex",
+   "tool_lines": [
+    "(Python)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": null
+  },
+  {
+   "n": 11,
+   "phase": "Answer",
+   "title": "Answer or refuse",
+   "do": "Send the question and the sources to the model. It answers from the sources, or says the answer isn't there.",
+   "makes": "a cited answer",
+   "tools": "Used: Qwen 3.5 9B on Ollama. Not run: vLLM and the cloud services",
+   "tool_lines": [
+    "(Qwen 3.5 9B,",
+    "on Ollama)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": "answer"
+  },
+  {
+   "n": 12,
+   "phase": "Answer",
+   "title": "Check citations",
+   "do": "Check in code that every cited number is a source the model was given. This doesn't prove that the source says what the answer says, so score that too.",
+   "makes": "a pass or a flag",
+   "tools": "Used: Python, a few lines. Not run: the cloud services, which compare the answer with its sources",
+   "tool_lines": [
+    "(a few lines",
+    "of Python)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": "check"
+  },
+  {
+   "n": 13,
+   "phase": "Measure",
+   "title": "Score the answers",
+   "do": "Mark each answer without knowing which system wrote it. Mark \"correct\" and \"supported\" separately, and give a range with the score.",
+   "makes": "a score, with a range",
+   "tools": "Used: blind marks from a larger AI model (Claude), not from people. Not run: Ragas and the cloud services",
+   "tool_lines": [
+    "(blind marks from a",
+    "larger AI model)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": "evaluate"
+  },
+  {
+   "n": 14,
+   "phase": "Measure",
+   "title": "Check the judge",
+   "do": "If a model does the marking, compare it with separate blind marks on the same answers first. My local judge was too generous, so I didn't use its marks.",
+   "makes": "a level of trust",
+   "tools": "Used: Gemma 4 on Ollama as the judge, checked against two blind AI markers. Not run: a check by people",
+   "tool_lines": [
+    "(Gemma 4, against two",
+    "blind AI markers)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": null
+  },
+  {
+   "n": 15,
+   "phase": "Harden",
+   "title": "Decide on an agent",
+   "do": "An agent chooses its own searches and tools. Use one only if the job needs several steps and it beats one plain search on your questions.",
+   "makes": "a reason either way",
+   "tools": "Used: a short loop in Python with two tools, on Ollama. Not run: LangGraph and the cloud services",
+   "tool_lines": [
+    "(a Python loop,",
+    "two tools)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "agent"
+  },
+  {
+   "n": 16,
+   "phase": "Harden",
+   "title": "Attack it",
+   "do": "Plant instructions in a document and see if the model obeys. A rule in the prompt is not protection: limit what the app can do and see.",
+   "makes": "a list of holes",
+   "tools": "Used: planted instructions and a Python script. Not run: promptfoo, garak and the cloud services",
+   "tool_lines": [
+    "(planted instructions,",
+    "Python)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "attack"
+  },
+  {
+   "n": 17,
+   "phase": "Run",
+   "title": "Serve it",
+   "do": "Put it behind an API with a login, a limit on use and a time limit. Work out the cost from the tokens per question.",
+   "makes": "a live app",
+   "tools": "Used: the command line on a laptop. Not run: FastAPI, Docker, vLLM and the cloud services",
+   "tool_lines": [
+    "(command line only;",
+    "no server run)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "serve"
+  },
+  {
+   "n": 18,
+   "phase": "Run",
+   "title": "Watch and learn",
+   "do": "Log the question, the chunks, the answer, the tokens and the time. Turn each new failure into a test question.",
+   "makes": "new test questions",
+   "tools": "Used: saved JSON files. Not run: Langfuse, OpenTelemetry and the cloud services",
+   "tool_lines": [
+    "(saved JSON files;",
+    "no live users)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "logs"
+  }
+ ],
+ "needs": [
+  {
+   "id": "docs",
+   "label": "Store files and read scans",
+   "aws": "S3, Textract",
+   "google": "Cloud Storage, Document AI",
+   "azure": "Blob Storage, Document Intelligence",
+   "short": [
+    "S3, Textract",
+    "Document AI",
+    "Doc Intelligence"
+   ],
+   "steps": [
+    2
+   ]
+  },
+  {
+   "id": "chunk",
+   "label": "Cut documents into chunks",
+   "aws": "Bedrock Knowledge Bases",
+   "google": "RAG Engine, on the Gemini platform",
+   "azure": "Text Split skill, in Foundry IQ",
+   "short": [
+    "Knowledge Bases",
+    "RAG Engine",
+    "Text Split skill"
+   ],
+   "steps": [
+    4
+   ]
+  },
+  {
+   "id": "embed",
+   "label": "Turn text into vectors",
+   "aws": "Titan Text Embeddings V2",
+   "google": "Gemini Embedding",
+   "azure": "text-embedding-3 models",
+   "short": [
+    "Titan Embeddings",
+    "Gemini Embedding",
+    "text-embedding-3"
+   ],
+   "steps": [
+    5
+   ]
+  },
+  {
+   "id": "search",
+   "label": "Search by words and meaning",
+   "aws": "Bedrock Knowledge Bases on OpenSearch",
+   "google": "Agent Retrieval (was Vector Search 2.0)",
+   "azure": "Foundry IQ (Azure AI Search)",
+   "short": [
+    "OpenSearch",
+    "Agent Retrieval",
+    "Foundry IQ"
+   ],
+   "steps": [
+    6
+   ]
+  },
+  {
+   "id": "rerank",
+   "label": "Rerank the results",
+   "aws": "Reranker models on Bedrock",
+   "google": "Ranking API, in Agent Search",
+   "azure": "Semantic ranker, in Foundry IQ",
+   "short": [
+    "Bedrock rerankers",
+    "Ranking API",
+    "semantic ranker"
+   ],
+   "steps": [
+    8
+   ]
+  },
+  {
+   "id": "model",
+   "label": "Choose from many models",
+   "aws": "Bedrock",
+   "google": "Model Garden, on the Gemini platform",
+   "azure": "Foundry Models",
+   "short": [
+    "Bedrock",
+    "Model Garden",
+    "Foundry Models"
+   ],
+   "steps": [
+    9
+   ]
+  },
+  {
+   "id": "answer",
+   "label": "Search and answer in one call",
+   "aws": "Bedrock Knowledge Bases, RetrieveAndGenerate",
+   "google": "Gemini, grounded with RAG Engine",
+   "azure": "Answer synthesis, in Foundry IQ",
+   "short": [
+    "Knowledge Bases",
+    "RAG Engine",
+    "Foundry IQ"
+   ],
+   "steps": [
+    11
+   ]
+  },
+  {
+   "id": "check",
+   "label": "Check an answer against its sources",
+   "aws": "Bedrock Guardrails, contextual grounding check",
+   "google": "Check grounding API, in Agent Search",
+   "azure": "Groundedness evaluator, in Foundry",
+   "short": [
+    "Guardrails",
+    "Check grounding",
+    "Foundry evaluator"
+   ],
+   "steps": [
+    12
+   ]
+  },
+  {
+   "id": "evaluate",
+   "label": "Score the answers",
+   "aws": "Bedrock evaluations",
+   "google": "Gen AI evaluation service",
+   "azure": "Foundry evaluators",
+   "short": [
+    "Bedrock evaluations",
+    "Gen AI evaluation",
+    "Foundry evaluators"
+   ],
+   "steps": [
+    13
+   ]
+  },
+  {
+   "id": "agent",
+   "label": "Run an agent",
+   "aws": "Bedrock AgentCore",
+   "google": "Agent Runtime, on the Gemini platform",
+   "azure": "Foundry Agent Service",
+   "short": [
+    "AgentCore",
+    "Agent Runtime",
+    "Agent Service"
+   ],
+   "steps": [
+    15
+   ]
+  },
+  {
+   "id": "attack",
+   "label": "Screen for prompt attacks",
+   "aws": "Bedrock Guardrails, prompt attack filter",
+   "google": "Model Armor",
+   "azure": "Prompt Shields, in Content Safety",
+   "short": [
+    "Guardrails",
+    "Model Armor",
+    "Prompt Shields"
+   ],
+   "steps": [
+    16
+   ]
+  },
+  {
+   "id": "serve",
+   "label": "Run the service",
+   "aws": "ECS on Fargate",
+   "google": "Cloud Run",
+   "azure": "Container Apps",
+   "short": [
+    "ECS on Fargate",
+    "Cloud Run",
+    "Container Apps"
+   ],
+   "steps": [
+    17
+   ]
+  },
+  {
+   "id": "logs",
+   "label": "Traces, tokens and errors",
+   "aws": "CloudWatch generative AI observability",
+   "google": "Cloud Trace, Cloud Logging",
+   "azure": "Application Insights, in Azure Monitor",
+   "short": [
+    "CloudWatch",
+    "Cloud Trace",
+    "App Insights"
+   ],
+   "steps": [
+    18
+   ]
+  }
+ ]
+}

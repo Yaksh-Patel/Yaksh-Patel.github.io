@@ -9,8 +9,9 @@ permalink: /resources/
   <h1>Open study resources</h1>
   <p>Free sites I build and keep up to date for interview preparation and everyday revision.
      The three Atlases work as one path: learn the ideas in ML Atlas, practise queries in SQL Atlas,
-     then apply both to business cases in Case Atlas. Below them is a written series that follows one
-     dataset through the whole job. No sign-up, nothing to install, and more on the way.</p>
+     then apply both to business cases in Case Atlas. Below them are two written series: one follows a
+     dataset through the whole job, the other builds an LLM app and measures it. No sign-up, nothing to
+     install, and more on the way.</p>
 </div>
 
 <div class="sec-head reveal">
@@ -165,6 +166,64 @@ permalink: /resources/
              alt="The pipeline on one sheet: hand-drawn boxes for each step joined by arrows, with a small card open over step 3 listing its tools and the AWS, Google and Azure service." />
         <img class="shot shot--dark" src="{{ '/assets/images/resources/pipeline-sheet-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
              alt="The pipeline on one sheet: hand-drawn boxes for each step joined by arrows, with a small card open over step 3 listing its tools and the AWS, Google and Azure service." />
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec-head reveal">
+  <span class="sec-index">03</span>
+  <h2>LLM apps</h2>
+  <span class="sec-line"></span>
+</div>
+
+{%- comment -%}
+  Same layout as 02: parts and links from _data/series.yml (llm-app).
+  Screenshots: /blog/llm-sheet/, one per theme.
+{%- endcomment -%}
+{% assign la = site.data.series.llm-app %}
+{% assign la_first = site.posts | where: "series", "llm-app" | where: "part", 1 | first %}
+{% assign la_questions = 0 %}{% for f in site.data.llm_questions %}{% assign la_questions = la_questions | plus: f[1].size %}{% endfor %}
+<div class="feature-stack" style="margin-bottom:56px;">
+  <div class="feature-band feature-band--shot reveal">
+    <div class="band-text">
+      <span class="eyebrow">Read · Free</span>
+      <h3>{{ la.title }}</h3>
+      <p>
+        An assistant that answers data science questions from real documentation, with sources or a refusal,
+        run on a laptop with open models. Four parts: search, grounded answers, evaluation, and an agent
+        with prompt injection and cost. The one-sheet puts every step in a single flow chart, with the tools and the
+        AWS, Google and Azure service for each.
+      </p>
+      <p style="margin-top:10px;">
+        For the ideas behind it, see ML Atlas:
+        <a href="https://yaksh-patel.github.io/ml-guide/#rag" target="_blank" rel="noopener">RAG &amp; Retrieval</a>,
+        <a href="https://yaksh-patel.github.io/ml-guide/#agents" target="_blank" rel="noopener">Agentic AI</a> and the
+        <a href="https://yaksh-patel.github.io/ml-guide/#ragflow" target="_blank" rel="noopener">RAG pipeline map</a>.
+      </p>
+      <dl class="stat-tiles">
+        <div class="stat-tile"><dt>parts</dt><dd>{{ la.parts | size }}</dd></div>
+        <div class="stat-tile"><dt>steps on one sheet</dt><dd>{{ site.data.llm_sheet.steps | size }}</dd></div>
+        <div class="stat-tile"><dt>practice questions, with answers</dt><dd>{{ la_questions }}</dd></div>
+      </dl>
+      <div class="band-actions">
+        <a class="btn btn--primary" href="{{ la_first.url | relative_url }}">
+          <svg aria-hidden="true"><use href="#i-book"/></svg> Start at Part 1
+        </a>
+        <a class="btn" href="{{ la.sheet.url | relative_url }}">The one-sheet</a>
+        <a class="btn" href="{{ la.questions.url | relative_url }}">Interview questions</a>
+        <a class="btn" href="https://github.com/Yaksh-Patel/ds-docs-rag" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-github"/></svg> Code
+        </a>
+      </div>
+    </div>
+    <div class="band-shot">
+      <div class="shot-frame">
+        <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>yaksh-patel.github.io/blog/llm-sheet</span></div>
+        <img class="shot shot--light" src="{{ '/assets/images/resources/llm-sheet-light.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="The LLM app on one sheet: a hand-drawn flow chart of the steps, with the tools and the AWS, Google and Azure service for each." />
+        <img class="shot shot--dark" src="{{ '/assets/images/resources/llm-sheet-dark.jpg' | relative_url }}" width="800" height="500" loading="lazy" decoding="async"
+             alt="The LLM app on one sheet: a hand-drawn flow chart of the steps, with the tools and the AWS, Google and Azure service for each." />
       </div>
     </div>
   </div>

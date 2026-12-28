@@ -1,0 +1,54 @@
+[
+ {
+  "q": "What is retrieval-augmented generation, and why use it instead of asking the model directly?",
+  "a": "It means searching your own documents first, pasting the best passages into the prompt, and telling the model to answer only from them. A model on its own answers from what it remembers of its training text, which may be out of date or simply wrong, and you can't tell which. With retrieval the facts come from documents you control, the answer can point to its source, and updating the knowledge means updating the documents, with no retraining.\n\nThe trap is thinking the model is now the main risk. The answer can only be as good as the passages that search put in front of it.",
+  "section": "what-the-assistant-is",
+  "atlas": "rag",
+  "atlas_label": "RAG & Retrieval"
+ },
+ {
+  "q": "How do you decide how to split documents into chunks?",
+  "a": "Aim for pieces small enough that several fit in the prompt and large enough to hold a complete thought, then **measure** rather than argue. The common choices are fixed-size windows with some overlap, splitting along headings and paragraphs, or packing small neighbouring sections together. Overlap protects a sentence cut at a boundary.\n\nTwo habits matter more than the method. Keep the answer key tied to stable sections of the source, so you can re-cut without losing your test set. And compare cuts on an equal budget of words, because bigger chunks otherwise win just by carrying more text.",
+  "section": "three-ways-to-cut",
+  "atlas": "ragflow",
+  "atlas_label": "RAG Pipeline, Step by Step"
+ },
+ {
+  "q": "When does keyword search beat embedding search, and when is it the other way round?",
+  "a": "Keyword search such as **BM25** wins on exact strings: parameter names, error codes, product ids, rare terms. It scores shared words, weighting rare ones more, so if the user types the identifier it finds it. It fails when the user and the document use different words for the same thing.\n\nEmbedding search wins there. It compares meaning, so a description of a symptom can match a passage that shares no words with it. It is weaker on rare identifiers the embedding model never learned.\n\nThey fail on different questions, which is why most systems run both and combine the results.",
+  "section": "keyword-search-bm25",
+  "atlas": "tokenization",
+  "atlas_label": "Tokenization & Embeddings"
+ },
+ {
+  "q": "You have a ranked list from keyword search and another from vector search. How do you merge them?",
+  "a": "Use **reciprocal rank fusion**. The raw scores can't be added because they are on different scales: a BM25 score and a cosine similarity mean different things. Rank fusion ignores the scores and uses positions only. Each list gives a document one divided by a constant plus its rank, commonly 60, and you add those up across lists and sort.\n\nA document that both methods rank fairly high ends up above one that a single method ranks first. It needs no training and no tuning to get started. The alternative, a weighted sum of normalised scores, can do better but needs data to set the weights.",
+  "section": "combining-the-two-by-rank"
+ },
+ {
+  "q": "Your team wants to add a vector database for a knowledge base of a few thousand passages. What do you say?",
+  "a": "That it isn't needed yet. A vector database exists to find near neighbours among millions of vectors without comparing against every one. With a few thousand, comparing the question against all of them is one matrix product, takes far less time than the model call that follows, and is exact.\n\nI would keep the vectors in an array, and write down what would change my mind: millions of chunks, frequent inserts and deletes, filtering by user or date, or several services sharing one index. Until then a database adds something to run, secure and pay for, with no gain in quality.",
+  "section": "no-vector-database",
+  "atlas": "vectordb",
+  "atlas_label": "Vector Databases"
+ },
+ {
+  "q": "How do you measure whether retrieval is working, separately from the final answers?",
+  "a": "Build a set of questions where each one lists the document sections that answer it, then check whether search returns one of them. The simplest score is the **hit rate**: the share of questions with a right section in the top results. **Mean reciprocal rank** adds how high it came: one over the position of the first right result, averaged.\n\nThree cautions. Score only questions that have an answer. Fix the budget in words or tokens, not in number of results, if chunk sizes differ. And compare two setups on the same questions, pair by pair, with an interval on the difference. Then read the misses: the causes tell you more than the score.",
+  "section": "how-a-search-is-scored",
+  "atlas": "metrics",
+  "atlas_label": "Evaluation Metrics"
+ },
+ {
+  "q": "Would you add a reranker to a retrieval pipeline? What is the trade-off?",
+  "a": "Only after measuring it on my own questions. A reranker is a second model, a cross-encoder, that reads the question and each candidate together and re-orders a shortlist. Reading the pair jointly can judge relevance better than comparing two vectors made separately.\n\nThe cost is time: it runs once per candidate for every query, so it can take many times longer than the search itself. And the gain is not guaranteed. A small general-purpose reranker can do no better than a good embedding model on specialised text. So I would test it against the plain search on the same questions and keep it only if the paired difference is clearly above zero.",
+  "section": "rerankers"
+ },
+ {
+  "q": "In this project, a question-answering assistant over data science documentation, search missed the right section for some questions. What was the cause, and what happened when you tried to fix it?",
+  "a": "The cause was vocabulary: users describe a symptom, docs are filed under a feature's name. On the 67 test questions with an answer, when the right section was in the prompt the model was fully right on 44 of 51; when it wasn't, on 2 of 16.\n\nThe fix I tested was having a small model rewrite the question as a docs-style heading and searching with both. The rule was set first: choose on 33 dev questions, score once on test. The hit rate went from 72% to 79%, but the paired interval was -3 to 18, which includes zero. So I reported no clear gain and kept the current search.",
+  "section": "rewriting-the-question-before-searching",
+  "atlas": "rag",
+  "atlas_label": "RAG & Retrieval"
+ }
+]

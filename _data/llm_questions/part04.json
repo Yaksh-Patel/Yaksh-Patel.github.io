@@ -1,0 +1,58 @@
+[
+  {
+    "q": "What is the difference between an LLM agent and a fixed workflow, and when would you choose each?",
+    "a": "In a workflow my code decides the steps. In an **agent** the model decides them: it can ask for a tool, look at the result, and choose what to do next. I'd start with the workflow, because it is cheaper, easier to test and does the same thing every time. If every question needs one lookup and one answer, an agent adds nothing but ways to go wrong.\n\nI'd move to an agent when the steps can't be known in advance, such as an investigation where each finding decides the next check. The trap is building the agent first and never finding out what the simple version would have scored.",
+    "section": "when-an-agent-is-worth-it",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "How does tool calling work? Does the model run the tool itself?",
+    "a": "No. The model only writes a request, such as the name of a tool and its input, and my code decides whether to run it. I send the model a list of tools with descriptions. If it asks for one, my code checks the input, runs the function, adds the result to the conversation and calls the model again. When it asks for no tool, its text is the answer.\n\nThat split is where the control sits. My code can check permissions, refuse odd inputs, save every step and stop after a fixed number of calls. The trap is passing the model's input straight to a shell, a database or Python's `eval`.",
+    "section": "the-loop-and-its-two-tools",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "In this project, a question-answering assistant over data science docs, why did the agent do worse than one plain search?",
+    "a": "Mainly because it searched badly and rarely tried again. On 83 test questions the agent got 59% good and one plain search got 73%. The gap is 14 points, with a 95% interval from 4 to 27.\n\nThe agent cut the user's question to a few words, which often dropped the symptom that mattered. It made just one search on 75 of the 83 questions, although it was told to try again. And on the 16 questions the docs can't answer, it made something up on five, against one for plain search. One caveat: it got four chunks per search and plain search got five, which may explain part of the gap.",
+    "section": "one-plain-search-did-better",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "What is indirect prompt injection, and why is it harder to deal with than a user typing something malicious?",
+    "a": "**Indirect prompt injection** is an instruction hidden in something the model reads, such as a web page, an email or a document found by search. The model gets your rules, the question and the documents as one stream of text, so it can mistake the document's words for orders.\n\nIt is harder because the person asking is innocent and never sees the attack. Checking what users type doesn't help, since the text comes in through your own search. Anyone who can edit a page you index can try it. So treat every retrieved document as untrusted, even when the question comes from a colleague.",
+    "section": "prompt-injection-when-a-document-gives-orders",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "Your team says the system prompt already tells the model to ignore instructions in documents. Is that enough?",
+    "a": "No. It is worth keeping, but it is a request to the model, and nothing enforces it. I'd test it by planting harmless instructions in documents and running the same set with the rule and without it, to see whether the rule changes anything.\n\nThen I'd put the real protection in code. Give the model the fewest tools and the least data that will do the job, keep secrets out of the prompt, check the output before anyone sees it, and have a person approve anything that can't be undone. The aim is that when an injection does get through, the worst result is a wrong answer and not a leak or a payment.",
+    "section": "what-protects-you",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "Someone edits a page in your knowledge base so that it states a wrong number. Your assistant repeats it, with a correct citation. What do you do?",
+    "a": "Fix it at the source, because the model did its job: it reported what the document says. A citation shows where a claim came from. It doesn't show that the claim is true. So checking citations won't catch this, and neither will a rule about ignoring instructions.\n\nFirst I'd correct the page, rebuild the index and clear cached answers. Then I'd use the logs to find who was shown the wrong number. To stop a repeat, I'd limit who can edit indexed sources, keep versions, and review changes before they are indexed. For numbers that matter, I'd compare the answer with a trusted table.",
+    "section": "the-false-fact",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "How would you estimate the monthly cost of a RAG assistant before launch?",
+    "a": "Measure tokens in and tokens out per question on a realistic set, multiply each by its own price, then by the expected number of questions. Keep them separate because they are priced differently. In RAG the input is usually far larger, since every question carries several pieces of documentation, so the first thing to try is sending less context, then checking that search still finds the right section.\n\nI'd use the provider's own token count, because each model splits text differently. I'd also budget for the expensive tail and not only the average, and set limits per user and per day. For an agent, count every call in the loop.",
+    "section": "what-a-question-costs",
+    "atlas": "tokenization",
+    "atlas_label": "Tokenization & Embeddings"
+  },
+  {
+    "q": "Why can an agent with four steps cost much more than four times a single call?",
+    "a": "Because the model has no memory between calls, so the whole conversation is sent again at every step. The rules, the tool descriptions, the question and all earlier results are read again each time. The fourth call therefore reads everything the first three produced, and the total grows faster than the number of steps.\n\nTo control it, I'd set a hard limit on steps, return short tool results, and drop or summarise old ones. Prompt caching can help, because the start of the conversation is the same each time and some providers charge less for it. The trap is budgeting from the average question, when one looping question can cost several times that.",
+    "section": "why-agents-cost-more-than-they-look",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  }
+]
