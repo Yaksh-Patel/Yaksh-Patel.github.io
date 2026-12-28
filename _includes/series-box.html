@@ -10,6 +10,9 @@
     <span class="series-title">{{ sr.title }}</span>
     <span class="series-pos">Part {{ page.part }} of {{ sr.parts.size }}{% if sr_me.track %} <span class="series-track">{{ sr_me.track }}</span>{% endif %}</span>
   </p>
+  {%- if sr.sheet %}
+  <p class="series-sheet"><a href="{{ sr.sheet.url | relative_url }}">{{ sr.sheet.label }}</a></p>
+  {%- endif %}
   <details{% if page.part == 1 %} open{% endif %}>
     <summary>All parts, in reading order</summary>
     {%- assign sr_groups = sr.parts | group_by: "group" %}

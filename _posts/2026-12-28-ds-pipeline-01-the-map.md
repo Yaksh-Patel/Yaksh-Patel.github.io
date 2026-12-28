@@ -35,6 +35,9 @@ acts on, written as code so it can run again without you. Here is all of it.
   <figcaption>One lap of the series. Ink is the route everyone shares, the three colours are the tracks you choose between, and the red dashes are what monitoring sends back.</figcaption>
 </figure>
 
+For every step inside these stops, with its tools and cloud services, see
+[the pipeline on one sheet]({{ '/blog/pipeline-sheet/' | relative_url }}).
+
 Read it as a circuit. The top row is the work of finding a model. Framing
 ([Part 2]({{ '/blog/2026/12/28/ds-pipeline-02-framing-and-setup/' | relative_url }}))
 turns a business question into a prediction problem and sets up the project. Raw data

@@ -1,0 +1,538 @@
+{
+ "steps": [
+  {
+   "n": 1,
+   "phase": "Plan",
+   "title": "Frame the problem",
+   "do": "Say what is predicted, for whom, at what moment, and what a mistake costs. Score a simple baseline.",
+   "makes": "a one-page brief",
+   "tools": "A page of text and a baseline",
+   "tool_lines": [
+    "(a page of text,",
+    "and a baseline)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": null
+  },
+  {
+   "n": 2,
+   "phase": "Plan",
+   "title": "Set up the project",
+   "do": "Put the code under version control, lock the packages, keep secrets out.",
+   "makes": "a locked project",
+   "tools": "Git, uv, ruff, pre-commit",
+   "tool_lines": [
+    "(Git, uv, ruff,",
+    "pre-commit)"
+   ],
+   "parts": [
+    2
+   ],
+   "cloud": null
+  },
+  {
+   "n": 3,
+   "phase": "Data",
+   "title": "Ingest raw data",
+   "do": "Pull files, tables or API pages on a schedule, with retries.",
+   "makes": "raw files",
+   "tools": "Python, SQL, Airflow",
+   "tool_lines": [
+    "(Python, SQL,",
+    "Airflow)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": "ingest"
+  },
+  {
+   "n": 4,
+   "phase": "Data",
+   "title": "Store it unchanged",
+   "do": "Keep the raw copy as it arrived, so any later mistake can be redone.",
+   "makes": "a raw layer",
+   "tools": "Parquet, DuckDB",
+   "tool_lines": [
+    "(Parquet,",
+    "DuckDB)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": "raw"
+  },
+  {
+   "n": 5,
+   "phase": "Data",
+   "title": "Clean, join, check",
+   "do": "Apply written rules, join without losing rows, and set failed rows aside with the reason.",
+   "makes": "checked rows",
+   "tools": "DuckDB, dbt, Spark, Pandera",
+   "tool_lines": [
+    "(DuckDB, dbt,",
+    "Spark, Pandera)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": "transform"
+  },
+  {
+   "n": 6,
+   "phase": "Data",
+   "title": "Training table",
+   "do": "One row per thing you predict, using only what was known at the time.",
+   "makes": "one clean table",
+   "tools": "DuckDB, Parquet",
+   "tool_lines": [
+    "(DuckDB,",
+    "Parquet)"
+   ],
+   "parts": [
+    3
+   ],
+   "cloud": "warehouse"
+  },
+  {
+   "n": 7,
+   "phase": "Model",
+   "title": "Split, then explore",
+   "do": "Hold out later months first, then study the training months.",
+   "makes": "three time splits",
+   "tools": "pandas, matplotlib",
+   "tool_lines": [
+    "(pandas,",
+    "matplotlib)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "notebooks"
+  },
+  {
+   "n": 8,
+   "phase": "Model",
+   "title": "Prep and impute",
+   "do": "Fit imputers, scalers and encoders on the training data only, inside a pipeline.",
+   "makes": "fitted prep steps",
+   "tools": "scikit-learn",
+   "tool_lines": [
+    "(scikit-learn",
+    "Pipeline)"
+   ],
+   "parts": [
+    4
+   ],
+   "cloud": "notebooks"
+  },
+  {
+   "n": 9,
+   "phase": "Model",
+   "title": "Build features",
+   "do": "Turn columns into signal, then drop what doesn't help.",
+   "makes": "feature code",
+   "tools": "scikit-learn, Feast",
+   "tool_lines": [
+    "(scikit-learn,",
+    "Feast)"
+   ],
+   "parts": [
+    5
+   ],
+   "cloud": "features"
+  },
+  {
+   "n": 10,
+   "phase": "Model",
+   "title": "Pick one track",
+   "do": "Compare a few model families on the same data, with a metric that matches the decision.",
+   "makes": "a shortlist",
+   "tools": "scikit-learn, statsmodels, LightGBM, XGBoost",
+   "tool_lines": [],
+   "parts": [
+    6,
+    7,
+    8
+   ],
+   "cloud": "train"
+  },
+  {
+   "n": 11,
+   "phase": "Model",
+   "title": "Tune and track",
+   "do": "Search the settings within a budget and record every run.",
+   "makes": "the best settings",
+   "tools": "Optuna, Hyperopt, MLflow",
+   "tool_lines": [
+    "(Optuna, Hyperopt,",
+    "MLflow)"
+   ],
+   "parts": [
+    9
+   ],
+   "cloud": "tune"
+  },
+  {
+   "n": 12,
+   "phase": "Model",
+   "title": "Final test, once",
+   "do": "Open the test month after every choice is made, then explain the model and write its card. Not good enough? Go back to step 7, with a new test month.",
+   "makes": "one model + card",
+   "tools": "SHAP, a model card",
+   "tool_lines": [
+    "(SHAP,",
+    "a model card)"
+   ],
+   "parts": [
+    9
+   ],
+   "cloud": null
+  },
+  {
+   "n": 13,
+   "phase": "Ship",
+   "title": "Bundle, register",
+   "do": "Keep the model, features, versions and a hash together under one version number.",
+   "makes": "a model bundle",
+   "tools": "joblib, ONNX, MLflow",
+   "tool_lines": [
+    "(joblib, ONNX,",
+    "MLflow)"
+   ],
+   "parts": [
+    10
+   ],
+   "cloud": "registry"
+  },
+  {
+   "n": 14,
+   "phase": "Ship",
+   "title": "API or batch job",
+   "do": "Choose a scheduled batch job or a live service, then put it in an image.",
+   "makes": "a container image",
+   "tools": "FastAPI, Docker",
+   "tool_lines": [
+    "(FastAPI,",
+    "Docker)"
+   ],
+   "parts": [
+    10,
+    11
+   ],
+   "cloud": "image"
+  },
+  {
+   "n": 15,
+   "phase": "Ship",
+   "title": "CI: test, build",
+   "do": "Test code, data and model on every change, scan the packages, build the image once.",
+   "makes": "a tested image",
+   "tools": "pytest, GitHub Actions, pip-audit",
+   "tool_lines": [
+    "(pytest, GitHub",
+    "Actions)"
+   ],
+   "parts": [
+    12
+   ],
+   "cloud": "build"
+  },
+  {
+   "n": 16,
+   "phase": "Ship",
+   "title": "Cloud setup",
+   "do": "Describe the network, access, secrets and compute as code, with least privilege and a spending alert.",
+   "makes": "a safe place to run",
+   "tools": "Terraform",
+   "tool_lines": [
+    "(Terraform; network,",
+    "access, secrets)"
+   ],
+   "parts": [
+    11,
+    12
+   ],
+   "cloud": "access"
+  },
+  {
+   "n": 17,
+   "phase": "Ship",
+   "title": "Release slowly",
+   "do": "Deploy with no traffic, send 5%, then 100%. If it goes wrong, roll back to the last version.",
+   "makes": "a live release",
+   "tools": "Canary release, rollback",
+   "tool_lines": [
+    "(0%, 5%, 100%;",
+    "bad? roll back)"
+   ],
+   "parts": [
+    11,
+    12
+   ],
+   "cloud": "run"
+  },
+  {
+   "n": 18,
+   "phase": "Run",
+   "title": "Log and monitor",
+   "do": "Store every prediction, join it to the outcome, and watch error, drift and latency.",
+   "makes": "charts and alerts",
+   "tools": "Prometheus, Grafana, Evidently",
+   "tool_lines": [
+    "(Prometheus,",
+    "Grafana)"
+   ],
+   "parts": [
+    13
+   ],
+   "cloud": "logs"
+  },
+  {
+   "n": 19,
+   "phase": "Run",
+   "title": "Decide: retrain?",
+   "do": "Error up or inputs drifting? Retrain and beat the current model first. If the data itself changed, go back to the cleaning rules.",
+   "makes": "a retraining rule",
+   "tools": "Evidently, Airflow",
+   "tool_lines": [
+    "(Evidently,",
+    "Airflow)"
+   ],
+   "parts": [
+    13
+   ],
+   "cloud": "schedule"
+  }
+ ],
+ "needs": [
+  {
+   "id": "ingest",
+   "label": "Bring data in",
+   "aws": "Glue",
+   "google": "BigQuery Data Transfer Service",
+   "azure": "Data Factory",
+   "short": [
+    "Glue",
+    "BQ Data Transfer",
+    "Data Factory"
+   ],
+   "steps": [
+    3
+   ]
+  },
+  {
+   "id": "raw",
+   "label": "Store raw files",
+   "aws": "S3",
+   "google": "Cloud Storage",
+   "azure": "Blob Storage",
+   "short": [
+    "S3",
+    "Cloud Storage",
+    "Blob Storage"
+   ],
+   "steps": [
+    4
+   ]
+  },
+  {
+   "id": "transform",
+   "label": "Transform data",
+   "aws": "Glue",
+   "google": "Dataform",
+   "azure": "Fabric notebooks",
+   "short": [
+    "Glue",
+    "Dataform",
+    "Fabric notebooks"
+   ],
+   "steps": [
+    5
+   ]
+  },
+  {
+   "id": "warehouse",
+   "label": "Warehouse",
+   "aws": "Redshift",
+   "google": "BigQuery",
+   "azure": "Fabric Data Warehouse",
+   "short": [
+    "Redshift",
+    "BigQuery",
+    "Fabric"
+   ],
+   "steps": [
+    6
+   ]
+  },
+  {
+   "id": "notebooks",
+   "label": "Notebooks",
+   "aws": "SageMaker Studio",
+   "google": "Agent Platform Workbench",
+   "azure": "Azure ML compute instances",
+   "short": [
+    "SageMaker Studio",
+    "Workbench",
+    "ML compute"
+   ],
+   "steps": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": "features",
+   "label": "Feature store, if you need one",
+   "aws": "SageMaker Feature Store",
+   "google": "Agent Platform Feature Store",
+   "azure": "Azure ML managed feature store",
+   "short": [
+    "Feature Store",
+    "Feature Store",
+    "feature store"
+   ],
+   "steps": [
+    9
+   ]
+  },
+  {
+   "id": "train",
+   "label": "Train",
+   "aws": "SageMaker AI training jobs",
+   "google": "Agent Platform Managed Training",
+   "azure": "Azure ML jobs",
+   "short": [
+    "SageMaker AI",
+    "Agent Platform",
+    "Machine Learning"
+   ],
+   "steps": [
+    10
+   ]
+  },
+  {
+   "id": "tune",
+   "label": "Tune",
+   "aws": "SageMaker AI automatic model tuning",
+   "google": "Vizier, on Agent Platform",
+   "azure": "Azure ML sweep jobs",
+   "short": [
+    "model tuning",
+    "Vizier",
+    "sweep jobs"
+   ],
+   "steps": [
+    11
+   ]
+  },
+  {
+   "id": "registry",
+   "label": "Model registry",
+   "aws": "SageMaker Model Registry",
+   "google": "Model Registry on Agent Platform",
+   "azure": "Azure ML model registry",
+   "short": [
+    "Model Registry",
+    "Model Registry",
+    "ML registry"
+   ],
+   "steps": [
+    13
+   ]
+  },
+  {
+   "id": "image",
+   "label": "Image registry",
+   "aws": "ECR",
+   "google": "Artifact Registry",
+   "azure": "Container Registry",
+   "short": [
+    "ECR",
+    "Artifact Registry",
+    "Container Registry"
+   ],
+   "steps": [
+    14
+   ]
+  },
+  {
+   "id": "build",
+   "label": "Build and release",
+   "aws": "CodePipeline",
+   "google": "Cloud Build",
+   "azure": "Azure Pipelines",
+   "short": [
+    "CodePipeline",
+    "Cloud Build",
+    "Pipelines"
+   ],
+   "steps": [
+    15
+   ]
+  },
+  {
+   "id": "access",
+   "label": "Secrets and program identity",
+   "aws": "Secrets Manager, IAM roles",
+   "google": "Secret Manager, service accounts",
+   "azure": "Key Vault, managed identities",
+   "short": [
+    "Secrets Manager",
+    "Secret Manager",
+    "Key Vault"
+   ],
+   "steps": [
+    16
+   ]
+  },
+  {
+   "id": "run",
+   "label": "Run the service",
+   "aws": "ECS on Fargate",
+   "google": "Cloud Run",
+   "azure": "Container Apps",
+   "short": [
+    "ECS on Fargate",
+    "Cloud Run",
+    "Container Apps"
+   ],
+   "steps": [
+    17
+   ]
+  },
+  {
+   "id": "logs",
+   "label": "Logs and alerts",
+   "aws": "CloudWatch",
+   "google": "Cloud Logging and Cloud Monitoring",
+   "azure": "Azure Monitor",
+   "short": [
+    "CloudWatch",
+    "Cloud Monitoring",
+    "Monitor"
+   ],
+   "steps": [
+    18
+   ]
+  },
+  {
+   "id": "schedule",
+   "label": "Schedule the retraining",
+   "aws": "MWAA (managed Airflow)",
+   "google": "Managed Service for Apache Airflow",
+   "azure": "Data Factory",
+   "short": [
+    "managed Airflow",
+    "managed Airflow",
+    "Data Factory"
+   ],
+   "steps": [
+    19
+   ]
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+---
+layout: default
+title: "The Data Science Pipeline on One Sheet"
+description: "Nineteen steps from raw data to a monitored model in the cloud, as one flow chart, with the tools and the AWS, Google and Azure service for each."
+permalink: /blog/pipeline-sheet/
+sketch: true
+narrow: true
+---
+{%- comment -%}
+  Everything here comes from _data/pipeline_sheet.json: the flow chart (through
+  tools/gen_sketch_sheet.py), the pop-up details and both tables.
+{%- endcomment -%}
+{%- assign sheet = site.data.pipeline_sheet -%}
+{%- assign series = site.posts | where: "series", "ds-pipeline" -%}
+<article class="post-layout pipeline-sheet">
+  <header class="post-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{{ '/blog/' | relative_url }}">Writing</a></li>
+        {% assign first = series | where: "part", 1 | first %}<li><a href="{{ first.url | relative_url }}">{{ site.data.series.ds-pipeline.title }}</a></li>
+      </ol>
+    </nav>
+    <h1>The pipeline on one sheet</h1>
+  </header>
+
+  <div class="post-content">
+    <p class="ps-intro">Nineteen steps, from a question to a model that is live in the cloud and watched. Follow the arrows. Point at a step, or tap it, for what you do there, the full names of the cloud services and a link to the part that explains it. The same details are in two tables below the chart.</p>
+
+    <figure class="sketch sketch--wide">
+      <div class="sketch-frame">{% include diagram-pipeline-sheet.html %}</div>
+      <figcaption>The whole route. Steps 3 to 19 repeat for as long as the model is in use.</figcaption>
+    </figure>
+
+    <h2 id="steps">Every step</h2>
+    <table class="ps-table">
+      <thead><tr><th>Step</th><th>What you do, and with what</th></tr></thead>
+      <tbody>
+      {%- for s in sheet.steps %}
+        <tr id="step-{{ s.n }}">
+          <td><strong>{{ s.n }}. {{ s.title }}</strong><br>{% for k in s.parts %}{% assign p = series | where: "part", k | first %}<a href="{{ p.url | relative_url }}">Part&nbsp;{{ k }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</td>
+          <td>{{ s.do }}<br><span class="ps-makes">You end up with {{ s.makes | replace: "+", "and its" }}.<br>Tools: {{ s.tools }}.</span></td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+
+    <h2 id="cloud">The same job on three clouds</h2>
+    <p>Pick one cloud and read only its line. Steps 1, 2 and 12 need no cloud service of their own. The names follow each provider's documentation as of December 2026. I haven't run the cloud side of this project; <a href="{% assign p = series | where: 'part', 11 | first %}{{ p.url | relative_url }}">Part 11</a> has the commands and the choices behind them.</p>
+    <table class="ps-table">
+      <thead><tr><th>Need</th><th>Service on each cloud</th></tr></thead>
+      <tbody>
+      {%- for d in sheet.needs %}
+        <tr>
+          <td>{{ d.label }}<br><span class="ps-makes">Step {{ d.steps | join: ", " }}</span></td>
+          <td><strong>AWS:</strong> {{ d.aws }}<br><strong>Google:</strong> {{ d.google }}<br><strong>Azure:</strong> {{ d.azure }}</td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+    <p>Terraform can describe the setup on any of the three, and GitHub Actions can test, build and release to them. For a checklist of what should be true at each stage, see <a href="{% assign p = series | where: 'part', 13 | first %}{{ p.url | relative_url }}#the-whole-series-on-one-page">the end of Part 13</a>.</p>
+  </div>
+
+  {%- comment -%} One small card, filled from these templates by the script below. {%- endcomment -%}
+  <div class="ps-pop" id="ps-pop" role="group" aria-label="Step details" hidden></div>
+  {%- for s in sheet.steps %}
+  {%- assign d = sheet.needs | where: "id", s.cloud | first %}
+  <template id="ps-t{{ s.n }}">
+    <p class="ps-pop-title">{{ s.n }}. {{ s.title }}</p>
+    <p>{{ s.do }}</p>
+    <dl>
+      <dt>Tools</dt><dd>{{ s.tools }}</dd>
+      {%- if d %}
+      <dt>AWS</dt><dd>{{ d.aws }}</dd>
+      <dt>Google</dt><dd>{{ d.google }}</dd>
+      <dt>Azure</dt><dd>{{ d.azure }}</dd>
+      {%- endif %}
+    </dl>
+    <p class="ps-pop-links">{% for k in s.parts %}{% assign p = series | where: "part", k | first %}<a href="{{ p.url | relative_url }}">Read Part {{ k }}</a>{% endfor %}</p>
+  </template>
+  {%- endfor %}
+</article>
+
+<script>
+(function () {
+  var pop = document.getElementById('ps-pop');
+  var nodes = document.querySelectorAll('.ps-node');
+  var current = null, timer = null, touched = false;
+
+  function hide() { clearTimeout(timer); pop.hidden = true; current = null; }
+  function hideSoon() { clearTimeout(timer); timer = setTimeout(hide, 220); }
+  function keep() { clearTimeout(timer); }
+
+  function show(node) {
+    keep();
+    if (current === node) return;
+    current = node;
+    pop.textContent = '';
+    pop.appendChild(document.getElementById('ps-t' + node.getAttribute('data-step')).content.cloneNode(true));
+    pop.hidden = false;
+    pop.style.left = pop.style.top = '';
+    if (window.innerWidth <= 720) return;             /* a sheet at the bottom, placed by CSS */
+    var host = pop.offsetParent.getBoundingClientRect();
+    var n = node.getBoundingClientRect();
+    var left = Math.min(Math.max(n.left, 12), document.documentElement.clientWidth - pop.offsetWidth - 12);
+    var below = n.bottom + 6;
+    var top = below + pop.offsetHeight > window.innerHeight && n.top - pop.offsetHeight - 6 > 70
+      ? n.top - pop.offsetHeight - 6 : below;
+    pop.style.left = (left - host.left) + 'px';
+    pop.style.top = (top - host.top) + 'px';
+  }
+
+  Array.prototype.forEach.call(nodes, function (node) {
+    node.addEventListener('pointerdown', function (e) { touched = e.pointerType !== 'mouse'; });
+    node.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(node); });
+    node.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+    node.addEventListener('focus', function () {
+      /* keyboard: bring the step to the middle first, so the card has room */
+      if (node.matches(':focus-visible')) node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      show(node);
+    });
+    node.addEventListener('blur', function () { if (!touched) hideSoon(); });
+    /* A tap opens the card; a click or Enter goes to the row in the table. */
+    node.addEventListener('click', function (e) {
+      if (touched) { e.preventDefault(); show(node); } else hide();
+    });
+  });
+  pop.addEventListener('pointerenter', keep);
+  pop.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+  pop.addEventListener('focusin', keep);
+  pop.addEventListener('focusout', hideSoon);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.ps-node'))) hide();
+  });
+})();
+</script>

@@ -842,7 +842,7 @@ card and the prediction history for as long as your rules require, and delete th
 
 ## The whole series on one page
 
-This is the pipeline end to end. If every line under a stage is true for your project, move on. If not, the link goes to the part that explains it.
+This is the pipeline end to end. If every line under a stage is true for your project, move on. If not, the link goes to the part that explains it. For the steps as a flow chart, with the tools and cloud services, see [the pipeline on one sheet]({{ '/blog/pipeline-sheet/' | relative_url }}).
 
 **[1. The map]({{ '/blog/2026/12/28/ds-pipeline-01-the-map/' | relative_url }})**
 

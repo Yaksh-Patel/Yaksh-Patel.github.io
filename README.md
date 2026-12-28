@@ -159,6 +159,13 @@ after each one (the order can fork). A post joins with `series: <key>` and
 the whole series shows as one card. The box at the top of each part and the links at
 the bottom come from `_includes/series-box.html` and `series-nav.html`.
 
+The flow chart page, `/blog/pipeline-sheet/`, is written once in
+`_data/pipeline_sheet.json`. After changing that file, redraw the chart:
+
+```bash
+python3 tools/gen_sketch_sheet.py _includes
+```
+
 ### Hand-drawn diagrams
 
 Sketches like the one in the statistical-power post are inline SVG includes:

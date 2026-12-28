@@ -7,6 +7,7 @@
 # `slug` must match the post's file name after the date.
 ds-pipeline:
   title: "The Data Science Pipeline, End to End"
+  sheet: { url: /blog/pipeline-sheet/, label: "All the steps on one sheet: flow chart, tools and cloud services" }
   parts:
     - { n: 1,  slug: ds-pipeline-01-the-map,             short: "The map",                            group: "Start here",        prev: [],        next: [2] }
     - { n: 2,  slug: ds-pipeline-02-framing-and-setup,   short: "Framing and setup",                  group: "Start here",        prev: [1],       next: [3] }
