@@ -78,6 +78,11 @@ hero:
 baseurl: ""
 url: "https://yaksh-patel.github.io"
 
+# ----- TIME ZONE -----
+# GitHub builds in UTC. Without this, a post dated today in India counts as a
+# future post until 05:30 and is left out, while pages linking to it go live.
+timezone: Asia/Kolkata
+
 # ----- NAVIGATION -----
 nav_pages:
   - title: "Home"
