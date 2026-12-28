@@ -307,6 +307,9 @@ The same model was too generous on one mark and too strict on the other, and eac
 - **The check covers 72 answers.** For those, the scores use marker A's marks. The other 226 marked answers had
   one marker each. The check also says nothing
   about how the judge handles unanswerable questions, since none were sampled.
+- **A second marking was stricter.** Later I had 48 of the search plus 9B answers marked again by AI, blind. Five that
+  had counted as good no longer did and none went the other way: 56 of 83, 67%, instead of 73%. That is still inside the
+  interval. The other systems were not marked again, so the tables here keep the first marks for all of them.
 - **83 test questions is small.** The interval on the best system's score is eighteen points wide.
 - **Search was scored on test before pooling**, as said above.
 - **One run.** Temperature 0 and one seed; I did not measure run-to-run variation.

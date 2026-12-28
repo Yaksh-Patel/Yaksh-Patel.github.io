@@ -67,6 +67,10 @@ sit anywhere in it.
 Larger AI models (Claude) wrote the questions and marked the answers, without seeing which system
 gave them. **No person has checked the marks.**
 
+**A second marking was stricter.** Later I had 48 of the "Search + 9B model" answers marked again by AI, blind. Five that
+had counted as good no longer did and none went the other way, which would make that score 67% instead of 73%. That is
+still inside the interval. The other systems were not marked again, so the table keeps the first marks for all of them.
+
 ## What I learned
 
 - **Search fails first.** With a right section in the prompt, the 9B model got 44 of 51 questions
