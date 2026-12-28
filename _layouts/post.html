@@ -42,10 +42,11 @@ layout: default
 
   <div class="post-content">
     {{ content }}
-    {%- if page.series == "ds-pipeline" %}
+    {%- assign sr_q = site.data.series[page.series].questions -%}
+    {%- if sr_q %}
     <h2 id="interview-questions">Interview questions</h2>
-    <p>Say your answer aloud before you open one. All parts are on <a href="{{ '/blog/pipeline-questions/' | relative_url }}">one page</a>.</p>
-    {% include series-questions.html part=page.part post=page %}
+    <p>Say your answer aloud before you open one. All parts are on <a href="{{ sr_q.url | relative_url }}">one page</a>.</p>
+    {% include series-questions.html data=sr_q.data part=page.part post=page %}
     {%- endif %}
   </div>
 

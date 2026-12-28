@@ -8,7 +8,7 @@
 ds-pipeline:
   title: "The Data Science Pipeline, End to End"
   sheet: { url: /blog/pipeline-sheet/, label: "All the steps on one sheet: flow chart, tools and cloud services" }
-  questions: { url: /blog/pipeline-questions/, label: "Interview questions for every part, with answers" }
+  questions: { url: /blog/pipeline-questions/, label: "Interview questions for every part, with answers", data: pipeline_questions }
   parts:
     - { n: 1,  slug: ds-pipeline-01-the-map,             short: "The map",                            group: "Start here",        prev: [],        next: [2] }
     - { n: 2,  slug: ds-pipeline-02-framing-and-setup,   short: "Framing and setup",                  group: "Start here",        prev: [1],       next: [3] }
@@ -23,3 +23,13 @@ ds-pipeline:
     - { n: 11, slug: ds-pipeline-11-cloud-deployment,    short: "Cloud and deployment",               group: "Everyone rejoins",  prev: [10],      next: [12] }
     - { n: 12, slug: ds-pipeline-12-cicd,                short: "CI/CD and automation",               group: "Everyone rejoins",  prev: [11],      next: [13] }
     - { n: 13, slug: ds-pipeline-13-monitoring,          short: "Monitoring and logging",             group: "Everyone rejoins",  prev: [12],      next: [] }
+
+llm-app:
+  title: "An LLM App, Built and Measured"
+  sheet: { url: /blog/llm-sheet/, label: "All the steps on one sheet: flow chart, tools and cloud services" }
+  questions: { url: /blog/llm-questions/, label: "Interview questions for every part, with answers", data: llm_questions }
+  parts:
+    - { n: 1, slug: llm-app-01-search,               short: "Search",                          group: "Build it",   prev: [],  next: [2] }
+    - { n: 2, slug: llm-app-02-grounded-answers,     short: "Grounded answers",                group: "Build it",   prev: [1], next: [3] }
+    - { n: 3, slug: llm-app-03-evaluation,           short: "Evaluation and the judge",        group: "Measure it", prev: [2], next: [4] }
+    - { n: 4, slug: llm-app-04-agent-injection-cost, short: "Agent, prompt injection and cost", group: "Measure it", prev: [3], next: [] }

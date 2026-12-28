@@ -1,0 +1,77 @@
+{%- comment -%}
+  The pop-up card of a one-sheet page, with one template per step, and its script.
+  Parameters: sheet (the data file) and series (the posts of that series). Boxes in the
+  drawing are links with class "ps-node" and data-step.
+{%- endcomment -%}
+  {%- comment -%} One small card, filled from these templates by the script below. {%- endcomment -%}
+  <div class="ps-pop" id="ps-pop" role="group" aria-label="Step details" hidden></div>
+  {%- for s in include.sheet.steps %}
+  {%- assign d = include.sheet.needs | where: "id", s.cloud | first %}
+  <template id="ps-t{{ s.n }}">
+    <p class="ps-pop-title">{{ s.n }}. {{ s.title }}</p>
+    <p>{{ s.do }}</p>
+    <dl>
+      <dt>Tools</dt><dd>{{ s.tools }}</dd>
+      {%- if d %}
+      <dt>AWS</dt><dd>{{ d.aws }}</dd>
+      <dt>Google</dt><dd>{{ d.google }}</dd>
+      <dt>Azure</dt><dd>{{ d.azure }}</dd>
+      {%- endif %}
+    </dl>
+    <p class="ps-pop-links">{% for k in s.parts %}{% assign p = include.series | where: "part", k | first %}<a href="{{ p.url | relative_url }}">Read Part {{ k }}</a>{% endfor %}</p>
+  </template>
+  {%- endfor %}
+<script>
+(function () {
+  var pop = document.getElementById('ps-pop');
+  var nodes = document.querySelectorAll('.ps-node');
+  var current = null, timer = null, touched = false;
+
+  function hide() { clearTimeout(timer); pop.hidden = true; current = null; }
+  function hideSoon() { clearTimeout(timer); timer = setTimeout(hide, 220); }
+  function keep() { clearTimeout(timer); }
+
+  function show(node) {
+    keep();
+    if (current === node) return;
+    current = node;
+    pop.textContent = '';
+    pop.appendChild(document.getElementById('ps-t' + node.getAttribute('data-step')).content.cloneNode(true));
+    pop.hidden = false;
+    pop.style.left = pop.style.top = '';
+    if (window.innerWidth <= 720) return;             /* a sheet at the bottom, placed by CSS */
+    var host = pop.offsetParent.getBoundingClientRect();
+    var n = node.getBoundingClientRect();
+    var left = Math.min(Math.max(n.left, 12), document.documentElement.clientWidth - pop.offsetWidth - 12);
+    var below = n.bottom + 6;
+    var top = below + pop.offsetHeight > window.innerHeight && n.top - pop.offsetHeight - 6 > 70
+      ? n.top - pop.offsetHeight - 6 : below;
+    pop.style.left = (left - host.left) + 'px';
+    pop.style.top = (top - host.top) + 'px';
+  }
+
+  Array.prototype.forEach.call(nodes, function (node) {
+    node.addEventListener('pointerdown', function (e) { touched = e.pointerType !== 'mouse'; });
+    node.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(node); });
+    node.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+    node.addEventListener('focus', function () {
+      /* keyboard: bring the step to the middle first, so the card has room */
+      if (node.matches(':focus-visible')) node.scrollIntoView({ block: 'center', behavior: 'instant' });
+      show(node);
+    });
+    node.addEventListener('blur', function () { if (!touched) hideSoon(); });
+    /* A tap opens the card; a click or Enter goes to the row in the table. */
+    node.addEventListener('click', function (e) {
+      if (touched) { e.preventDefault(); show(node); } else hide();
+    });
+  });
+  pop.addEventListener('pointerenter', keep);
+  pop.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+  pop.addEventListener('focusin', keep);
+  pop.addEventListener('focusout', hideSoon);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!pop.hidden && !pop.contains(e.target) && !(e.target.closest && e.target.closest('.ps-node'))) hide();
+  });
+})();
+</script>

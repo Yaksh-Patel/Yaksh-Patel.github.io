@@ -1,11 +1,11 @@
 {%- comment -%}
-  Practice questions for one part of a series, from _data/pipeline_questions/partNN.json.
-  Used at the end of each post and on /blog/pipeline-questions/.
-  Parameters: part (number); post (the post they belong to); deep=true to link each
+  Practice questions for one part of a series, from _data/<data>/partNN.json.
+  Used at the end of each post and on the series' questions page.
+  Parameters: data (folder under _data, from _data/series.yml); part (number); post (the post they belong to); deep=true to link each
   answer to its section with a full URL (on the shared page).
 {%- endcomment -%}
 {%- assign qkey = include.part | prepend: "0" | slice: -2, 2 | prepend: "part" -%}
-{%- assign qs = site.data.pipeline_questions[qkey] -%}
+{%- assign qs = site.data[include.data][qkey] -%}
 {%- if qs %}
 <div class="qa-list">
 {%- for x in qs %}

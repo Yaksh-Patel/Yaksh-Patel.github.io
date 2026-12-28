@@ -159,16 +159,22 @@ after each one (the order can fork). A post joins with `series: <key>` and
 the whole series shows as one card. The box at the top of each part and the links at
 the bottom come from `_includes/series-box.html` and `series-nav.html`.
 
-The interview questions are written once, in `_data/pipeline_questions/partNN.json`, and
-shown twice: at the end of each part and all together on `/blog/pipeline-questions/`.
-`section` must be a heading id in that part, and `atlas` a topic id in ML Atlas.
+A series' `questions` entry names the page and the folder under `_data` that hold its interview
+questions: `pipeline_questions/partNN.json` and `llm_questions/partNN.json`. They are written once
+and shown twice, at the end of each part and all together on the questions page
+(`_includes/questions-page.html`). `section` must be a heading id in that part, and `atlas` a topic
+id in ML Atlas.
 
-The flow chart page, `/blog/pipeline-sheet/`, is written once in
-`_data/pipeline_sheet.json`. After changing that file, redraw the chart:
+Each series also has a flow chart page whose text is written once: `/blog/pipeline-sheet/` from
+`_data/pipeline_sheet.json` and `/blog/llm-sheet/` from `_data/llm_sheet.json`. Their pop-up card is
+`_includes/sheet-pop.html`. After changing a data file, redraw its chart:
 
 ```bash
 python3 tools/gen_sketch_sheet.py _includes
+python3 tools/gen_sketch_llm_sheet.py _includes
 ```
+
+Every number in the LLM series comes from `results/` in the ds-docs-rag repository.
 
 ### Hand-drawn diagrams
 
