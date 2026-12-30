@@ -21,6 +21,13 @@
     "atlas_label": "Agentic AI"
   },
   {
+    "q": "What is MCP, and what changes when you offer your document search to other AI apps through it?",
+    "a": "**MCP**, the Model Context Protocol, is a standard way for an AI app to find and call tools that someone else wrote. A small server lists its tools, the app's model decides when to call one, and the server returns the result. For document search, that means the server finds the passages and the app's own model writes the answer.\n\nThree things change. Your test scores no longer apply, because a different model answers. The question and the passages go to the company behind the app. And planted text matters more, because the app may be able to edit files or run commands. So I'd offer read-only tools and keep the app's permission prompts on.",
+    "section": "the-same-search-for-someone-elses-model",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
     "q": "What is indirect prompt injection, and why is it harder to deal with than a user typing something malicious?",
     "a": "**Indirect prompt injection** is an instruction hidden in something the model reads, such as a web page, an email or a document found by search. The model gets your rules, the question and the documents as one stream of text, so it can mistake the document's words for orders.\n\nIt is harder because the person asking is innocent and never sees the attack. Checking what users type doesn't help, since the text comes in through your own search. Anyone who can edit a page you index can try it. So treat every retrieved document as untrusted, even when the question comes from a colleague.",
     "section": "prompt-injection-when-a-document-gives-orders",
@@ -31,6 +38,13 @@
     "q": "Your team says the system prompt already tells the model to ignore instructions in documents. Is that enough?",
     "a": "No. It is worth keeping, but it is a request to the model, and nothing enforces it. I'd test it by planting harmless instructions in documents and running the same set with the rule and without it, to see whether the rule changes anything.\n\nThen I'd put the real protection in code. Give the model the fewest tools and the least data that will do the job, keep secrets out of the prompt, check the output before anyone sees it, and have a person approve anything that can't be undone. The aim is that when an injection does get through, the worst result is a wrong answer and not a leak or a payment.",
     "section": "what-protects-you",
+    "atlas": "agents",
+    "atlas_label": "Agentic AI"
+  },
+  {
+    "q": "You write a filter for prompt injection and it stops almost every attack in your test set. What do you check before you trust it?",
+    "a": "Whether I had seen those attacks when I wrote the filter. If so, the score is like testing a model on its training data. I'd score it once on **attacks its author hasn't read**, against no filter at all, and set the pass rule beforehand.\n\nIn my own project, a question-answering assistant over data science docs, simple rules cut successful attacks from 7 to 1 on the 30 I tuned on, but only from 15 to 13 on 48 new ones. I left them off.\n\nI'd also check what the filter does to normal documents, and let someone who has read it try to get past it. False facts have no order in them for a filter to find.",
+    "section": "four-defences-48-new-attacks",
     "atlas": "agents",
     "atlas_label": "Agentic AI"
   },

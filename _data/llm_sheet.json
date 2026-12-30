@@ -239,9 +239,9 @@
    "n": 16,
    "phase": "Harden",
    "title": "Attack it",
-   "do": "Plant instructions in a document and see if the model obeys. A rule in the prompt is not protection: limit what the app can do and see.",
+   "do": "Plant instructions in a document and see if the model obeys. Test any filter on attacks you haven't read, and limit what the app can do and see.",
    "makes": "a list of holes",
-   "tools": "Used: planted instructions and a Python script. Not run: promptfoo, garak and the cloud services",
+   "tools": "Used: planted instructions, a Python script and an open injection classifier. Not run: promptfoo, garak and the cloud services",
    "tool_lines": [
     "(planted instructions,",
     "Python)"
@@ -257,10 +257,10 @@
    "title": "Serve it",
    "do": "Put it behind an API with a login, a limit on use and a time limit. Work out the cost from the tokens per question.",
    "makes": "a live app",
-   "tools": "Used: the command line on a laptop. Not run: FastAPI, Docker, vLLM and the cloud services",
+   "tools": "Used: the command line, a small chat page and an MCP server, all on a laptop. Not run: FastAPI, Docker, vLLM and the cloud services",
    "tool_lines": [
-    "(command line only;",
-    "no server run)"
+    "(a laptop: chat page,",
+    "MCP server)"
    ],
    "parts": [
     4

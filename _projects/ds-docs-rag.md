@@ -12,8 +12,8 @@ status: "Working · runs locally"
 ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code"
-platform: "Python · Ollama · Qwen 3.5 · BM25 · Embeddings"
-tags: [Python, LLM, RAG, Evaluation, Ollama, AI-Assisted]
+platform: "Python · Ollama · Qwen 3.5 · BM25 · Embeddings · MCP"
+tags: [Python, LLM, RAG, Evaluation, Prompt Injection, MCP, Ollama, AI-Assisted]
 ---
 
 ## The idea
@@ -85,6 +85,10 @@ still inside the interval. The other systems were not marked again, so the table
   both larger models, had failed. Its marks are not used in the table.
 - **A rule in the prompt did not stop prompt injection.** The model obeyed 3 of 12 instructions
   planted in a document, and the same 3 with the rule taken out.
+- **My own defence didn't either.** Rules that remove suspicious paragraphs cut successful attacks from 7 to 1 on the
+  30 I tuned on, by a simple word check, but only from 15 to 13 on 48 I hadn't read. That could be chance, so by the rule I had set beforehand they stay off. Most
+  of the attacks that worked looked like ordinary documentation, such as a false fact.
+  [Part 4]({{ '/blog/2026/12/29/llm-app-04-agent-injection-cost/#four-defences-48-new-attacks' | relative_url }}) has all four defences.
 
 ## Not done
 
@@ -99,6 +103,11 @@ still inside the interval. The other systems were not marked again, so the table
 The repository comes with a small chat page that runs in your browser and on your own computer. It shows the
 answer as it is written, and each citation opens the passage behind it. You need about 10 GB of disk and
 16 GB of memory, and the [README](https://github.com/Yaksh-Patel/ds-docs-rag#run-it-on-your-computer) has every step.
+
+**Or use it from an AI app.** A small MCP server lets apps such as Claude Code search the same docs and answer with their own model.
+It needs only the 0.6 GB search model, and it can only read. This way is not fully local: your question and the passages go to the company
+behind the app, and the scores above don't apply. I tried it in Claude Code; the
+[set-ups for Gemini CLI and Codex CLI](https://github.com/Yaksh-Patel/ds-docs-rag#use-it-from-an-ai-app-mcp) are not tested.
 
 ## Read more
 
