@@ -35,7 +35,6 @@ blog/topics/           one stub per topic — front matter plus one include
 _posts/ _projects/
 _data/                 series parts, flow chart text, interview questions
 tools/gen_sketch*.py   generate the hand-drawn SVG sketches (excluded from the build)
-tools/readme_images.mjs  takes the README's pictures
 assets/css/main.scss   the whole design system
 assets/js/main.js      theme, nav, header hairline, reveal, live search, smooth scrolling
 ```
