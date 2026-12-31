@@ -4,7 +4,7 @@ title: "Docs Q&A with sources"
 date: 2026-12-29
 featured: false
 weight: 8
-description: "Ask a data science question and get a short answer from the scikit-learn, LightGBM and MLflow docs, with its sources, or a plain “I can't find that”. Runs on a laptop with open models, and is measured on 83 test questions."
+description: "Ask a data science question and get a short answer from the scikit-learn, LightGBM and MLflow docs, with its sources, or a plain “I can't find that”. Runs on a laptop with open models, and is measured on 180 test questions."
 github: "https://github.com/Yaksh-Patel/ds-docs-rag"
 demo: ""
 paper: ""
@@ -20,8 +20,9 @@ tags: [Python, LLM, RAG, Evaluation, Prompt Injection, MCP, Ollama, AI-Assisted]
 
 Ask a language model about a LightGBM setting and it will answer from memory, right or wrong, in
 the same confident tone. This assistant looks the answer up first. It reads the scikit-learn,
-LightGBM and MLflow documentation, plus my own data science pipeline series: 2,359 sections, about
-390,000 words. Each answer cites the sections it used. If they don't hold the answer, it should
+LightGBM and MLflow documentation, my own data science pipeline series and
+[ML Atlas](https://yaksh-patel.github.io/ml-guide/), my guide to the ideas behind machine learning: 3,118 sections, about
+590,000 words. Each answer cites the sections it used. If they don't hold the answer, it should
 say so.
 
 Most of the work was measuring how often it is right.
@@ -49,23 +50,39 @@ Short answer + links to the docs
 ```
 
 Everything runs on one laptop through Ollama, with no paid service. There is no vector database:
-2,261 vectors are few enough to compare one by one.
+3,404 vectors are few enough to compare one by one.
 
 ## Results
 
-There are 83 test questions; settings were chosen on 41 others. The docs answer 67 of the 83 and
-can't answer the other 16. "Good" means fully correct, or a refusal when there is nothing to find. The range in brackets is the 95% interval: with this few questions, the true rate could
+**On 180 new questions, 139 answers were good: 77%, with a 95% interval of 71 to 83.** The sources can answer 150 of them and
+can't answer the other 30. "Good" means fully correct, or a refusal when there is nothing to find. The range in brackets is the 95% interval: with this few questions, the true rate could
 sit anywhere in it.
 
-| System | Good | Typical time |
+To compare it with other set-ups, all four were marked together in a second blind round. There the assistant got 136, because three
+close calls went the other way.
+
+| System, marked together | Good, of 180 | Typical time |
+|---|---|---|
+| 9B model from memory | 13% (8&nbsp;to&nbsp;18) | 4.1 s |
+| Search + 4B model | 68% (62&nbsp;to&nbsp;75) | 5.5 s |
+| **Search + 9B model** (the assistant) | **76%** (69&nbsp;to&nbsp;82) | 9.6 s |
+| Agent, 9B model | 64% (58&nbsp;to&nbsp;71) | 10.2 s |
+
+Claude models wrote the questions and marked the answers, without seeing which system
+gave them. **No person has checked the questions or the marks.**
+
+### The first test: 83 questions, docs only
+
+Before this I ran a smaller test, without ML Atlas. The four posts explain the method with it, so its numbers are the ones you will
+mostly meet there. Settings were chosen on 41 other questions. The docs answer 67 of the 83 and can't answer the other 16.
+**Don't compare its scores with the ones above:** the questions and the sources were both different.
+
+| System | Good, of 83 | Typical time |
 |---|---|---|
 | 9B model from memory | 14% (7&nbsp;to&nbsp;23) | 3.9 s |
 | Search + 4B model | 66% (55&nbsp;to&nbsp;76) | 5.3 s |
 | **Search + 9B model** | **73%** (64&nbsp;to&nbsp;82) | 9.8 s |
 | Agent, 9B model | 59% (48&nbsp;to&nbsp;70) | 10.5 s |
-
-Larger AI models (Claude) wrote the questions and marked the answers, without seeing which system
-gave them. **No person has checked the marks.**
 
 **A second marking was stricter.** Later I had 48 of the "Search + 9B model" answers marked again by AI, blind. Five that
 had counted as good no longer did and none went the other way, which would make that score 67% instead of 73%. That is
@@ -73,14 +90,17 @@ still inside the interval. The other systems were not marked again, so the table
 
 ## What I learned
 
-- **Search fails first.** With a right section in the prompt, the 9B model got 44 of 51 questions
-  fully right and none wrong. Without one, it got 2 of 16. People describe a symptom; the docs use
+- **Search fails first.** On the new questions, when the right section was in the prompt the answer was good
+  on 111 of 129. When it wasn't, on 1 of 21. The first test showed the same: 44 of 51 against 2 of 16. People describe a symptom; the docs use
   the feature's name.
-- **Rewriting the question gave no clear gain.** Turning it into the docs' words before searching
+- **Fine-tuning the search model worked, but didn't earn a place.** By meaning alone it put the right section first for 85 of 134
+  practice questions, up from 69. Combined with keywords, the full search improved by too little to reach the final test. It took about 11 hours on
+  the laptop, 9 of them training four versions. [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}) has the scores and times.
+- **Rewriting the question gave no clear gain** in the first test. Turning it into the docs' words before searching
   found the right section for 79% of the 67 questions with an answer, up from 72%. The interval, -3
   to 18 points, includes zero, so the search stayed as it was and the answers above don't use it.
-- **The agent did worse than one plain search,** by 14 points (interval 4 to 27). It chose its own
-  search words, almost never searched twice, and handled fewer of the unanswerable questions.
+- **The agent did worse than one plain search,** by 11 points on the new questions (interval 3 to 18) and 14 in the first test
+  (4 to 27). It chose its own search words, almost never searched twice, and more often made something up when the sources had no answer.
 - **A small local judge was too generous.** Of 72 answers, it passed 10 that two separate markers,
   both larger models, had failed. Its marks are not used in the table.
 - **A rule in the prompt did not stop prompt injection.** The model obeyed 3 of 12 instructions

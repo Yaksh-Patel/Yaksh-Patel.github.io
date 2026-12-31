@@ -7,7 +7,7 @@ series: llm-app
 part: 2
 series_child: true
 read_time: 16
-excerpt: "The prompt line by line, citations that code can check, refusing, and what a citation does not prove. Measured on 83 test questions."
+excerpt: "The prompt line by line, citations that code can check, refusing, and what a citation does not prove. Measured on 83 test questions, then on 180 new ones."
 ---
 
 [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/' | relative_url }}) built the search: a
@@ -19,6 +19,9 @@ figure below is from 83 test questions, 67 that the docs can answer and 16 that 
 can't. Larger AI models (Claude) wrote the questions and marked the answers, and no person
 has checked the marks; [Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }})
 is about how far to trust them.
+
+**Updated 31 December 2026:** a later test on 180 new questions, with ML Atlas added to the sources, showed the same pattern. It is [near the end](#the-same-comparisons-on-180-new-questions). Everything
+else here is from the first test, on the docs alone.
 
 <details class="toc" markdown="1">
 <summary>On this page</summary>
@@ -247,6 +250,26 @@ Compare the bottom row with the unanswerable questions. In both, the prompt lack
 answer. On the 16 written to have no answer, the model declined 15 times. On the 16 where
 search missed, it refused 5 times. My reading: a near miss is harder to refuse, because
 the sources are on the right topic and almost answer.
+
+## The same comparisons on 180 new questions
+
+These are new questions over the docs and ML Atlas: 150 with an answer and 30 without. All the systems were marked together, blind.
+
+| 180 new questions | 9B from memory | Search + 4B | Search + 9B |
+|---|---|---|---|
+| Good | 13% | 68% | 76% |
+| 95% interval | 8 to 18 | 62 to 75 | 69 to 82 |
+| Fully correct, of 150 | 22 | 96 | 110 |
+| Partly correct | 66 | 35 | 27 |
+| Wrong | 62 | 14 | 7 |
+| Refused | 0 | 5 | 6 |
+| Handled, of 30 unanswerable | 1 | 27 | 26 |
+
+Search added 63 points (interval 54 to 71), and the 9B beat the 4B by 7 (1 to 13). In a separate, earlier marking the search + 9B answers got 139 of 180, 77%, which
+is the score I quote for the assistant.
+
+The split by search repeats too. With the right section in the prompt, 111 of 129 answers were good. Without it, 1 of 21 was. (These two counts are from the
+earlier marking.)
 
 ## What a citation does not prove
 

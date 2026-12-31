@@ -6,7 +6,7 @@ tags: [llm-apps, rag, search, evaluation]
 series: llm-app
 part: 1
 read_time: 17
-excerpt: "A question-answering assistant over data science docs, built on a laptop with open models and measured on 83 held-back questions. Four parts, starting with search."
+excerpt: "A question-answering assistant over data science docs, built on a laptop with open models and measured on held-back questions. Four parts, starting with search."
 card_include: diagram-llm1-flow.html   # sketch thumbnail on the post card
 card_viewbox: "0 150 880 440"           # the two searches and the box that combines them
 ---
@@ -17,6 +17,9 @@ when the docs don't hold the answer. This first part introduces it, shows the re
 one table, and then covers the piece that decides most of those results: search. You need
 basic Python and nothing else. You leave able to build a search over your own documents,
 score it, and say why it misses when it does.
+
+**Updated 31 December 2026:** added [results on 180 new questions](#the-new-test-180-questions) and [two later attempts to improve the search](#two-later-attempts-names-and-fine-tuning),
+one of them a fine-tuned model. The rest of the series explains the first test, on 83 questions about the docs.
 
 <details class="toc" markdown="1">
 <summary>On this page</summary>
@@ -36,7 +39,8 @@ answer only from them.
 
 The documents here are the scikit-learn 1.10, LightGBM 4.7 and MLflow 3.19 documentation,
 plus my own [13-part data science pipeline series]({{ '/blog/2026/12/28/ds-pipeline-01-the-map/' | relative_url }}):
-2,359 sections, about 390,000 words. Everything runs on one laptop with open models served
+2,359 sections, about 390,000 words. (The assistant now also searches [ML Atlas](https://yaksh-patel.github.io/ml-guide/), my guide to the
+ideas behind machine learning. The first test was without it.) Everything runs on one laptop with open models served
 by [Ollama](https://ollama.com), at no cost: an embedding model for search
 (Qwen3-Embedding 0.6B) and an answer model (Qwen 3.5, in a 9B and a 4B size; the B counts
 billions of parameters). No cloud service, hosted model or vector database was used: all
@@ -71,7 +75,7 @@ the docs' words is where this part ends up.
 
 ## The results in one glance
 
-There are 124 questions. I used 41 of them, the **dev** questions, to choose settings. The other 83, the **test**
+This is the **first test**, on the docs without ML Atlas. There are 124 questions. I used 41 of them, the **dev** questions, to choose settings. The other 83, the **test**
 questions, were held back for the final scores: 67 that the docs can answer
 and 16 that sound as if they belong but have no answer in the docs. "Good" means a fully
 correct answer, or a refusal when there is nothing to find.
@@ -93,6 +97,23 @@ the right section was among the five passages in the prompt (51 questions), the 
 was fully right on 44 and wrong on none; the rest were partly right or refused. When it was missing (16 questions), the model
 was fully right on 2, partly right on 3, wrong on 6, and refused 5. The model is rarely the problem. Search
 is.
+
+### The new test, 180 questions
+
+Two days later I ran a second test on new questions, with ML Atlas added to the sources: 150 that the sources can answer and 30 that they
+can't. **139 of the 180 answers were good: 77%, interval 71 to 83.** To compare systems, all four were then marked together in a second blind round:
+
+| System, marked together | Good, of 180 (95% interval) | Median time |
+|---|---|---|
+| 9B model from memory, no search | 13% (8 to 18) | 4.1 s |
+| Search + 4B model | 68% (62 to 75) | 5.5 s |
+| **Search + 9B model** | **76%** (69 to 82) | 9.6 s |
+| Agent: 9B model deciding its own searches | 64% (58 to 71) | 10.2 s |
+
+The second round gave the 9B model 136 instead of 139, because three close calls went the other way. The order of the four systems is the same as before.
+**Don't read 73% against 77% as an improvement:** the questions and the sources both changed.
+
+Search still decides it. The right section was in the prompt for 129 of the 150 questions. The answer was good on 111 of those 129, and on 1 of the other 21.
 
 <figure class="sketch sketch--wide">
   <div class="sketch-frame">{% include diagram-llm1-flow.html %}</div>
@@ -394,6 +415,41 @@ read, and be marked a miss. For the questions the new search missed, its top fiv
 sections no earlier method had returned near the top. A reader that did not know the
 method (an AI model, not a person) judged that none of them answered the question. The
 result stands.
+
+## Two later attempts: names, and fine-tuning
+
+Rewriting works on the question. I also tried two changes to the passages and the search model, now with ML Atlas included. This time there were two gates. First came 134
+**practice** questions, the earlier ones that have an answer. Only then came the 150 new ones with an answer, once. The measure is
+the right section in the top five.
+
+| Search | Of 134 practice | Of 150 new |
+|---|---|---|
+| Current | 111 | 129 |
+| Tool, page and section names added to each passage | 116 | 131 |
+| Those names, and a fine-tuned search model | 113 | not run |
+
+**Names on passages** aim at the "wrong neighbour" problem: a passage cut from a long page no longer says which page it came from. On the new questions the gain
+was 1.3 points, interval -3.3 to 6.0. Not clearly better, so the current search stays.
+
+**Fine-tuning** means training the embedding model a little further on your own text. The 9B model wrote two questions for each of 2,021 passages, and
+3,709 were kept: 3,347 to learn from and 362 to choose between versions. I trained four, with a small add-on to the model (LoRA) instead of changing all of it:
+
+| Version | Training time | Score on the 362 |
+|---|---|---|
+| Untrained | | 0.611 |
+| Learning rate 2e-5, plain | 1 h 35 min | 0.730 |
+| Learning rate 1e-4, plain | 1 h 35 min | 0.759 |
+| Learning rate 2e-5, hard negatives | 2 h 49 min | 0.747 |
+| **Learning rate 1e-4, hard negatives** | 2 h 48 min | **0.782** |
+
+The score is 1 / rank of the right passage, averaged: 1 means always first. A **hard negative** is a wrong passage given on purpose, usually from the same page, so the
+model has to learn fine differences. The whole job took about 11 hours on the laptop: 1.5 to write the questions, 9 to train.
+
+The training worked. Searching by meaning alone, the best version put the right section first for 85 of the 134 practice questions, up from 69. But the assistant sends
+five passages and mixes in keyword results. There most of that gain disappeared: 113, when it needed 121 to go on to the new questions.
+The rule had been written down first, so it stopped there.
+
+What I'd take from it: measure a new search model inside the whole search, because that is where it will run.
 
 ## Mistakes I'd watch for
 

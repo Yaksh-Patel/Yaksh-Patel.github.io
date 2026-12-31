@@ -46,7 +46,7 @@
  },
  {
   "q": "In this project, a question-answering assistant over data science documentation, search missed the right section for some questions. What was the cause, and what happened when you tried to fix it?",
-  "a": "The cause was vocabulary: users describe a symptom, docs are filed under a feature's name. On the 67 test questions with an answer, when the right section was in the prompt the model was fully right on 44 of 51; when it wasn't, on 2 of 16.\n\nThe fix I tested was having a small model rewrite the question as a docs-style heading and searching with both. The rule was set first: choose on 33 dev questions, score once on test. The hit rate went from 72% to 79%, but the paired interval was -3 to 18, which includes zero. So I reported no clear gain and kept the current search.",
+  "a": "The cause was vocabulary: users describe a symptom, docs are filed under a feature's name. On the 67 test questions with an answer, when the right section was in the prompt the model was fully right on 44 of 51; when it wasn't, on 2 of 16.\n\nThe fix I tested was having a small model rewrite the question as a docs-style heading and searching with both. The rule was set first: choose on 33 dev questions, score once on test. The hit rate went from 72% to 79%, but the paired interval was -3 to 18, which includes zero. So I reported no clear gain and kept the current search.\n\nLater I tried two more changes: adding page and section names to each passage, and fine-tuning the search model. On 150 new questions the names found 131 against 129, no clear gain. The fine-tuned model didn't reach that test.",
   "section": "rewriting-the-question-before-searching",
   "atlas": "rag",
   "atlas_label": "RAG & Retrieval"

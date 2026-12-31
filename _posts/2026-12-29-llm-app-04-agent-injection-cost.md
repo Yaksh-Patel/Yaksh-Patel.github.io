@@ -19,6 +19,7 @@ searches? What happens when a document contains instructions? And what does a qu
 The marks were given by larger AI models (Claude). No person has checked them.
 
 **Updated 30 December 2026:** added [a test of four defences](#four-defences-48-new-attacks) and [a way to use the search from other AI apps](#the-same-search-for-someone-elses-model).
+**31 December:** added [the agent's result on 180 new questions](#the-same-result-on-180-new-questions). All other figures are from the first test, on the docs alone.
 
 <details class="toc" markdown="1">
 <summary>On this page</summary>
@@ -147,6 +148,20 @@ those five could come from this choice. The two also have different system promp
 
 It is also one small model with one prompt. **Not run:** larger or hosted models as the agent, five chunks per search, or an agent forced to
 search with the user's own words first. That last one is the change I'd try next.
+
+### The same result on 180 new questions
+
+A later test used 180 new questions, with ML Atlas added to the sources. The answers of both systems were marked together, blind.
+
+| | Plain search | Agent |
+|---|---|---|
+| Good, of 180 | 76% | 64% |
+| Correct, of 150 with an answer | 110 | 103 |
+| Handled, of 30 without one | 26 | 13 |
+| Median time | 9.6&nbsp;s | 10.2&nbsp;s |
+
+The agent is 11 points behind, interval 3 to 18. This time most of the gap comes from the questions with no answer: it handled 13 of the 30, half as many
+as plain search. It still didn't try again. It searched once on 171 of the 180 questions, more than once on 6 and never on 3.
 
 ## The 14 tasks made for it
 

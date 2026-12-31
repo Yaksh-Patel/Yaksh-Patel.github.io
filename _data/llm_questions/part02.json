@@ -39,7 +39,7 @@
   },
   {
     "q": "In a project that answered data science questions from library docs with a small local model, how much did retrieval add, and where did the remaining errors come from?",
-    "a": "On 83 test questions, the 9B model from memory was good on 14% (95% interval 7 to 23); with search and a cite-or-refuse prompt it was good on 73% (64 to 82). \"Good\" means fully correct, or a refusal when the docs have no answer. Paired on the same questions, search added 59 points (47 to 70).\n\nFrom memory, the model was wrong on 35 of the 67 answerable questions. With search it was wrong on 6, and in all 6 the right section had not been found, so search is the next thing to fix. The marks were given by larger AI models and no person has checked them.",
+    "a": "On 83 test questions, the 9B model from memory was good on 14% (95% interval 7 to 23); with search and a cite-or-refuse prompt it was good on 73% (64 to 82). \"Good\" means fully correct, or a refusal when the docs have no answer. Paired on the same questions, search added 59 points (47 to 70).\n\nFrom memory, the model was wrong on 35 of the 67 answerable questions. With search it was wrong on 6, and in all 6 the right section had not been found, so search is the next thing to fix. The marks were given by larger AI models and no person has checked them.\n\nA second test on 180 new questions, with one more source, gave the same picture: 13% from memory and 76% with search, 63 points apart (54 to 71).",
     "section": "from-memory-against-with-search"
   },
   {

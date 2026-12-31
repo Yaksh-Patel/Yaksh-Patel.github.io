@@ -19,6 +19,8 @@ the small local model I had planned to use as the marker turned out to pass answ
 One thing first, because everything below rests on it. Larger AI models (Claude) wrote the questions and marked
 the answers. **No person has checked the marks.** Where I write "marker", read "a larger AI model".
 
+**Updated 31 December 2026:** added [a second test on 180 new questions](#a-second-test-180-new-questions). Everything before that section describes the first test, on 83 questions about the docs.
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -299,6 +301,38 @@ The same model was too generous on one mark and too strict on the other, and eac
   package the same idea of claim-by-claim support checks: not run.
 - **Have people mark a sample.** Not run, and the largest gap in this project.
 
+## A second test: 180 new questions
+
+By the end, the 83 test questions had been scored many times and I had read their misses closely. Fixes chosen that way look better on those questions than they
+really are. So before trying [new search ideas]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}), I had a fresh set made.
+
+- **180 questions, over the docs and ML Atlas:** 150 with an answer and 30 without.
+- **Two different Claude models checked every one.** A question stayed only if both passed it.
+- **Locked, then used once.** They were saved before any search was run on them, and so was the rule for choosing a winner.
+
+It helps to keep the groups apart, because each number in this series belongs to one of them:
+
+| Group | How many | Used for |
+|---|---|---|
+| First test: dev | 41 | choosing the settings |
+| First test: test | 83 | the first results, docs only |
+| Written from ML Atlas | 39 | deciding whether to add ML Atlas |
+| Practice | 134 | trying search ideas; the earlier questions that have an answer |
+| Training and tuning | 3,709 | fine-tuning the search model |
+| **New test** | **180** | the final scores, once |
+
+**The result: 139 of 180 good, 77%, interval 71 to 83.** Next I wanted to compare the 4B model, the agent and the model from memory. Marks from different rounds shouldn't
+be compared, so I mixed all four systems' answers and had them marked again, blind. The 9B answers got 136 this time: three close calls went from good to
+not good. The differences below all come from that one round.
+
+| Comparison, 180 new questions | Difference | 95% interval |
+|---|---|---|
+| Search + 9B, against 9B from memory | +62.8 points | 54.4 to 70.6 |
+| Search + 9B, against search + 4B | +7.2 points | 1.1 to 12.8 |
+| Agent, against search + 9B | −11.1 points | −18.3 to −3.3 |
+
+All three point the same way as in the first test. The interval on the best system's score shrank from eighteen points to twelve.
+
 ## The limits
 
 - **No person marked anything.** The question writers, the pooling reviewers and the markers were all larger AI
@@ -310,7 +344,7 @@ The same model was too generous on one mark and too strict on the other, and eac
 - **A second marking was stricter.** Later I had 48 of the search plus 9B answers marked again by AI, blind. Five that
   had counted as good no longer did and none went the other way: 56 of 83, 67%, instead of 73%. That is still inside the
   interval. The other systems were not marked again, so the tables here keep the first marks for all of them.
-- **83 test questions is small.** The interval on the best system's score is eighteen points wide.
+- **Both tests are small.** The interval on the best system's score is eighteen points wide on 83 questions, and twelve on 180.
 - **Search was scored on test before pooling**, as said above.
 - **One run.** Temperature 0 and one seed; I did not measure run-to-run variation.
 
