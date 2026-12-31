@@ -171,13 +171,12 @@ are $$\mathbf{z} = \mathbf{X}^T \mathbf{w}$$ (samples are columns here, so this 
 $$\text{diag}(\mathbf{h})$$ in $$\mathbf{X}$$ on both sides:
 
 $$
-\mathbf{H}_{\mathbf{w}} = \mathbf{X} \, \text{diag}(\mathbf{h}) \, \mathbf{X}^T \in \mathbb{R}^{p \times p}
+\mathbf{H}_{\mathbf{w}} = \mathbf{X} \, \text{diag}(\mathbf{h}) \, \mathbf{X}^T \in \mathbb{R}^{m \times m}
 $$
 
-with $$p = m$$ weights (one more if the intercept is a row of ones in $$\mathbf{X}$$).
-Here $$p$$ is a count of weights, not a probability.
+with one weight per feature, so $$m$$ of them (one more if the intercept is a row of ones in $$\mathbf{X}$$).
 Every weight touches every row, so $$\mathbf{X}$$ folds the diagonal back into a dense
-matrix, and each Newton step for logistic regression is a real $$p \times p$$ solve.
+matrix, and each Newton step for logistic regression is a real $$m \times m$$ solve.
 XGBoost never multiplies by $$\mathbf{X}$$. A tree decides which rows share a step, and
 the diagonal survives.
 

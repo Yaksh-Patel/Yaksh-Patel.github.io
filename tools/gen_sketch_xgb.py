@@ -204,7 +204,7 @@ def hessian_figure():
     s.append(grid(LX, GY))
     for i, t in enumerate(["every weight", "touches every", "row, so every", "pair of weights", "is coupled"]):
         s.append(hand(LX + C*N + 18, GY + 40 + 24 * i, t, PURPLE, 19, weight=500))
-    s.append(hand(LX + C*N/2, GY + C*N + 32, "p × p, and nothing in it is zero", BLUE, 21, "middle"))
+    s.append(hand(LX + C*N/2, GY + C*N + 32, "m × m, and nothing in it is zero", BLUE, 21, "middle"))
     s.append(hand(LX + C*N/2, GY + C*N + 58, "a Newton step needs a real matrix solve", INK_2, 18, "middle", 500))
 
     # the crease between the two halves
@@ -240,7 +240,7 @@ def hessian_figure():
     s.append(rich(RX + C*N/2, GY + C*N + 58, "row i's loss sees only z_{i}, so ∂g_{i}/∂z_{j} = 0", INK_2, 18, "middle", 500))
 
     # -- underneath: the same diagonal is in both ------------------------------
-    s.append(rich(W/2, H - 30, "the same diag(h) sits inside both: in logistic regression, X folds it back into a dense p × p",
+    s.append(rich(W/2, H - 30, "the same diag(h) sits inside both: in logistic regression, X folds it back into a dense m × m",
                   INK_2, 20, "middle", 500))
     s.append(stroke_g(uid, f'<path d="M 150,{H-18} C 300,{H-12} 560,{H-22} 730,{H-15}"/>', INK_2, 1.2, "pen2", 0.7))
 
