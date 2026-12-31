@@ -2424,7 +2424,25 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   &.is-scrollable:not(.is-end)::after { opacity: 1; }
 }
 
+/* The same fade on the left once a sketch is scrolled in, or starts that way. */
+.scroll-cue--sketch::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 1px;
+  left: 1px;
+  bottom: 1px;
+  width: 28px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: linear-gradient(to left, transparent, var(--cue-bg) 85%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s var(--ease);
+}
+.scroll-cue--sketch.is-scrollable.is-in::before { opacity: 1; }
+
 .scroll-cue--sketch { --cue-bg: #f5efdf; }
+[data-theme="dark"] .scroll-cue--sketch::before,
 [data-theme="dark"] .scroll-cue--sketch::after { filter: brightness(.9) saturate(.94); }
 
 .post-content .scroll-cue > pre,
@@ -2447,6 +2465,76 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 @media (max-width: 720px), (pointer: coarse) {
   .scroll-cue.is-scrollable + .scroll-hint { display: block; }
 }
+
+/* ---- A sketch, full screen (main.js, addSketchOpen) ----
+   The button shows only while the sketch is wider than its frame. */
+.sketch-open { display: none; }
+.scroll-cue.is-scrollable ~ .sketch-open {
+  display: block;
+  min-height: 44px;
+  margin: 2px auto 0;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.scroll-cue--sketch.is-scrollable > .sketch-frame { cursor: zoom-in; }
+
+html.sketch-viewing { overflow: hidden; }
+.sketch-view {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #f5efdf;
+  color: #3b4652;
+
+  &[open] { display: flex; flex-direction: column; }
+}
+.sketch-view-bar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #d9d0b8;
+
+  button {
+    min-width: 48px;
+    min-height: 44px;
+    padding: 0 12px;
+    background: #fbf7ec;
+    border: 1px solid #c9bfa4;
+    border-radius: 8px;
+    font: 500 1rem var(--font-body, inherit);
+    color: inherit;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 3px solid #00786a; outline-offset: 1px; }
+  [data-do="close"] { margin-left: auto; }
+}
+.sketch-view-stage {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+
+  &:focus-visible { outline: 3px solid #00786a; outline-offset: -3px; }
+}
+.sketch-view-sheet { flex: none; margin: auto; }
+.sketch-view-sheet .sketch-svg { display: block; transform-origin: 0 0; }
+[data-theme="dark"] .sketch-view { filter: brightness(.9) saturate(.94); }
 
 /* ============================================================
    Page end: author line + next / previous (posts and projects)

@@ -11,16 +11,18 @@ math: true
 excerpt: "Building features that hold up in production, then choosing between them, with ten planted noise columns to show which selection methods can be fooled."
 ---
 
-You have a clean table, split by time, and you know its gaps and oddities. Coming in: rows
-of taxi trips with the columns that exist at pickup. Going out: a set of **features** (the
-input columns a model learns from), each one computable at prediction time, each one having
-earned its place. This is the last shared part. After it the series splits into regression,
-classification and unsupervised, and you pick one.
+You have a clean table, split by time, and you know its gaps and oddities. This part turns it into
+a set of **features**: the input columns a model learns from, each one computable at prediction
+time, each one having earned its place.
 
-The running example is New York yellow taxi trips. The job is to predict `duration_min` at
-the moment the passenger gets in, training on January to March 2024, validating on April
-and testing on May. Errors are **MAE**, mean absolute error: how many minutes off the
-prediction is, on average.
+This is the last shared part. After it the series splits into regression, classification and
+unsupervised, and you pick one.
+
+The running example is New York yellow taxi trips. Coming in are rows of trips with the columns
+that exist at pickup, and the job is to predict `duration_min` at the moment the passenger gets in.
+
+The model trains on January to March 2024, validates on April and tests on May. Errors are
+**MAE**, mean absolute error: how many minutes off the prediction is, on average.
 
 Every model score in this part is measured on April, the validation month. Choosing features is a
 decision, and a decision made by looking at the test month uses the test month up. May stays
@@ -72,7 +74,7 @@ Here is what each group of features was worth on the taxi data. Every row is the
 default LightGBM model (gradient-boosted decision trees, trained on absolute error), so
 only the columns change.
 
-| Features given to the model | Columns | Validation MAE |
+| Features given to the model | Columns | April MAE (min) |
 |---|---:|---:|
 | Zones, boroughs, vendor, passenger count | 6 | 5.85 |
 | + calendar (hour, day, weekend, night) | 10 | 5.56 |
@@ -144,7 +146,7 @@ To compare them fairly I gave a linear regression one input, the route's usual d
 four forms. RMSE (root mean squared error, which punishes big misses more) is the right
 yardstick here because it is what linear regression minimises.
 
-| One input, four shapes | Validation RMSE |
+| One input, four shapes | April RMSE (min) |
 |---|---:|
 | Straight line | 9.14 |
 | 10 equal-count bins | 9.20 |
@@ -206,7 +208,7 @@ You need both. The sine alone gives 2 am and 10 am the same value.
 Does it matter? It depends on the model. I gave a linear regression the route's usual minutes
 plus the hour in five forms, all scored on validation:
 
-| Hour given to a linear regression as | Columns | Validation MAE |
+| Hour given to a linear regression as | Columns | April MAE (min) |
 |---|---:|---:|
 | Nothing | 0 | 4.99 |
 | A number, 0 to 23 | 1 | 4.99 |
@@ -506,7 +508,7 @@ f["mean_3h"] = s.shift(1).rolling(3).mean()     # shift first, then roll
 f["mean_3h_leaky"] = s.rolling(3).mean()        # WRONG: includes the hour being predicted
 ```
 
-| Predicting hourly pickups, April | MAE |
+| Predicting hourly pickups, April | MAE (pickups) |
 |---|---:|
 | Same hour last week, no model | 516 |
 | Lags 1, 2, 24 and 168 hours | 379 |
@@ -684,7 +686,7 @@ three seeds.
 
 With 2,000 training rows:
 
-| Method and its rule | Kept | Noise | MAE |
+| Method and its rule | Kept | Noise | April MAE (min) |
 |---|---:|---:|---:|
 | Permutation, mean above 2 sd | 14.0 | 0.4 | 4.24 |
 | Boruta | 13.2 | 0.0 | 4.38 |
@@ -700,7 +702,7 @@ With 2,000 training rows:
 
 With 30,000 training rows:
 
-| Method and its rule | Kept | Noise | MAE |
+| Method and its rule | Kept | Noise | April MAE (min) |
 |---|---:|---:|---:|
 | Permutation, mean above 2 sd | 19 | 0 | 3.89 |
 | Boruta | 18 | 0 | 3.91 |
@@ -787,7 +789,7 @@ the ranking. Then I trained on the best 1, 2, 3 and so on, and scored each on Ap
   <figcaption>Real errors, averaged over three seeds with 60,000 training rows. Most of the value is in the first four features.</figcaption>
 </figure>
 
-| Features kept | Validation MAE |
+| Features kept | April MAE (min) |
 |---:|---:|
 | 1 | 4.96 |
 | 3 | 4.20 |

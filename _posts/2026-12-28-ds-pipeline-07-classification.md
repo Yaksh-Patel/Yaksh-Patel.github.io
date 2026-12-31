@@ -523,7 +523,7 @@ rightly left alone. That table is the **confusion matrix**, and every threshold 
 arithmetic on it.
 
 <figure class="sketch sketch--wide">
-  <div class="sketch-frame">{% include diagram-ds07-confusion.html %}</div>
+  <div class="sketch-frame" data-start="0.075">{% include diagram-ds07-confusion.html %}</div>
   <figcaption>LightGBM on April, scaled to 1,000 trips. Rows give recall and specificity; columns give precision and negative predictive value.</figcaption>
 </figure>
 

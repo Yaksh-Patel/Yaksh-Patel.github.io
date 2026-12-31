@@ -261,7 +261,7 @@ The same model has more than one correct error figure, because the month, the ro
 settings differ. This is the key. Every figure is a mean absolute error in minutes, for the
 same task: trip duration, predicted at pickup.
 
-| MAE | Month | Model, and what it learned from | Explained in |
+| MAE (min) | Month | Model, and what it learned from | Explained in |
 |---|---|---|---|
 | 5.31 | April | Route median, no model<br>100,000 trips, January to March | [Part 6]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}#baselines-first) |
 | 4.97 | April | Route median, no model<br>300,000 trips, January to March | [Part 2]({{ '/blog/2026/12/28/ds-pipeline-02-framing-and-setup/' | relative_url }}#baselines-before-models) |

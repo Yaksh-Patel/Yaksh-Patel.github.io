@@ -132,7 +132,7 @@ had $$n$$ validation trips: pick the winner on those $$n$$, then score that winn
 the other April trips. "Claimed" is the winner's MAE on the $$n$$ trips that chose it, "on the rest" is
 its MAE on the trips that didn't, and the flattery is the gap. Each figure is the average of the 500 goes.
 
-| Validation trips | Claimed | On the rest | Flattery |
+| Validation trips | Claimed (min) | On the rest (min) | Flattery (min) |
 |---|---|---|---|
 | 200 | 4.756 | 4.882 | 0.126 |
 | 1,000 | 4.798 | 4.866 | 0.068 |
@@ -452,7 +452,7 @@ study.best_value, study.best_params
 
 {% include run-label.html run="yes" %}
 
-| Search, 24 trials | Best MAE, 1–15 April | Its range over five seeds | Winners on 16–30 April |
+| Search, 24 trials | Best MAE, 1–15 April (min) | Its range over five seeds | Winners on 16–30 April (min) |
 |---|---|---|---|
 | No tuning, defaults | 5.108 | one fit | 5.179 |
 | Grid, 2 × 3 × 2 × 2 | 4.851 | one run | 4.918 |
@@ -587,7 +587,7 @@ model.best_iteration_
 `eval_X` and `eval_y` are the current names; the older `eval_set` still works in LightGBM 4.7
 with a deprecation warning. Three learning rates, everything else the same:
 
-| Learning rate | Trees kept | MAE on March (used to stop) | MAE on April |
+| Learning rate | Trees kept | MAE on March, used to stop (min) | MAE on April (min) |
 |---|---|---|---|
 | 0.2 | 764 | 4.158 | 4.305 |
 | 0.1 | 1,251 | 4.147 | 4.299 |
@@ -779,7 +779,7 @@ I compared four finalists on April, all trained on January to March: LightGBM wi
 settings, the tuned LightGBM, a CatBoost model with hand-set values (600 trees, depth 8, learning
 rate 0.15), and a **blend**, the plain average of the last two.
 
-| Comparison, April MAE | Difference (min) | 95% interval, by day |
+| Comparison, April MAE (min) | Difference (min) | 95% interval, by day |
 |---|---|---|
 | tuned (3.895) − default (4.098) | −0.203 | −0.220 to −0.184 |
 | tuned (3.895) − CatBoost (3.953) | −0.057 | −0.066 to −0.049 |
@@ -823,7 +823,7 @@ model ageing, and [Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' 
 finished classifier there. Each of those says it is a look that chose nothing, and that is the rule that counts:
 no feature, loss, setting or model in the series was picked on May. MAE in minutes:
 
-| | April (validation) | May (test) |
+| MAE (min) | April (validation) | May (test) |
 |---|---|---|
 | Overall median | 8.68 | 9.41 |
 | Route median | 4.97 | 5.59 |
@@ -854,7 +854,7 @@ moves, but the resulting model has no holdout score. Its first honest one comes 
 you found, or scale it with the rows. Continuing the earlier example (stop on March, judge on April), I
 added the March trips back, which made the training set 1.5 times larger:
 
-| Trained on | Trees | April MAE |
+| Trained on | Trees | April MAE (min) |
 |---|---|---|
 | January and February | 1,251 | 4.299 |
 | January to March | 1,251 | 4.122 |
@@ -957,7 +957,7 @@ For new work I'd run the `shap` library myself.
 One average hides who gets the bad predictions. Cut the test month into groups that mean something to
 the people using the model:
 
-| May test segment | Trips | Route median MAE | Model MAE |
+| May test segment | Trips | Route median MAE (min) | Model MAE (min) |
 |---|---|---|---|
 | All | 100,000 | 5.50 | 4.30 |
 | Pickup in Manhattan | 88,963 | 4.64 | 3.73 |

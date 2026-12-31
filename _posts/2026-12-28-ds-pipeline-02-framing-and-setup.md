@@ -732,7 +732,7 @@ I tested how far that goes with the series' LightGBM model (gradient-boosted tre
 always scoring on April. The first two rows use the tuned settings on 50,000 training
 rows; the third uses default settings on all 300,000.
 
-| What changed | Trained on | Largest change in one prediction | MAE |
+| What changed | Trained on | Largest change in one prediction | April MAE (min) |
 |---|---|---:|---|
 | Nothing: same seed, run twice | 50,000 trips, tuned settings | 0 | the same |
 | Two threads, then one | 50,000 trips, tuned settings | 0 | the same |

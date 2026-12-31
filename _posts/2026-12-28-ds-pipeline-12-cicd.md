@@ -78,7 +78,7 @@ small mistakes in the inputs, the kind a serving layer makes. Then I scored the 
 
 {% include run-label.html run="yes" %}
 
-| Mistake in the inputs | MAE on May 2024 (min) | Change |
+| Mistake in the inputs | MAE on May 2024 (min) | Change (min) |
 |---|---:|---:|
 | None | 4.30 | |
 | Missing `passenger_count` filled with 0 | 4.33 | +0.03 |

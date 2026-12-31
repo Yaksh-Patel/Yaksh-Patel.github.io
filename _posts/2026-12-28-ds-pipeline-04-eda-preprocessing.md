@@ -74,7 +74,7 @@ for name, d in {"random 20%": held, "April": valid, "May": test}.items():
 
 The measure is MAE, mean absolute error: how many minutes the prediction is off by, on average.
 
-| Same model, scored on | MAE (minutes) | Median trip there |
+| Same model, scored on | MAE (minutes) | Median trip there (minutes) |
 |---|---|---|
 | a random 20% of January to March | 3.80 | 12.2 |
 | April | 4.13 | 13.0 |
@@ -512,6 +512,8 @@ rows alone. What you gain is keeping everything else in those rows.
 The flag learned under MNAR that missing means long. Suppose a system change later makes gaps random. I
 scored the MNAR-trained linear models on April with 30% random gaps:
 
+**Linear regression, April MAE in minutes**
+
 | Filling | Gaps as in training | Gaps become random |
 |---|---|---|
 | Median | 6.70 | 6.68 |
@@ -804,7 +806,7 @@ Scaling puts columns on comparable ranges. All of these are learned from trainin
 | **Robust**: subtract the median, divide by the IQR | Outliers you've decided to keep |
 
 To see who notices, I gave five models the same five columns, with route distance in feet, so that one
-column has values in the thousands. April MAE, 30,000 training trips. "Std" is the standard scaler,
+column has values in the thousands. The figures are April MAE in minutes, from 30,000 training trips. "Std" is the standard scaler,
 "Linear" is plain linear regression, and lasso and ridge keep the same penalty strength (`alpha=1`) in
 every column:
 
@@ -858,7 +860,7 @@ drives the choice. We have 236 pickup zones and 257 drop-off zones in training.
 | **Embeddings**: a learned short vector per level | Neural nets, plenty of data | Needs data for each level |
 | **Native**: the library groups levels itself | LightGBM, CatBoost, XGBoost | Can overfit rare levels |
 
-With only the two zones plus hour, weekend and night flags, April MAE was:
+With only the two zones plus hour, weekend and night flags, April MAE in minutes was:
 
 | Encoding | Columns | Ridge | LightGBM |
 |---|---|---|---|
@@ -879,7 +881,7 @@ Replace each category with its average target and you've put the answer into the
 once, the "average" *is* that trip's duration. I encoded pickup and drop-off as a single route: 4,526
 routes in 30,000 trips, 40% of them seen once.
 
-| LightGBM on the encoded route | Training MAE | April MAE |
+| LightGBM on the encoded route | Training MAE (min) | April MAE (min) |
 |---|---|---|
 | Naive averages | 3.51 | 5.30 |
 | Cross-fitted | 4.74 | 5.13 |

@@ -46,7 +46,7 @@ once per leaf.
 Here is the whole thing on one sheet before walking through it.
 
 <figure class="sketch sketch--wide">
-  <div class="sketch-frame">{% include diagram-xgb-pipeline.html %}</div>
+  <div class="sketch-frame" data-start="0.15">{% include diagram-xgb-pipeline.html %}</div>
   <figcaption>One boosting round is the purple loop; growing one tree is the green loop inside it. Every shape is in the blue margin.</figcaption>
 </figure>
 

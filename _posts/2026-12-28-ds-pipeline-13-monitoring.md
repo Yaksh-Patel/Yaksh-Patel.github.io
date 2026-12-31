@@ -497,9 +497,9 @@ error that the model removes: $$1 - \text{MAE}_{\text{model}} / \text{MAE}_{\tex
 | | May 2024 | June 2024 | Jan 2025 |
 |---|---|---|---|
 | average trip, minutes | 17.5 | 17.0 | 14.7 |
-| MAE | 4.30 | 4.17 | 3.44 |
-| bias | +2.13 | +1.81 | −0.13 |
-| baseline MAE | 5.50 | 5.22 | 4.19 |
+| MAE, minutes | 4.30 | 4.17 | 3.44 |
+| bias, minutes | +2.13 | +1.81 | −0.13 |
+| baseline MAE, minutes | 5.50 | 5.22 | 4.19 |
 | skill | 21.7% | 20.0% | 17.9% |
 
 Bias is actual minus predicted, as before: a plus means trips took longer than the model said.
@@ -551,8 +551,8 @@ So I put the negative-fare trips back and scored January 2025 again:
 
 | January 2025 | Cleaned as before | Trips put back | Removed trips only |
 |---|---|---|---|
-| MAE | 3.42 | 3.42 | 3.22 |
-| bias | −0.11 | −0.11 | −0.23 |
+| MAE, minutes | 3.42 | 3.42 | 3.22 |
+| bias, minutes | −0.11 | −0.11 | −0.23 |
 | skill | 18.2% | 18.3% | 20.6% |
 | passenger count missing | 12.5% | 14.4% | 99.7% |
 
@@ -766,7 +766,7 @@ trips a month. The intervals are 95% bootstrap intervals that resample whole day
 
 {% include run-label.html run="yes" %}
 
-| Trained on | MAE | Change against shipped |
+| Trained on | MAE (min) | Change against shipped (min) |
 |---|---|---|
 | January–April (shipped) | 4.17 | |
 | January–May (expanding) | 4.10 | −0.08 (−0.10 to −0.06) |
@@ -777,7 +777,7 @@ trips a month. The intervals are 95% bootstrap intervals that resample whole day
 
 {% include run-label.html run="yes" %}
 
-| Trained on | MAE | Change against shipped |
+| Trained on | MAE (min) | Change against shipped (min) |
 |---|---|---|
 | January–April 2024 (shipped) | **3.32** | |
 | January–June 2024 (expanding) | 3.37 | +0.05 (+0.03 to +0.07) |

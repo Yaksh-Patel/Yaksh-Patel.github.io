@@ -374,9 +374,17 @@
         wrap.parentNode.insertBefore(hint, wrap.nextSibling);
       }
 
+      /* data-start="0.15" on a sketch-frame: where it starts, as a share of the
+         sheet's width, when the left edge isn't the part to see first. */
+      var share = isSketch ? parseFloat(el.getAttribute('data-start')) || 0 : 0;
+      var touched = false;
+
       function update() {
+        if (isSketch && !el.querySelector('svg')) return;   /* open full screen */
+        if (share && !touched) el.scrollLeft = Math.round(share * el.scrollWidth);
         var scrollable = el.scrollWidth > el.clientWidth + 1;
         wrap.classList.toggle('is-scrollable', scrollable);
+        wrap.classList.toggle('is-in', el.scrollLeft > 2);
         wrap.classList.toggle('is-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
         if (scrollable) {
           el.setAttribute('tabindex', '0');
@@ -390,8 +398,10 @@
       }
 
       el.addEventListener('scroll', function () {
+        var moved = Math.abs(el.scrollLeft - Math.round(share * el.scrollWidth)) > 4;
+        if (moved) touched = true;
         update();
-        if (el.scrollLeft > 4) {
+        if (moved) {
           try { sessionStorage.setItem(SWIPED_KEY, '1'); } catch (e) {}
           document.querySelectorAll('.scroll-hint').forEach(function (h) {
             h.classList.add('is-done');
@@ -402,6 +412,7 @@
 
       cues.push(update);
       update();
+      if (isSketch) addSketchOpen(el, wrap, hint, update);
     });
 
     /* Fonts and MathJax can change widths after load. */
@@ -413,6 +424,186 @@
     }
     window.addEventListener('resize', updateAll, { passive: true });
     window.addEventListener('load', updateAll);
+  }
+
+  /* ---- A sketch, full screen -------------------------------------------
+     While a sketch is wider than its frame (phones), tapping it, or the button
+     under it, opens the whole sheet in a dialog: pinch, double-tap or +/- to
+     zoom, drag to move, "Turn" for a wide sheet on a phone held upright. The
+     SVG itself moves into the dialog and back, because a copy would repeat
+     the ids its filters use. */
+  var viewer = null;
+
+  function addSketchOpen(frame, wrap, hint, update) {
+    var svg = frame.querySelector('svg');
+    if (!svg || svg.querySelector('a') || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sketch-open';
+    btn.textContent = 'Full screen';
+    var title = svg.querySelector('title');
+    if (title) btn.setAttribute('aria-label', 'Full screen: ' + title.textContent);
+    var last = hint || wrap;
+    last.parentNode.insertBefore(btn, last.nextSibling);
+
+    function open() {
+      viewer = viewer || buildViewer();
+      viewer.open(frame, svg, btn, update);
+    }
+    btn.addEventListener('click', open);
+    frame.addEventListener('click', function () {
+      if (wrap.classList.contains('is-scrollable')) open();
+    });
+  }
+
+  function buildViewer() {
+    var dialog = document.createElement('dialog');
+    dialog.className = 'sketch-view';
+    dialog.innerHTML =
+      '<div class="sketch-view-bar">' +
+        '<button type="button" data-do="turn">Turn</button>' +
+        '<button type="button" data-do="out" aria-label="Zoom out">\u2212</button>' +
+        '<button type="button" data-do="in" aria-label="Zoom in">+</button>' +
+        '<button type="button" data-do="close">Close</button>' +
+      '</div>' +
+      '<div class="sketch-view-stage" tabindex="0" role="region" aria-label="Diagram"><div class="sketch-view-sheet"></div></div>';
+    document.body.appendChild(dialog);
+    var stage = dialog.querySelector('.sketch-view-stage');
+    var sheet = dialog.querySelector('.sketch-view-sheet');
+    var now = null, w = 1, h = 1, zoom = 1, turned = false, upright = true;
+
+    /* CSS pixels per drawing unit when the whole sheet just fits. */
+    function fit() {
+      return Math.min(stage.clientWidth / (turned ? h : w), stage.clientHeight / (turned ? w : h));
+    }
+    /* Largest: 1.5 px per unit, about twice the size in the post. */
+    function clamp(z) { return Math.max(1, Math.min(z, Math.max(1, 1.5 / fit()))); }
+
+    function layout() {
+      zoom = clamp(zoom);
+      var k = fit() * zoom;
+      sheet.style.width = (turned ? h : w) * k + 'px';
+      sheet.style.height = (turned ? w : h) * k + 'px';
+      now.svg.style.width = w * k + 'px';
+      now.svg.style.height = h * k + 'px';
+      now.svg.style.transform = turned ? 'translateX(' + h * k + 'px) rotate(90deg)' : '';
+      dialog.querySelector('[data-do="out"]').disabled = zoom <= 1.001;
+      dialog.querySelector('[data-do="in"]').disabled = zoom >= clamp(99) - 0.001;
+    }
+
+    /* Zoom so that the point under (x, y) stays there. */
+    function zoomTo(z, x, y) {
+      var a = sheet.getBoundingClientRect();
+      var fx = (x - a.left) / a.width, fy = (y - a.top) / a.height;
+      zoom = z;
+      layout();
+      var b = sheet.getBoundingClientRect();
+      stage.scrollLeft += b.left + fx * b.width - x;
+      stage.scrollTop += b.top + fy * b.height - y;
+    }
+    function zoomMiddle(z) {
+      var r = stage.getBoundingClientRect();
+      zoomTo(z, r.left + r.width / 2, r.top + r.height / 2);
+    }
+
+    dialog.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-do]');
+      if (!b) return;
+      var what = b.getAttribute('data-do');
+      if (what === 'close') dialog.close();
+      if (what === 'in') zoomMiddle(zoom * 1.5);
+      if (what === 'out') zoomMiddle(zoom / 1.5);
+      if (what === 'turn') { turned = !turned; zoom = 1; layout(); }
+    });
+
+    var tap = null;
+    stage.addEventListener('click', function (e) {
+      if (tap && e.timeStamp - tap.t < 320 && Math.abs(e.clientX - tap.x) + Math.abs(e.clientY - tap.y) < 40) {
+        zoomTo(zoom > 1.05 ? 1 : 2.4, e.clientX, e.clientY);
+        tap = null;
+      } else {
+        tap = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+      }
+    });
+
+    /* Pinch: scale the sheet as a picture while the fingers move, and redraw it
+       once at the end; redrawing the pen filters every frame is slow. */
+    var pinch = null;
+    function spread(t) {
+      return {
+        d: Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1,
+        x: (t[0].clientX + t[1].clientX) / 2,
+        y: (t[0].clientY + t[1].clientY) / 2
+      };
+    }
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      var r = sheet.getBoundingClientRect();
+      pinch = { from: spread(e.touches), f: 1 };
+      pinch.to = pinch.from;
+      sheet.style.transformOrigin = (pinch.from.x - r.left) + 'px ' + (pinch.from.y - r.top) + 'px';
+      sheet.style.willChange = 'transform';
+    }, { passive: false });
+    stage.addEventListener('touchmove', function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      pinch.to = spread(e.touches);
+      pinch.f = clamp(zoom * pinch.to.d / pinch.from.d) / zoom;
+      sheet.style.transform = 'translate(' + (pinch.to.x - pinch.from.x) + 'px,' + (pinch.to.y - pinch.from.y) + 'px) scale(' + pinch.f + ')';
+    }, { passive: false });
+    function endPinch() {
+      if (!pinch) return;
+      var p = pinch;
+      pinch = null;
+      sheet.style.transform = sheet.style.transformOrigin = sheet.style.willChange = '';
+      zoomTo(zoom * p.f, p.from.x, p.from.y);
+      stage.scrollLeft -= p.to.x - p.from.x;
+      stage.scrollTop -= p.to.y - p.from.y;
+      tap = null;
+    }
+    stage.addEventListener('touchend', endPinch);
+    stage.addEventListener('touchcancel', endPinch);
+
+    window.addEventListener('resize', function () {
+      if (!now) return;
+      var up = window.innerHeight >= window.innerWidth;
+      if (up !== upright) { upright = up; turned = false; zoom = 1; }
+      layout();
+    });
+
+    dialog.addEventListener('close', function () {
+      if (!now) return;
+      now.svg.style.width = now.svg.style.height = now.svg.style.transform = '';
+      now.frame.appendChild(now.svg);
+      now.frame.style.height = '';
+      now.frame.scrollLeft = now.left;
+      now.update();
+      document.documentElement.classList.remove('sketch-viewing');
+      /* Turning the phone meanwhile moves the post; put the sketch back. */
+      var off = now.frame.getBoundingClientRect().top - now.top;
+      if (Math.abs(off) > 1) window.scrollTo({ top: window.pageYOffset + off, behavior: 'instant' });
+      now.btn.focus({ preventScroll: true });
+      now = null;
+    });
+
+    return {
+      open: function (frame, svg, btn, update) {
+        var box = svg.viewBox.baseVal;
+        now = { frame: frame, svg: svg, btn: btn, update: update, left: frame.scrollLeft, top: frame.getBoundingClientRect().top };
+        w = box.width; h = box.height;
+        zoom = 1; turned = false; tap = null; pinch = null;
+        upright = window.innerHeight >= window.innerWidth;
+        frame.style.height = frame.offsetHeight + 'px';
+        sheet.appendChild(svg);
+        var title = svg.querySelector('title');
+        dialog.setAttribute('aria-label', title ? title.textContent : 'Diagram');
+        document.documentElement.classList.add('sketch-viewing');
+        dialog.showModal();
+        layout();
+        stage.scrollLeft = stage.scrollTop = 0;
+      }
+    };
   }
 
   /* ---- "On this page" -------------------------------------------------

@@ -84,7 +84,9 @@ Markup for one, in a post:
 
 `sketch--wide` lets the sheet break out of the 720px reading measure, which the
 pen labels need; `sketch-frame` gives it the border and, on phones, a sideways
-scroll so the sheet stops shrinking instead of becoming illegible.
+scroll so the sheet stops shrinking instead of becoming illegible. While it scrolls, a tap or the
+"Full screen" link opens the whole sheet (`addSketchOpen` in `main.js`). A sketch starts at its left
+edge; add `data-start="0.15"` to `sketch-frame` to start further in, as a share of its width.
 
 Two things to keep in mind if you draw another:
 

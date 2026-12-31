@@ -11,18 +11,22 @@ math: true
 excerpt: "Every linear regression assumption tested on real taxi data, sixteen models on the same split, the metrics and how each one misleads, and intervals that hold."
 ---
 
-This is the regression track: the target is a number. Coming in, you have a clean table,
-a split made before anything was fitted ([Part 4]({{ '/blog/2026/12/28/ds-pipeline-04-eda-preprocessing/' | relative_url }}))
+This is the regression track: the target is a number. If your target is a category, read
+[Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }}) instead.
+If you have no target at all, read [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}).
+
+Coming in, you have a clean table, a split made before anything was fitted
+([Part 4]({{ '/blog/2026/12/28/ds-pipeline-04-eda-preprocessing/' | relative_url }}))
 and a set of features ([Part 5]({{ '/blog/2026/12/28/ds-pipeline-05-features/' | relative_url }})).
+
 Going out, you will have a model family you can defend, a metric that matches the decision,
 an idea of where the model fails, and a prediction interval to go with each prediction.
 
 The running example is New York yellow taxi trips: predict `duration_min`, the length of the trip
-in minutes, at the moment the passenger gets in. Training data is January to March 2024,
-validation is April. May is the test month, and it stays closed for decisions until
-[Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}).
-If your target is a category, read [Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }}) instead.
-If you have no target at all, read [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}).
+in minutes, at the moment the passenger gets in.
+
+Training data is January to March 2024, validation is April. May is the test month, and it stays
+closed for decisions until [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}).
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -111,7 +115,7 @@ metric in this series because "minutes wrong on average" needs no explanation.
 
 Scored on April 2024, with everything learned from the same 100,000 training trips:
 
-| Baseline | MAE | RMSE |
+| Baseline | April MAE (min) | April RMSE (min) |
 |---|---|---|
 | Overall mean of the training trips | 8.92 | 13.12 |
 | Overall median | 8.68 | 13.79 |
@@ -198,7 +202,7 @@ ols = smf.ols(FORMULA, d).fit()
 print(ols.summary())
 ```
 
-| Term | Coefficient (standard error) | 95% interval |
+| Term | Coefficient, minutes (standard error) | 95% interval |
 |---|---|---|
 | Intercept | 6.76 (0.19) | 6.39 to 7.12 |
 | miles | 2.35 (0.016) | 2.32 to 2.38 |
@@ -271,7 +275,7 @@ for col in ("clock_hour", "PULocationID"):
     print(col, clustered.bse.round(3).to_dict())
 ```
 
-| Standard error | miles | busy | is_weekend |
+| Standard error, minutes | miles | busy | is_weekend |
 |---|---|---|---|
 | Textbook | 0.016 | 0.18 | 0.18 |
 | Robust (HC3) | 0.027 | 0.16 | 0.15 |
@@ -505,7 +509,7 @@ minutes = np.exp(fixed.predict(april)) * smear
 | Skewness of residuals | 3.0 | −0.2 |
 | Kurtosis (normal is 3) | 27 | 5.2 |
 | Residual spread, longest over shortest fifth | 2.2 | 0.84 |
-| April MAE | 5.95 | 5.09 (without smearing) |
+| April MAE, minutes | 5.95 | 5.09 (without smearing) |
 
 Effects are now percentages of the typical trip: weekday daytime adds 27% (23% to 30%),
 a weekend 8% (6% to 10%), and night takes off 9% (6% to 11%). The tails are still heavier than normal
@@ -606,7 +610,7 @@ for name, p in pred.items():
 
 The full script has all sixteen. Time is CPU seconds to fit, summed over threads.
 
-| Model | MAE | RMSE | Fit (CPU s) |
+| Model | April MAE (min) | April RMSE (min) | Fit (CPU s) |
 |---|---|---|---|
 | SVR, on 15,000 rows only | 5.46 | 8.75 | 4.6 |
 | **Route median (baseline)** | 5.31 | 9.02 | – |
@@ -811,7 +815,7 @@ def paired_by_day(a, b, draws=5000):
 print(paired_by_day("ridge", "LightGBM, absolute"))
 ```
 
-| First minus second, MAE | Difference (95% interval by day) | Second wins on |
+| First minus second, April MAE | Difference in minutes (95% interval by day) | Second wins on |
 |---|---|---|
 | Ridge, LightGBM absolute | 0.78 (0.74 to 0.82) | 30 of 30 days |
 | Random forest, LightGBM absolute | 0.01 (−0.03 to 0.05) | 15 of 30 |
@@ -828,7 +832,7 @@ An average hides its parts. Cut the validation errors by anything a user would n
 share of the total. This is LightGBM with absolute error, the loss the final model uses. First the size
 and direction of the miss, in minutes (bias is actual minus predicted, so a plus means the model ran low):
 
-| Segment | Trips | MAE | Bias |
+| Segment | Trips | April MAE (min) | Bias (min) |
 |---|---|---|---|
 | Predicted under 10 min | 38,495 | 2.6 | +0.9 |
 | Predicted 10–20 | 40,593 | 4.1 | +1.6 |
