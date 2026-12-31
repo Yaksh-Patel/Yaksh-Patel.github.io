@@ -184,7 +184,7 @@ resources:
   - id: "sql-atlas"
     title: "SQL Atlas"
     url: "https://yaksh-patel.github.io/sql-atlas/"
-    count: 121
+    count: 122
     unit: "problems"
     tiles:
       - value: "Postgres"

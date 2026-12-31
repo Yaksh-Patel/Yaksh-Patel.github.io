@@ -1178,6 +1178,15 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   }
 
   .post-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+
+  /* Series cards: size and level, and one link that sits above the card link. */
+  .post-card-series {
+    margin-top: 10px;
+    font-size: var(--fs-small);
+    line-height: 1.7;
+    color: var(--text);
+    a { position: relative; z-index: 1; color: var(--accent); &:hover { text-decoration: underline; } }
+  }
 }
 
 /* Feature layout: a post with `card_image` / `card_include` carries its
@@ -1380,22 +1389,93 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   &[open] summary::after { transform: translateY(1px) rotate(-135deg); }
 }
 
-.ai-disclosure {
-  border-left: 3px solid var(--accent);
-  background: var(--accent-soft);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 15px 19px;
-  margin-bottom: 28px;
-  font-size: .87rem;
-  line-height: 1.72;
-  color: var(--text-muted);
-
-  strong { color: var(--text); font-weight: 600; }
-}
-
 /* ---- Project page: link buttons and tag row ---- */
 .project-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.project-page-tags { margin-bottom: 20px; }
+.post-content .project-page-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; }
+
+/* Project page top: what it is, how well it works, who wrote the code. */
+.project-lead {
+  max-width: 60ch;
+  margin-top: 20px;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+}
+.stat-tiles.project-results {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  max-width: none;
+}
+@media (max-width: 560px) {
+  .stat-tiles.project-results { grid-template-columns: repeat(2, 1fr); }
+  .project-results .stat-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+}
+/* The header already ends in a rule. */
+.post-header + .post-content > h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+.project-results-note, .project-ai-note {
+  margin-top: 10px;
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.project-ai-note { margin-top: 16px; a { color: var(--accent); white-space: nowrap; } }
+
+/* Details (stack, role, tags), after the first section. */
+.project-details-label, .ref-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.post-content .project-details { margin-top: 30px; }
+.post-content .project-details-label { margin-bottom: 8px; color: var(--text-muted); }
+.post-content .project-spec--page { margin-bottom: 0; }
+
+/* Pictures: one wide shot, or phone screens side by side. */
+.post-content .project-shots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 26px 18px;
+  margin-top: 30px;
+}
+.project-shot {
+  grid-column: 1 / -1;
+  margin: 0;
+
+  picture { display: block; }
+  img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 720px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: var(--radius);
+  }
+  .shot--dark { display: none; }
+  figcaption {
+    max-width: 62ch;
+    margin: 10px auto 0;
+    font-size: var(--fs-small);
+    line-height: 1.6;
+    color: var(--text-muted);
+    text-align: center;
+  }
+}
+[data-theme="dark"] .project-shot .shot--light { display: none; }
+[data-theme="dark"] .project-shot .shot--dark { display: block; }
+.project-shot--phone { grid-column: span 2; }
+.project-shot--half { grid-column: span 3; }
+.project-media .shot--dark { display: none; }
+[data-theme="dark"] .project-media .shot--light { display: none; }
+[data-theme="dark"] .project-media .shot--dark { display: block; }
+@media (max-width: 560px) {
+  .project-shot--phone { grid-column: span 3; }
+  .project-shot--half { grid-column: 1 / -1; }
+  .project-shot:not(.project-shot--phone) img { max-height: none; }
+}
+
+.shown-on { font-size: var(--fs-small); padding-left: 14px; border-left: 3px solid var(--accent-line); }
+.work-elsewhere { margin-top: 40px; color: var(--text-muted); a { color: var(--accent); } }
 
 /* ---- Cards: responsive ---- */
 @media (min-width: 900px) {
@@ -1405,14 +1485,27 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     gap: 40px;
   }
   .project-card--media .project-stats dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-card--media .stat-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; }
 
   /* AI Lab: two-up. */
   .card-list--lab { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card-list--lab > * { display: grid; }
+  .card-list--lab .project-card--media {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 20px;
+    .project-media { order: -1; }
+  }
+}
+
+@media (max-width: 899px) {
+  .project-stats dl { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 }
 
 @media (max-width: 480px) {
   .project-stats dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-stats .stat-tile:first-child:nth-last-child(3) { grid-column: 1 / -1; }
   .project-card { padding: 20px; }
 }
 
@@ -2449,6 +2542,156 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 .post-content .toc ul { margin-top: 10px; columns: 2; column-gap: 28px; }
 .post-content .toc li { margin: 0; padding: 2px 0; break-inside: avoid; }
 .post-content h2, .post-content h3 { scroll-margin-top: 84px; }
+.sec-head h2[id] { scroll-margin-top: 84px; }
+
+/* ---- Summary box, small labels, folded blocks ---- */
+.in-short {
+  padding: 16px 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+
+  p { font-size: var(--fs-small); color: var(--text-muted); }
+  p strong { font-family: var(--font-display); font-size: var(--fs-body); color: var(--text); margin-right: 4px; }
+  ul { margin-top: 10px; padding-left: 1.2em; font-size: .9375rem; line-height: 1.6; }
+}
+.post-content .in-short + .more-block, .post-content .more-block + .toc { margin-top: 12px; }
+
+/* One line over a table, sketch or code block: which test, or whether it ran. */
+.post-content .data-label {
+  margin: 1.6em 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.6;
+  color: var(--text-muted);
+  strong { font-weight: 500; color: var(--text); }
+}
+.post-content .data-label + * { margin-top: 6px; }
+.post-content .sketch > .data-label { margin: 0 0 6px; }
+.post-content .data-label--not strong { color: var(--accent-2); }
+.post-content .data-label--part strong { color: var(--accent-2); }
+.post-content .data-label--run strong { color: var(--accent); }
+.post-content .ref-label { margin-top: 6px; color: var(--accent-2); }
+
+.more-block {
+  padding: 14px 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+
+  > summary { cursor: pointer; font-size: var(--fs-small); font-weight: 500; color: var(--accent); }
+  > * + * { margin-top: 1em; }
+}
+
+/* ---- "On this page" ----
+   From 1100px: a rail in the right margin. The column and its wide sketches
+   move left by half the rail, so nothing ever passes under it. Below 1100px:
+   a Contents button at the bottom of the screen, once the reader is past the
+   contents list at the top. main.js fills both. */
+.page-rail { display: none; }
+.contents-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a {
+    display: block;
+    padding: 5px 0 5px 12px;
+    border-left: 2px solid var(--border);
+    font-size: .8125rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+
+    &:hover { color: var(--accent); }
+    &[aria-current] { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+  }
+}
+.contents-title {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+@media screen and (min-width: 1100px) {
+  .js .post-layout--contents {
+    --rail: 210px;
+    --sheet: min(100vw - 286px, 1000px);
+    position: relative;
+    left: -121px;
+
+    .sketch--wide { width: var(--sheet); }
+
+    .page-rail {
+      display: block;
+      position: absolute;
+      top: 60px;
+      bottom: 0;
+      left: calc(50% + var(--sheet) / 2 + 32px);
+      width: var(--rail);
+    }
+    .page-rail nav {
+      position: sticky;
+      top: 88px;
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+  }
+}
+
+.contents-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(340px, 100vw - 32px);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s var(--ease), visibility .18s;
+
+  &.is-shown { opacity: 1; visibility: visible; }
+  > * { pointer-events: auto; }
+}
+.contents-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(12, 19, 23, .16);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover, &[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+}
+.contents-panel {
+  width: 100%;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(12, 19, 23, .18);
+
+  &[hidden] { display: none; }
+  .contents-list a { padding: 9px 0 9px 12px; font-size: var(--fs-small); }
+}
+@media (min-width: 1100px) { .contents-dock { display: none; } }
+@media print { .page-rail, .contents-dock { display: none !important; } }
 
 .series-next { margin-top: 44px; }
 .series-next-label { margin: 0 0 10px; }
@@ -2463,7 +2706,16 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 
 .series-sheet { margin: 14px 0 0; font-size: var(--fs-small); a { color: var(--accent); } }
 
-/* ---- The pipeline on one sheet: flow chart links, pop-up card, tables ---- */
+/* ---- The pipeline on one sheet: flow chart links, pop-up card, tables ----
+   Two drawings of the same chart: four columns, and two columns for screens
+   up to 720px. Only one is shown, so only one is in the tab order. */
+.sheet-narrow, .post-content .sheet-hint { display: none; }
+@media screen and (max-width: 720px) {
+  .sheet-wide { display: none; }
+  .sheet-narrow { display: block; }
+  .sketch .sheet-narrow .sketch-svg { min-width: 0; }
+  .post-content .sheet-hint { display: block; font-size: var(--fs-small); a { color: var(--accent); } }
+}
 .pipeline-sheet { position: relative; }
 .ps-node { cursor: pointer; }
 .ps-node:hover text, .ps-node:focus text { text-decoration: none; }
@@ -2765,7 +3017,7 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 
   /* Below a certain width the pen labels stop being readable, so the sheet
      scrolls sideways inside its frame rather than shrinking further. */
-  .sketch .sketch-svg { min-width: 620px; }
+  .sketch .sketch-frame:not(.sheet-narrow) .sketch-svg { min-width: 620px; }
 }
 
 @media (max-width: 560px) {

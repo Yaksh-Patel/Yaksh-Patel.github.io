@@ -17,6 +17,17 @@ the full route: every stage, what each one hands to the next, which three of the
 thirteen parts are alternatives, and where to start if you only need some of it.
 Every later part assumes this page and nothing more.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (average miss, MAE, in minutes on May 2024, the test month)
+
+- The same guess for every trip misses by 9.41 minutes and the finished model by 4.30. [One number, followed all the way](#one-number-followed-all-the-way)
+- Knowing the route's usual time removed 3.8 of those minutes, with no model. A model removed another 1.0. Tuning and one more month of data removed 0.3. [One number](#one-number-followed-all-the-way)
+- The share of late trips rose from 7.4% in training to 10.1% in April and 12.9% in May. [The running example](#the-running-example)
+- Parts 2 to 5 and 9 to 13 are for everyone. Pick one of 6, 7 or 8. [How to read it](#how-to-read-it)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -37,6 +48,9 @@ acts on, written as code so it can run again without you. Here is all of it.
 
 For every step inside these stops, with its tools and cloud services, see
 [the pipeline on one sheet]({{ '/blog/pipeline-sheet/' | relative_url }}).
+Two more pages to keep open, both at the end of Part 13:
+[the whole series as a checklist]({{ '/blog/2026/12/28/ds-pipeline-13-monitoring/#the-whole-series-on-one-page' | relative_url }}) and
+[what to build next]({{ '/blog/2026/12/28/ds-pipeline-13-monitoring/#what-to-build-next' | relative_url }}), a first project of your own.
 
 Read it as a circuit. The top row is the work of finding a model. Framing
 ([Part 2]({{ '/blog/2026/12/28/ds-pipeline-02-framing-and-setup/' | relative_url }}))
@@ -183,6 +197,8 @@ print(is_late(usual.transform(test)).mean())    # 0.129
 table already divided by month, and `ZonePairHistory` learns each route's usual
 duration from the training months. Both are explained where they belong, in Parts 3
 to 5.
+
+I directed this code and AI coding tools wrote most of it, as with my other public projects.
 
 What that script found:
 

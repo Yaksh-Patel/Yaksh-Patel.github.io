@@ -39,11 +39,15 @@
           <span class="post-category">{{ cat }}</span>
         {%- endif -%}
       {% endfor %}
-      {% if post.series %}<span>{{ site.data.series[post.series].parts.size }} parts</span>{% elsif post.read_time %}<span>{{ post.read_time }} min</span>{% endif %}
+      {% if post.series and site.data.series[post.series].length %}{% elsif post.series %}<span>{{ site.data.series[post.series].parts.size }} parts</span>{% elsif post.read_time %}<span>{{ post.read_time }} min</span>{% endif %}
     </div>
     <h3><a href="{{ post.url | relative_url }}">{% if post.series %}{{ site.data.series[post.series].title }}{% else %}{{ post.title }}{% endif %}</a></h3>
     {% if post.excerpt %}
     <p class="post-excerpt">{{ post.excerpt | strip_html | truncate: 170 }}</p>
+    {% endif %}
+    {%- assign card_sr = site.data.series[post.series] -%}
+    {% if post.series and card_sr.length %}
+    <p class="post-card-series">{{ card_sr.parts.size }} parts · {{ card_sr.length }} · {{ card_sr.level }}<br><a href="{{ card_sr.tools.url | relative_url }}">{{ card_sr.tools.label }}</a></p>
     {% endif %}
     {% if post.tags.size > 0 %}
     <div class="post-tags">

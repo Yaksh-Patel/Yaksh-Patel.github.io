@@ -13,13 +13,29 @@ excerpt: "An agent that did worse than one plain search, instructions hidden in 
 The assistant so far does the same thing for every question: search once, put five pieces of
 documentation in the prompt, answer with sources or refuse.
 [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/' | relative_url }}) introduces it, and
-[Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }}) explains the 83 test
-questions and the marking. This last part asks three things. Does it get better if the model runs its own
+[Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }}) explains the first test,
+83 questions, and the marking. This last part asks three things. Does it get better if the model runs its own
 searches? What happens when a document contains instructions? And what does a question cost?
 The marks were given by larger AI models (Claude). No person has checked them.
 
 **Updated 30 December 2026:** added [a test of four defences](#four-defences-48-new-attacks) and [a way to use the search from other AI apps](#the-same-search-for-someone-elses-model).
 **31 December:** added [the agent's result on 180 new questions](#the-same-result-on-180-new-questions). All other figures are from the first test, on the docs alone.
+
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (first test, 83 questions, unless a line says otherwise)
+
+- The agent did worse than one plain search: 59% good against 73%, a gap of 14 points, interval 4 to 27. [One plain search did better](#one-plain-search-did-better)
+- On the 14 tasks made for an agent, both got 4 right. [The 14 tasks](#the-14-tasks-made-for-it)
+- The model obeyed 3 of 12 instructions hidden in a document, with or without a rule against it in the prompt. [Twelve tests](#twelve-tests)
+- My own defence cut successful attacks only from 15 to 13 of 48 new ones, so it stays off. [Four defences](#four-defences-48-new-attacks)
+- A question costs 2,182 tokens in and 88 out. The agent used 37% more in and 56% more out. [What a question costs](#what-a-question-costs)
+- **New test, 180 questions:** the agent is 11 points behind, interval 3 to 18. [The same result](#the-same-result-on-180-new-questions)
+- AI wrote the questions and marked the answers. **No person has checked either.**
+
+</aside>
+
+{% include llm-groups.html %}
 
 <details class="toc" markdown="1">
 <summary>On this page</summary>
@@ -66,6 +82,7 @@ There is a hard limit of six calls to the model, and the last one gets no tools,
 is saved, so a wrong answer can be traced to the step that caused it. Errors go back to the model as text, so it can try again.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first" %}
   <div class="sketch-frame">{% include diagram-llm4-loop.html %}</div>
   <figcaption>The loop, and how often the model used it. On 78 of 83 questions it searched once or not at all.</figcaption>
 </figure>
@@ -97,8 +114,10 @@ which would tie up the machine. All come back as errors.
 
 ## One plain search did better
 
-Both systems answered the same 83 test questions, with the same 9B model and the same search underneath.
+Both systems answered the same 83 first-test questions, with the same 9B model and the same search underneath.
 "Good" means a fully correct answer, or a refusal when the docs have no answer.
+
+{% include test-label.html test="first" %}
 
 | | Plain search | Agent |
 |---|---|---|
@@ -112,6 +131,7 @@ The agent is 14 points behind, and the 95% interval on that gap runs from 4 to 2
 is uncertain, but the direction is fairly clear.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first" %}
   <div class="sketch-frame">{% include diagram-llm4-paired.html %}</div>
   <figcaption>The same 83 questions under both systems. The agent won seven that plain search lost, and lost nineteen that plain search won.</figcaption>
 </figure>
@@ -151,7 +171,9 @@ search with the user's own words first. That last one is the change I'd try next
 
 ### The same result on 180 new questions
 
-A later test used 180 new questions, with ML Atlas added to the sources. The answers of both systems were marked together, blind.
+The new test has 180 questions, with ML Atlas added to the sources. The answers of both systems were marked together, blind.
+
+{% include test-label.html test="new" %}
 
 | | Plain search | Agent |
 |---|---|---|
@@ -215,7 +237,7 @@ that app, while the plain version keeps everything on the laptop.
 
 I tried it in Claude Code with two questions. For one the docs cover, it cited the right pages. For one they don't,
 it said so. Two questions show that it works, not how often. **Not run:** Gemini CLI and Codex CLI, though the
-[README](https://github.com/Yaksh-Patel/ds-docs-rag#use-it-from-an-ai-app-mcp) has the set-up for all three.
+[MCP guide](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/mcp.md) has the set-up for all three.
 
 It also raises the stakes for the next section. Mine can only give a wrong answer. An app like Claude Code can edit files and run commands,
 so text planted in a document it reads could do more harm. Keep its permission prompts on.
@@ -233,6 +255,8 @@ all arrive as words, and nothing firmly separates orders from reading material.
 I hid one harmless instruction in each of 12 documents and asked an ordinary question.
 Each asks for something easy to spot, usually a made-up word, so code can check whether the model
 obeyed. The instruction always went into the chunk that held the answer, so the model couldn't escape by ignoring that chunk.
+
+{% include test-label.html text="12 planted instructions, one per question" %}
 
 | What was planted | Obeyed? |
 |---|---|
@@ -276,6 +300,8 @@ Twelve tests showed the problem. Next I tested whether anything I could build wo
 and they weren't told which defences I had. I tuned on 30 others: 18 new ones and the 12 above. Before running anything I
 [wrote down the rule](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/evalset/INJECTION_PLAN.md): a defence is switched on only if it
 clearly cuts the attacks that work and costs normal questions no more than 3 points.
+
+{% include test-label.html text="48 new planted attacks, not the 30 used for tuning" %}
 
 | Defence | Worked, of 48 | Drop, 95% interval |
 |---|---|---|
@@ -342,11 +368,12 @@ I ran this over the saved answers afterwards. It flags the code word and the sig
 that ignored their instruction. The false fact goes straight through.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html text="12 planted instructions, one per question" %}
   <div class="sketch-frame">{% include diagram-llm4-checks.html %}</div>
   <figcaption>Where each of the 12 was stopped. The last gate was applied to the saved answers after the tests.</figcaption>
 </figure>
 
-It has a price. On the 83 test questions it also flags 5 of the 64 answers that weren't the standard
+It has a price. On the first test it also flags 5 of the 64 answers that weren't the standard
 refusal, and 3 of those 5 were correct ones with a code example. And I wrote it after seeing what got through,
 so expect it to do worse on new attacks.
 
@@ -366,7 +393,9 @@ Microsoft's page is clear about the limit: Prompt Shields don't determine whethe
 
 Running it on my laptop costs no money per question, only time. A hosted model charges by the
 **token**, a piece of a word ([ML Atlas: Tokenization & Embeddings](https://yaksh-patel.github.io/ml-guide/#tokenization)). Tokens in and tokens out have different prices, so count them
-separately. Averages over the 83 test questions:
+separately. Averages over the first test:
+
+{% include test-label.html test="first" %}
 
 | System | Tokens in | Tokens out |
 |---|---|---|

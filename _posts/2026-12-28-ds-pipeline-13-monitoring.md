@@ -21,6 +21,19 @@ record of every prediction, a few alerts that mean something, and a tested answe
 May and June 2024, and January 2025, when New York started charging vehicles to enter
 central Manhattan. The post ends with one checklist for all thirteen parts.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (the shipped model on months it never saw)
+
+- The drift score stayed near zero, 0.035 at most, so every input looked stable. [What the taxi data says](#what-the-taxi-data-says)
+- Yet in May trips ran 2.13 minutes longer than predicted. Watching inputs alone would have missed it. [How the model really did](#how-the-model-really-did)
+- January 2025 had the best MAE, 3.44 minutes, and the lowest skill: it removed only 17.9% of the error left by the route's usual time. [How the model really did](#how-the-model-really-did)
+- A classifier's AUC held at about 0.85 while the precision of its flags fell from 62% to 35%. [Classifiers](#classifiers-clusters-and-language-models)
+- An alert on p-values fired in 14 of 14 weeks. [Alerts someone will act on](#alerts-someone-will-act-on)
+- Retraining helped in June 2024 and hurt in January 2025. [When to retrain](#when-to-retrain-and-on-what)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -263,6 +276,8 @@ calling the app in-process, the 1,000 requests gave a median of 9 ms, a p95 of 1
 You can't average percentiles across servers. That is why the code records a histogram: bucket counts
 can be added across machines, and the percentile is estimated from the total.
 
+{% include run-label.html run="no" %}
+
 ```text
 histogram_quantile(0.95, sum by (le) (rate(predict_latency_seconds_bucket[5m])))
 ```
@@ -278,6 +293,8 @@ total outage. Alert on how fast the budget is burning, not on each blip. Google'
 budget goes in one hour.
 
 ### The same thing on each cloud
+
+{% include run-label.html run="no" %}
 
 | Cloud | Logs, metrics and alerts | Traces |
 |---|---|---|
@@ -374,6 +391,8 @@ def psi(ref, cur, bins=10, eps=1e-4):
 The reference is January to April 2024, which is what the shipped model was trained on. Each month
 is a sample of 100,000 cleaned trips.
 
+{% include run-label.html run="yes" %}
+
 | PSI against the reference | May 2024 | June 2024 | Jan 2025 |
 |---|---|---|---|
 | route's usual minutes | 0.001 | 0.002 | 0.001 |
@@ -467,6 +486,8 @@ validation, so on January to April 2024. That is why its May MAE is 4.30 here, w
 for the same settings trained on January to March. The baseline is the route's median time from the same four
 months, which is why it reads 5.50 and not the 5.59 of earlier parts. **Skill** is the share of the baseline's
 error that the model removes: $$1 - \text{MAE}_{\text{model}} / \text{MAE}_{\text{route median}}$$.
+
+{% include run-label.html run="yes" %}
 
 | | May 2024 | June 2024 | Jan 2025 |
 |---|---|---|---|
@@ -611,6 +632,8 @@ I trained a small classifier for `is_late` (the trip will take more than 10 minu
 longer than the route's usual time in training; see [Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }})),
 calibrated it on April, and flagged trips with a probability of 0.3 or more.
 
+{% include run-label.html run="yes" %}
+
 | | May 2024 | June 2024 | Jan 2025 |
 |---|---|---|---|
 | share really late | 12.9% | 11.6% | 5.8% |
@@ -652,6 +675,8 @@ second model whose scores you have checked against people. Watch refusals, retri
 
 An alert interrupts a person. If nobody would do anything differently, it belongs on a dashboard. I replayed five rules over the fourteen live weeks:
 
+{% include run-label.html run="yes" %}
+
 | Rule, checked weekly | Weeks it fired |
 |---|---|
 | KS p-value below 0.05 on any of three inputs | 14 of 14 |
@@ -684,6 +709,8 @@ one table of the worst segments.
 
 You can go far with a scheduled query and a chart: the drift scores in this post are a few dozen lines of Python. Reach for a tool when you have many models, or need reports
 that other people can read.
+
+{% include run-label.html run="no" %}
 
 | Tool | What it is good for | Status, December 2026 |
 |---|---|---|
@@ -722,6 +749,8 @@ trips a month. The intervals are 95% bootstrap intervals that resample whole day
 
 **Scored on June 2024:**
 
+{% include run-label.html run="yes" %}
+
 | Trained on | MAE | Change against shipped |
 |---|---|---|
 | January–April (shipped) | 4.17 | |
@@ -730,6 +759,8 @@ trips a month. The intervals are 95% bootstrap intervals that resample whole day
 | May only | 4.26 | +0.08 (+0.01 to +0.17) |
 
 **Scored on 18–31 January 2025:**
+
+{% include run-label.html run="yes" %}
 
 | Trained on | MAE | Change against shipped |
 |---|---|---|

@@ -36,6 +36,9 @@ Everything downstream depends on the target, so it gets evidence rather than a h
 
 Changing the target later invalidates every step after it.
 
+**Shown on public data:** how a target is chosen for New York taxi trips, and the choices inside it, in [Part 2 of my pipeline series]({{ '/blog/2026/12/28/ds-pipeline-02-framing-and-setup/#defining-the-target' | relative_url }}).
+{: .shown-on}
+
 ## 2. Build the data as it was on the day
 
 Each application is joined to its outcome and to the bureau data **available at the moment of the
@@ -49,11 +52,17 @@ decision**. Two things go wrong most often:
 Bureau fields also use special codes for "no record". Those are recoded before any ratio is
 calculated from them.
 
+**Shown on public data:** joining each row only to what was known at the time, in [Part 3]({{ '/blog/2026/12/28/ds-pipeline-03-raw-data/#point-in-time-correctness' | relative_url }}).
+{: .shown-on}
+
 ## 3. Hold out time, not random rows
 
 The most recent loans are set aside by origination date and used only to test. A random split
 flatters a credit model: the same borrower can land on both sides of it, and it never asks the real
 question, which is how the model does on loans made *after* it was built.
+
+**Shown on public data:** a random split promised a miss of 3.80 minutes; on the real next month it was 4.13. [Part 4]({{ '/blog/2026/12/28/ds-pipeline-04-eda-preprocessing/#split-before-you-look' | relative_url }}).
+{: .shown-on}
 
 ## 4. Screen, then reduce
 
@@ -69,6 +78,9 @@ Bureau data offers far more attributes than a model should use.
 Re-tuning inside the loop hides the answer: a drop could come from the features or from the new
 parameters.
 
+**Shown on public data:** I planted ten columns of pure noise, and three common importance scores kept all ten. [Part 5]({{ '/blog/2026/12/28/ds-pipeline-05-features/#ten-planted-noise-columns' | relative_url }}).
+{: .shown-on}
+
 ## 5. Compare it with what it replaces
 
 A model is only useful if it beats the score already in use. I compare the two on every split side
@@ -76,10 +88,16 @@ by side, with lift by decile and how each ranks the accounts they disagree on, w
 **dollars as well as counts**. A large gap between training and the held-out period is a finding,
 not a footnote.
 
+**Shown on public data:** a new model against the one in use, with a gate that blocks it when one group gets worse, in [Part 12]({{ '/blog/2026/12/28/ds-pipeline-12-cicd/#the-gate-champion-against-challenger' | relative_url }}).
+{: .shown-on}
+
 ## 6. Turn a score into a decision
 
 A probability doesn't approve anyone. Score bands, expected loss and price turn it into a policy,
 and that is where the people accountable for the portfolio need to understand and challenge it.
+
+**Shown on public data:** picking a cut from what each mistake costs, with example prices, in [Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/#choosing-the-threshold' | relative_url }}).
+{: .shown-on}
 
 ## 7. Prove the deployed model is the same model
 
@@ -89,6 +107,9 @@ and reused, because refitting them silently changes what each category means.
 
 After that comes monitoring: whether the incoming population still looks like the training data,
 and whether the score still ranks risk.
+
+**Shown on public data:** a model file that carries its own features, so training and the service agree, in [Part 10]({{ '/blog/2026/12/28/ds-pipeline-10-packaging/#ship-the-features-with-the-model' | relative_url }}), and watching a model after release, in [Part 13]({{ '/blog/2026/12/28/ds-pipeline-13-monitoring/#how-the-model-really-did' | relative_url }}).
+{: .shown-on}
 
 ## What I've learned
 

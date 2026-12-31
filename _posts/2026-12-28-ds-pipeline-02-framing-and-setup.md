@@ -17,6 +17,17 @@ exactly what will be predicted, when, for whom and how you'll know it worked; an
 project folder that another person can clone, install and run to get your numbers. The
 first half is about the brief, the second half about the folder.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (April 2024, the validation month; MAE in minutes)
+
+- One guess for every trip misses by 8.68. The route's median misses by 4.97, and by 4.80 with the hour added. No model yet. [Baselines before models](#baselines-before-models)
+- If late costs more than early, quote a higher number. The 0.80 quantile cut the cost by 24% while the average miss got a minute worse. [When the two kinds of mistake differ](#when-the-two-kinds-of-mistake-differ)
+- More rows helped all the way: 7.08 with 1,000 training rows, 4.10 with 300,000. [Four feasibility checks](#four-feasibility-checks)
+- Shuffling the training rows moved one prediction by 8.3 minutes, while the average went only from 4.098 to 4.105. [What reproducible means](#what-reproducible-means)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 

@@ -15,7 +15,7 @@
   },
   {
     "q": "In this project, a question-answering assistant over data science docs, why did the agent do worse than one plain search?",
-    "a": "Mainly because it searched badly and rarely tried again. On 83 test questions the agent got 59% good and one plain search got 73%. The gap is 14 points, with a 95% interval from 4 to 27.\n\nThe agent cut the user's question to a few words, which often dropped the symptom that mattered. It made just one search on 75 of the 83 questions, although it was told to try again. And on the 16 questions the docs can't answer, it made something up on five, against one for plain search. One caveat: it got four chunks per search and plain search got five, which may explain part of the gap.\n\nOn 180 new questions the agent was again behind, by 11 points (3 to 18). It handled 13 of the 30 questions with no answer, against 26 for plain search.",
+    "a": "Mainly because it searched badly and rarely tried again. On the first test (83 questions) the agent got 59% good and one plain search got 73%. The gap is 14 points, with a 95% interval from 4 to 27.\n\nThe agent cut the user's question to a few words, which often dropped the symptom that mattered. It made just one search on 75 of the 83 questions, although it was told to try again. And on the 16 questions the docs can't answer, it made something up on five, against one for plain search. One caveat: it got four chunks per search and plain search got five, which may explain part of the gap.\n\nOn the new test (180 questions) the agent was again behind, by 11 points (3 to 18). It handled 13 of the 30 questions with no answer, against 26 for plain search.",
     "section": "one-plain-search-did-better",
     "atlas": "agents",
     "atlas_label": "Agentic AI"

@@ -18,6 +18,19 @@ leave with a split you won't regret, a page of notes on how the data behaves, an
 object that treats training data and tomorrow's data in exactly the same way. The longest stretch is on
 missing values, because that is where linear and logistic models are easiest to hurt.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (April 2024, the validation month; MAE in minutes)
+
+- A random split promised 3.80. The real next month gave 4.13. [Split before you look](#split-before-you-look)
+- Adding the fare, which isn't known at pickup, cut the error from 4.05 to 2.06. That is leakage, not skill. [Leakage, measured](#leakage-measured)
+- How you fill a gap moved a linear model by up to 1.0 minute and a tree model by 0.2 at most. [A fair test of the imputers](#a-fair-test-of-the-imputers)
+- Median filling cut a coefficient by 40%. [What filling does to a coefficient](#what-filling-does-to-a-coefficient)
+- Multiple imputation covered the truth 94% of the time on simulated trips and 34% on real ones, until a helper column brought it to 92%. [Checking the intervals](#checking-the-intervals)
+- LightGBM's own handling of categories scored 4.62. The next best encoding scored 5.97. [Categories](#categories)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 

@@ -13,6 +13,27 @@ ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code, Codex"
 platform: "Android 12+ · Kotlin · RemoteViews · no libraries"
+card_image: /assets/images/projects/nothing-card.jpg
+card_image_alt: "Two of the widgets on a black background: a dot-matrix clock, and live network speed."
+shots:
+  - src: /assets/images/projects/nothing-home-light.webp
+    dark: /assets/images/projects/nothing-home-dark.webp
+    width: 1080
+    height: 1745
+    half: true
+    alt: "An Android home screen with all seven widgets on a black background: a dot-matrix clock, network speed at 2.4 MB down and 316 KB up per second, a battery at 82%, 6,842 of 10,000 steps (a sample value), a timer at 24:58, the torch on, and the ringer set to ring."
+    caption: "All seven, on an emulator. It has no step sensor, so the step count is a sample value."
+  - src: /assets/images/projects/nothing-faces-light.webp
+    dark: /assets/images/projects/nothing-faces-dark.webp
+    width: 1280
+    height: 1580
+    half: true
+    alt: "All fourteen clock faces showing 4:19: System, Split-flap, Calculator, Dot matrix, Pixel, LED, Funky, Bubble, Mono, Orbit, Day arc, Glyph, Stack and Words."
+    caption: "The fourteen clock faces."
+metrics:
+  - { value: "7", label: "widgets, from 1×1 up to 4×2" }
+  - { value: "0", label: "libraries, not even androidx" }
+  - { value: "0.3 MB", label: "release APK (about), fonts included" }
 tags: [Kotlin, Android, RemoteViews, Widgets, AI-Assisted]
 ---
 
@@ -20,6 +41,8 @@ tags: [Kotlin, Android, RemoteViews, Widgets, AI-Assisted]
 
 I wanted the Nothing Phone's widget aesthetic — dark, dot-matrix, almost aggressively
 sparse — on surfaces I'd actually use every day.
+
+An independent project, not made or endorsed by Nothing Technology.
 
 | Widget | What it does |
 |---|---|
@@ -89,5 +112,5 @@ between *code that compiles* and *code you'd keep installed*.
 
 - **minSdk** 31 (Android 12) · **targetSdk** 36 · JDK 17 · Kotlin
 
-Build steps and the full architecture notes are in the
-[repository README](https://github.com/Yaksh-Patel/Nothings-Widget).
+Build steps and the full architecture notes are in
+[Build and project structure](https://github.com/Yaksh-Patel/Nothings-Widget/blob/main/docs/build.md).

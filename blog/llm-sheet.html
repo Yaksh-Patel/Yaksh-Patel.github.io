@@ -26,8 +26,11 @@ narrow: true
   <div class="post-content">
     <p class="ps-intro">Eighteen steps, from a pile of documents to an app that answers with sources or says it can't. Follow the arrows. Point at a step, or tap it, for what you do there, what I used, the cloud services and a link to the part that explains it. The same details are in two tables below the chart.</p>
 
+    <p class="sheet-hint">On a phone the step list below is easier: <a href="#steps">Every step</a>.</p>
+
     <figure class="sketch sketch--wide">
-      <div class="sketch-frame">{% include diagram-llm-sheet.html %}</div>
+      <div class="sketch-frame sheet-wide">{% include diagram-llm-sheet.html %}</div>
+      <div class="sketch-frame sheet-narrow">{% include diagram-llm-sheet-narrow.html %}</div>
       <figcaption>The whole route. The test questions come before the tuning, and both red arrows depend on them.</figcaption>
     </figure>
 
@@ -46,7 +49,7 @@ narrow: true
     </table>
 
     <h2 id="cloud">The same job on three clouds</h2>
-    <p><strong>Not run:</strong> I used none of the services in this table. The app ran on a laptop. Pick one cloud and read only its line. Steps 1, 3, 7, 10 and 14 need no cloud service of their own. The names follow each provider's documentation as of December 2026, and they change often: Vertex AI is now part of Google's Gemini platform, and Azure AI Search is now called Foundry IQ.</p>
+    <p><strong>Not run:</strong> I used none of the services in this table. The app ran on a laptop. Pick one cloud and read only its line. Steps 1, 3, 7, 10 and 14 need no cloud service of their own. The names follow each provider's documentation as of December 2026, and they change often: Vertex AI is now the Gemini Enterprise Agent Platform, Agent Platform for short, and Azure AI Search is now called Foundry IQ.</p>
     <table class="ps-table">
       <thead><tr><th>Need</th><th>Service on each cloud (not run)</th></tr></thead>
       <tbody>

@@ -23,6 +23,19 @@ validation is April. May is the test month, and it stays closed for decisions un
 If your target is a category, read [Part 7]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }}) instead.
 If you have no target at all, read [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}).
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (April 2024, the validation month; MAE in minutes)
+
+- The route median, with no model, misses by 5.31. Ridge improves it by only 0.33. [The bake-off](#the-bake-off)
+- Models that learn interactions reach about 4.1. The three boosting libraries are within 0.03 of each other. [The bake-off](#the-bake-off)
+- Training on absolute error lost to squared error, 4.20 to 4.12, because April ran slower than the training months. [The bake-off](#the-bake-off)
+- Stacking added nothing: 4.12, for 104 CPU seconds. [The bake-off](#the-bake-off)
+- Trips on routes with no history are 9% of trips and 21% of the error. [Where the errors are](#where-the-errors-are)
+- 90% intervals held 89.1% of trips with the best method. A simpler one held only 72% of the longest trips. [Prediction intervals](#prediction-intervals)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 

@@ -12,7 +12,34 @@ status: "Working on-device · v1.3"
 ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code"
-platform: "Android 8+ · Kotlin · Jetpack Compose · SQLite · Gemini, Groq and on-device Gemini Nano"
+platform: "Android 8+ · Kotlin · Jetpack Compose · SQLite · GPT-OSS 120B on Groq, Gemini, and on-device Gemini Nano"
+card_image: /assets/images/projects/scoopful-card-light.jpg
+card_image_dark: /assets/images/projects/scoopful-card-dark.jpg
+card_image_alt: "Three Scoopful screens with a made-up log: the welcome screen's example, today's calories as a ring, and the month of December."
+shots:
+  - src: /assets/images/projects/scoopful-screens-light.webp
+    dark: /assets/images/projects/scoopful-screens-dark.webp
+    width: 1440
+    height: 996
+    phone: /assets/images/projects/scoopful-screens-phone-light.webp
+    phone_dark: /assets/images/projects/scoopful-screens-phone-dark.webp
+    phone_width: 720
+    phone_height: 1291
+    alt: "Screens from Scoopful, with a made-up log. The example on the welcome screen turns “2 roti, dal tadka, aadha katori sabzi” into three items: 2 roti, dal tadka, ½ katori sabzi. The Today screen shows 972 of 2,000 kcal eaten, with protein, carbs and fat. On a wide screen, History also shows December, with a ring for each logged day."
+    caption: "Screens from the app. The first is the example on its welcome screen; the log is made up."
+  - src: /assets/images/projects/scoopful-trackers-light.webp
+    dark: /assets/images/projects/scoopful-trackers-dark.webp
+    width: 1440
+    height: 800
+    phone: /assets/images/projects/scoopful-trackers-phone-light.webp
+    phone_dark: /assets/images/projects/scoopful-trackers-phone-dark.webp
+    phone_width: 720
+    phone_height: 1640
+    alt: "Seven tracker styles showing the same day, 972 of 2,000 kcal: Ring, Big number, Bars, Calculator, Rings, Timeline and Plate."
+    caption: "The same made-up day in the seven tracker styles you can choose from."
+metrics:
+  - { value: "95.7%", label: "of 279 test sentences parsed exactly right" }
+  - { value: "95.5%", label: "on the rows held out and never tuned on" }
 tags: [Kotlin, Android, Jetpack Compose, LLM, SQLite, AI-Assisted]
 ---
 
@@ -80,5 +107,5 @@ The code is AI-written. Some of the calls that shaped it:
 - **No red.** Going over a target isn't an error, so nothing in the app turns red, not even an
   invalid field. A tracker that scolds you is one you stop opening.
 
-Setup steps and the full feature list are in the
-[repository README](https://github.com/Yaksh-Patel/scoopful).
+Setup steps are in [Build and run](https://github.com/Yaksh-Patel/scoopful/blob/main/docs/build.md), and the full feature list is in
+[Features](https://github.com/Yaksh-Patel/scoopful/blob/main/docs/features.md).

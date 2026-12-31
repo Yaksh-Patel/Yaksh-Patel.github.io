@@ -1,0 +1,13 @@
+{%- comment -%}
+  The small line over a table or code block in the pipeline series that says
+  whether I ran it. run="no": taken from the documentation. run="yes": measured
+  in this project. run="part": some of both, explained in text="...". text also
+  replaces the standard words of the other two.
+{%- endcomment -%}
+{%- if include.run == "yes" -%}
+<p class="data-label data-label--run"><strong>Measured:</strong> {{ include.text | default: "run in this project" }}</p>
+{%- elsif include.run == "part" -%}
+<p class="data-label data-label--part"><strong>Partly run:</strong> {{ include.text }}</p>
+{%- else -%}
+<p class="data-label data-label--not"><strong>Not run here:</strong> {{ include.text | default: "from the docs, December 2026" }}</p>
+{%- endif -%}

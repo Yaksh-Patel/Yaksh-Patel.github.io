@@ -3,6 +3,7 @@ title: "XGBoost in matrix notation: the Hessian that turned into a vector"
 date: 2026-12-17
 categories: [mathematics]
 tags: [xgboost, gradient-boosting, newton-method, convex-optimization]
+contents: true
 read_time: 16
 math: true
 excerpt: "One round of binary XGBoost written out as matrices and vectors, from a zero log-odds vector to a final prediction, and the line where an n × n Hessian quietly became n numbers."

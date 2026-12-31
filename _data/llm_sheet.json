@@ -304,7 +304,7 @@
    "id": "chunk",
    "label": "Cut documents into chunks",
    "aws": "Bedrock Knowledge Bases",
-   "google": "RAG Engine, on the Gemini platform",
+   "google": "RAG Engine, on Agent Platform",
    "azure": "Text Split skill, in Foundry IQ",
    "short": [
     "Knowledge Bases",
@@ -364,7 +364,7 @@
    "id": "model",
    "label": "Choose from many models",
    "aws": "Bedrock",
-   "google": "Model Garden, on the Gemini platform",
+   "google": "Model Garden, on Agent Platform",
    "azure": "Foundry Models",
    "short": [
     "Bedrock",
@@ -424,7 +424,7 @@
    "id": "agent",
    "label": "Run an agent",
    "aws": "Bedrock AgentCore",
-   "google": "Agent Runtime, on the Gemini platform",
+   "google": "Agent Runtime, on Agent Platform",
    "azure": "Foundry Agent Service",
    "short": [
     "AgentCore",

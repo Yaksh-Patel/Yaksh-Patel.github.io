@@ -12,6 +12,27 @@ status: "Working · runs locally"
 ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code"
+writeup_url: "/blog/2026/12/29/llm-app-01-search/"
+writeup_label: "Read the 4-part write-up"
+metrics:
+  - { value: "76%", label: "answers good, with search" }
+  - { value: "13%", label: "the same model with no search" }
+  - { value: "180", label: "new test questions" }
+metrics_note: "All four set-ups marked together, by AI. No person has checked the questions or the marks."
+card_image: /assets/images/projects/docs-qa-card-light.jpg
+card_image_dark: /assets/images/projects/docs-qa-card-dark.jpg
+card_image_alt: "The chat page: a question about LightGBM overfitting on a small dataset, and the start of an answer as a list of settings with a numbered citation after each."
+shots:
+  - src: /assets/images/projects/docs-qa-chat-light.jpg
+    dark: /assets/images/projects/docs-qa-chat-dark.jpg
+    width: 1200
+    height: 1565
+    phone: /assets/images/projects/docs-qa-chat-phone-light.jpg
+    phone_dark: /assets/images/projects/docs-qa-chat-phone-dark.jpg
+    phone_width: 780
+    phone_height: 1880
+    alt: "The chat page. A question about LightGBM overfitting on a small dataset, an answer as a list of settings with a numbered citation after each, and under it the start of what the search found."
+    caption: "The chat page, running on my laptop. Each number opens the passage behind it."
 platform: "Python · Ollama · Qwen 3.5 · BM25 · Embeddings · MCP"
 tags: [Python, LLM, RAG, Evaluation, Prompt Injection, MCP, Ollama, AI-Assisted]
 ---
@@ -54,12 +75,22 @@ Everything runs on one laptop through Ollama, with no paid service. There is no 
 
 ## Results
 
-**On 180 new questions, 139 answers were good: 77%, with a 95% interval of 71 to 83.** The sources can answer 150 of them and
-can't answer the other 30. "Good" means fully correct, or a refusal when there is nothing to find. The range in brackets is the 95% interval: with this few questions, the true rate could
-sit anywhere in it.
+**On 180 new questions, 139 answers were good: 77%, with a 95% interval of 71 to 83.** "Good" means fully correct, or a refusal when
+there is nothing to find. The interval is the range the true rate could sit in: with this few questions, anywhere from 71% to 83%.
+Claude models wrote the questions and marked the answers, without seeing which system gave them.
+**No person has checked the questions or the marks.**
 
-To compare it with other set-ups, all four were marked together in a second blind round. There the assistant got 136, because three
-close calls went the other way.
+| Questions | How many | Used for |
+|---|---|---|
+| New questions | 180: 150 with an answer in the sources, 30 without | the scores on this page, once |
+| The first test, docs only | 83: 67 with, 16 without | most scores in the four posts |
+| Setting-up questions for the first test | 41: 33 with, 8 without | choosing settings |
+| Practice questions | 134, all with an answer, from earlier groups | deciding whether a search change reaches the 180 |
+
+**Against three other set-ups.** To compare it with them, all four were marked together in a second blind round. There the
+assistant got 136 of 180 (76%), because three close calls went the other way. The range in brackets is the 95% interval.
+
+{% include test-label.html test="new" %}
 
 | System, marked together | Good, of 180 | Typical time |
 |---|---|---|
@@ -68,14 +99,14 @@ close calls went the other way.
 | **Search + 9B model** (the assistant) | **76%** (69&nbsp;to&nbsp;82) | 9.6 s |
 | Agent, 9B model | 64% (58&nbsp;to&nbsp;71) | 10.2 s |
 
-Claude models wrote the questions and marked the answers, without seeing which system
-gave them. **No person has checked the questions or the marks.**
-
-### The first test: 83 questions, docs only
+<details class="more-block" markdown="1">
+<summary>Earlier test: 83 questions, docs only</summary>
 
 Before this I ran a smaller test, without ML Atlas. The four posts explain the method with it, so its numbers are the ones you will
 mostly meet there. Settings were chosen on 41 other questions. The docs answer 67 of the 83 and can't answer the other 16.
 **Don't compare its scores with the ones above:** the questions and the sources were both different.
+
+{% include test-label.html test="first" %}
 
 | System | Good, of 83 | Typical time |
 |---|---|---|
@@ -88,6 +119,8 @@ mostly meet there. Settings were chosen on 41 other questions. The docs answer 6
 had counted as good no longer did and none went the other way, which would make that score 67% instead of 73%. That is
 still inside the interval. The other systems were not marked again, so the table keeps the first marks for all of them.
 
+</details>
+
 ## What I learned
 
 - **Search fails first.** On the new questions, when the right section was in the prompt the answer was good
@@ -95,7 +128,7 @@ still inside the interval. The other systems were not marked again, so the table
   the feature's name.
 - **Fine-tuning the search model worked, but didn't earn a place.** By meaning alone it put the right section first for 85 of 134
   practice questions, up from 69. Combined with keywords, the full search improved by too little to reach the final test. It took about 11 hours on
-  the laptop, 9 of them training four versions. [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}) has the scores and times.
+  the laptop, 9 of them training four versions. [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}) has the scores and times, and [Fine-tuning the search model](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/fine-tuning.md) tells the whole story.
 - **Rewriting the question gave no clear gain** in the first test. Turning it into the docs' words before searching
   found the right section for 79% of the 67 questions with an answer, up from 72%. The interval, -3
   to 18 points, includes zero, so the search stayed as it was and the answers above don't use it.
@@ -122,15 +155,17 @@ still inside the interval. The other systems were not marked again, so the table
 
 The repository comes with a small chat page that runs in your browser and on your own computer. It shows the
 answer as it is written, and each citation opens the passage behind it. You need about 10 GB of disk and
-16 GB of memory, and the [README](https://github.com/Yaksh-Patel/ds-docs-rag#run-it-on-your-computer) has every step.
+16 GB of memory, and the [full guide](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/install.md) has every step.
 
 **Or use it from an AI app.** A small MCP server lets apps such as Claude Code search the same docs and answer with their own model.
 It needs only the 0.6 GB search model, and it can only read. This way is not fully local: your question and the passages go to the company
 behind the app, and the scores above don't apply. I tried it in Claude Code; the
-[set-ups for Gemini CLI and Codex CLI](https://github.com/Yaksh-Patel/ds-docs-rag#use-it-from-an-ai-app-mcp) are not tested.
+[set-ups for Gemini CLI and Codex CLI](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/mcp.md) are not tested.
 
 ## Read more
 
+- [The whole project](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/project.md), from start to finish in plain words
+- [Fine-tuning the search model](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/fine-tuning.md): what was trained, and why it isn't used
 - [Part 1: Search, the part that fails first]({{ '/blog/2026/12/29/llm-app-01-search/' | relative_url }})
 - [Part 2: Grounded answers, with sources or a refusal]({{ '/blog/2026/12/29/llm-app-02-grounded-answers/' | relative_url }})
 - [Part 3: Evaluation, and the judge that was too generous]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }})

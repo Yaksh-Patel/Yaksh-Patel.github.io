@@ -121,7 +121,7 @@ permalink: /resources/
 
 <div class="sec-head reveal">
   <span class="sec-index">02</span>
-  <h2>The data science pipeline</h2>
+  <h2 id="pipeline">The data science pipeline</h2>
   <span class="sec-line"></span>
 </div>
 
@@ -142,6 +142,11 @@ permalink: /resources/
         {{ ds.parts | size }} parts: cleaning, features, regression, classification and clustering, tuning,
         packaging, cloud deployment, CI/CD and monitoring. Read it all or follow one track. The one-sheet
         puts every step in a single flow chart, with the tools and the AWS, Google and Azure service for each.
+      </p>
+      {%- assign ds_last = site.posts | where: "series", "ds-pipeline" | where: "part", 13 | first %}
+      <p style="margin-top:10px;">
+        Also useful on their own: <a href="{{ ds_last.url | relative_url }}#the-whole-series-on-one-page">the whole series as a checklist</a>
+        and <a href="{{ ds_last.url | relative_url }}#what-to-build-next">what to build next</a>, a first project in seven steps.
       </p>
       <dl class="stat-tiles">
         <div class="stat-tile"><dt>parts</dt><dd>{{ ds.parts | size }}</dd></div>
@@ -173,7 +178,7 @@ permalink: /resources/
 
 <div class="sec-head reveal">
   <span class="sec-index">03</span>
-  <h2>LLM apps</h2>
+  <h2 id="llm-apps">LLM apps</h2>
   <span class="sec-line"></span>
 </div>
 
@@ -191,7 +196,7 @@ permalink: /resources/
       <h3>{{ la.title }}</h3>
       <p>
         An assistant that answers data science questions from real documentation, with sources or a refusal,
-        run on a laptop with open models. On 180 new test questions, 77% of its answers were good. Four parts: search, grounded answers, evaluation, and an agent
+        run on a laptop with open models. On 180 new test questions, <a href="{{ '/projects/ds-docs-rag/' | relative_url }}">77% of its answers were good</a>, marked by AI; no person has checked the marks. Four parts: search, grounded answers, evaluation, and an agent
         with prompt injection and cost, including four defences tested on 48 planted attacks. The code also has an MCP
         server, so AI apps such as Claude Code can search the same docs. The one-sheet puts every step in a single flow chart, with the tools and the
         AWS, Google and Azure service for each.

@@ -1,0 +1,44 @@
+{%- comment -%}
+  Pictures on a project page, from `shots:` in its front matter. Nothing is
+  written when the list is absent, so a page never has an empty frame.
+
+    shots:
+      - src: /assets/images/projects/name-light.jpg    required
+        dark: /assets/images/projects/name-dark.jpg    optional, shown in the dark theme
+        phone: / phone_dark:                           optional, swapped in at 560px and below
+        width: 1200                                    size of src and dark, in pixels
+        height: 1565
+        phone_width: / phone_height:                   size of the phone pair
+        alt: "What the picture shows"                  required
+        caption: "One line under it"                   optional
+        half: true                                     optional, half the width; full width on a phone
+
+  A picture taller than about 1.6 times its width is treated as a phone screen:
+  phone screens sit side by side, three to a row, and two to a row on a phone.
+{%- endcomment -%}
+{%- if include.shots and include.shots.size > 0 %}
+<div class="project-shots">
+  {%- for s in include.shots %}
+  {%- assign s_dark = s.dark | default: "" | strip -%}
+  {%- assign s_phone = s.phone | default: "" | strip -%}
+  {%- assign s_phone_dark = s.phone_dark | default: s_phone -%}
+  {%- assign s_cap = s.caption | default: "" | strip -%}
+  {%- assign s_limit = s.width | times: 1.6 %}
+  <figure class="project-shot{% if s.half %} project-shot--half{% elsif s.height > s_limit %} project-shot--phone{% endif %}">
+    <picture{% if s_dark != "" %} class="shot--light"{% endif %}>
+      {% if s_phone != "" %}<source media="(max-width: 560px)" srcset="{{ s_phone | relative_url }}" width="{{ s.phone_width }}" height="{{ s.phone_height }}">{% endif %}
+      <img src="{{ s.src | relative_url }}" alt="{{ s.alt | escape }}" width="{{ s.width }}" height="{{ s.height }}" loading="lazy" decoding="async">
+    </picture>
+    {%- if s_dark != "" %}
+    <picture class="shot--dark">
+      {% if s_phone_dark != "" %}<source media="(max-width: 560px)" srcset="{{ s_phone_dark | relative_url }}" width="{{ s.phone_width }}" height="{{ s.phone_height }}">{% endif %}
+      <img src="{{ s_dark | relative_url }}" alt="{{ s.alt | escape }}" width="{{ s.width }}" height="{{ s.height }}" loading="lazy" decoding="async">
+    </picture>
+    {%- endif %}
+    {%- if s_cap != "" %}
+    <figcaption>{{ s_cap }}</figcaption>
+    {%- endif %}
+  </figure>
+  {%- endfor %}
+</div>
+{%- endif %}

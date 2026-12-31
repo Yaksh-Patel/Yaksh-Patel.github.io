@@ -19,6 +19,19 @@ behind it, and a metric you can defend. Predicting an amount instead? Take
 [Part 6]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}). No labels at all? Take
 [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}).
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (April 2024, the validation month)
+
+- The fair summary first. On known routes the model finds 52% of late trips and 32% of its flags are right. Over all trips it looks better, 63% and 38%, because rare routes are easy to flag. [Where it fails](#where-it-fails)
+- The same goes for ROC AUC: 0.838 on known routes, 0.865 on all. [How much of that is the label's quirk](#how-much-of-that-is-the-labels-quirk)
+- Shape mattered more than the algorithm. Logistic regression went from 0.784 to 0.845 with splines and one-hot zones. The three boosting libraries tie. [A real bake-off](#a-real-bake-off)
+- Calibration made the probabilities honest: the average went from 0.080 to 0.104, when 10.2% were late. [Making the probabilities honest](#making-the-probabilities-honest)
+- A threshold taken from costs, about 0.17, cost 292 per 1,000 trips against 368 at the usual 0.5, with example prices. [Choosing the threshold](#choosing-the-threshold)
+- Rebalancing the classes didn't help. Doing nothing had the best PR AUC, 0.523. [Class imbalance](#class-imbalance-what-helps-and-what-harms)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -434,6 +447,9 @@ print(roc_auc_score(y, p), average_precision_score(y, p), log_loss(y, p))
 | LightGBM | 0.865 | 0.537 | 0.231 |
 | XGBoost | 0.865 | 0.539 | 0.231 |
 
+All trips. On known routes only, LightGBM's ROC AUC is 0.838: see [the next section](#how-much-of-that-is-the-labels-quirk).
+The 0.776 earlier was the six-feature teaching model. The straight-line row here uses the full set of features, with zones grouped into boroughs.
+
 The same models on the Brier score, with the time each took to fit:
 
 | Model | Brier | Fit (s) |
@@ -511,6 +527,8 @@ arithmetic on it.
 
 Here is one model at two thresholds: the default 0.5, and 0.18, the one with the highest F1 on April.
 
+**The basic rates**
+
 | Metric and formula | At 0.5 | At 0.18 |
 |---|---:|---:|
 | Accuracy<br>$$(TP+TN)/n$$ | 0.917 | 0.899 |
@@ -521,16 +539,6 @@ Here is one model at two thresholds: the default 0.5, and 0.18, the one with the
 | False negative rate (miss rate)<br>$$FN/(FN+TP)$$ | 0.751 | 0.475 |
 | Negative predictive value (NPV)<br>$$TN/(TN+FN)$$ | 0.922 | 0.947 |
 | False discovery rate (FDR)<br>$$FP/(FP+TP)$$ | 0.228 | 0.501 |
-| F1<br>$$2PR/(P+R)$$ | 0.377 | 0.512 |
-| F2 (recall counts more)<br>$$5PR/(4P+R)$$ | 0.288 | 0.519 |
-| F0.5 (precision counts more)<br>$$1.25PR/(0.25P+R)$$ | 0.544 | 0.504 |
-| Jaccard index (threat score)<br>$$TP/(TP+FP+FN)$$ | 0.232 | 0.344 |
-| Balanced accuracy<br>(recall + specificity) / 2 | 0.620 | 0.733 |
-| G-mean<br>$$\sqrt{\text{recall} \times \text{specificity}}$$ | 0.497 | 0.703 |
-| Matthews correlation (MCC)<br>see below | 0.409 | 0.456 |
-| Cohen's kappa<br>see below | 0.345 | 0.455 |
-
-In the formulas $$P$$ is precision and $$R$$ is recall.
 
 **Accuracy** is the share of all calls that were right. At the threshold with the best F1 the model
 scores 0.8993. Saying "on time" to everybody scores 0.8994. By accuracy, a model that catches
@@ -549,6 +557,19 @@ better than it is when positives are rare, because it is divided by a huge pool 
 "always on time" already has an NPV of 0.899. **FDR** is one minus precision: the share of
 flags that were wrong.
 
+**The combined scores**
+
+| Metric and formula | At 0.5 | At 0.18 |
+|---|---:|---:|
+| F1<br>$$2PR/(P+R)$$ | 0.377 | 0.512 |
+| F2 (recall counts more)<br>$$5PR/(4P+R)$$ | 0.288 | 0.519 |
+| F0.5 (precision counts more)<br>$$1.25PR/(0.25P+R)$$ | 0.544 | 0.504 |
+| Jaccard index (threat score)<br>$$TP/(TP+FP+FN)$$ | 0.232 | 0.344 |
+| Balanced accuracy<br>(recall + specificity) / 2 | 0.620 | 0.733 |
+| G-mean<br>$$\sqrt{\text{recall} \times \text{specificity}}$$ | 0.497 | 0.703 |
+
+In the formulas $$P$$ is precision and $$R$$ is recall.
+
 **F1** is the harmonic mean of precision and recall, so it is dragged towards the lower of the
 two. It treats them as equally important, which is a decision about costs you may not have meant
 to make, and it ignores true negatives. Its floor isn't zero: flagging every April trip scores
@@ -564,6 +585,13 @@ in image segmentation (as intersection over union) and in multilabel problems.
 
 **Balanced accuracy** averages recall over the two classes, and **G-mean** multiplies them, so
 both punish a model that ignores one class. Neither notices a low precision.
+
+**The chance-corrected ones**
+
+| Metric and formula | At 0.5 | At 0.18 |
+|---|---:|---:|
+| Matthews correlation (MCC)<br>see below | 0.409 | 0.456 |
+| Cohen's kappa<br>see below | 0.345 | 0.455 |
 
 **MCC** is the correlation between predicted and actual labels, from −1 to 1, with 0 for guessing.
 It uses all four boxes, and is high only when the model does well on both classes. When someone

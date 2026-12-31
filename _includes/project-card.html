@@ -10,18 +10,22 @@
   Right-hand media slot, in order of preference:
     card_image: a screenshot (path under /assets/images/projects/), with card_image_alt
                 (not `image:`, which is the share-card image every page inherits)
+                and, if there is one, card_image_dark for the dark theme. 800x500.
     metrics:  a list of {label, value} already published on the project page,
-              shown as stat tiles
+              shown as stat tiles when `card_metrics: true` is set as well
   Neither key → no media column; the text column still caps at 62ch.
 {%- endcomment -%}
 {%- assign p_github = project.github    | default: "" | strip -%}
 {%- assign p_demo   = project.demo      | default: "" | strip -%}
 {%- assign p_paper  = project.paper     | default: "" | strip -%}
 {%- assign p_image  = project.card_image | default: "" | strip -%}
+{%- assign p_image_dark = project.card_image_dark | default: "" | strip -%}
 {%- assign p_alt    = project.card_image_alt | default: "" | strip -%}
 {%- if p_alt == "" -%}{%- assign p_alt = project.title | append: " screenshot" -%}{%- endif -%}
 {%- assign has_media = false -%}
-{%- if p_image != "" or project.metrics -%}{%- assign has_media = true -%}{%- endif -%}
+{%- assign has_tiles = false -%}
+{%- if project.metrics and project.card_metrics -%}{%- assign has_tiles = true -%}{%- endif -%}
+{%- if p_image != "" or has_tiles -%}{%- assign has_media = true -%}{%- endif -%}
 
 <article class="project-card{% if project.ai_assisted %} project-card--lab{% endif %}{% if has_media %} project-card--media{% endif %}">
   <div class="project-body">
@@ -56,13 +60,16 @@
 
   {% if p_image != "" %}
   <figure class="project-media">
-    <img src="{{ p_image | relative_url }}" alt="{{ p_alt }}" width="800" height="500" loading="lazy" decoding="async" />
+    <img{% if p_image_dark != "" %} class="shot--light"{% endif %} src="{{ p_image | relative_url }}" alt="{{ p_alt | escape }}" width="800" height="500" loading="lazy" decoding="async" />
+    {%- if p_image_dark != "" %}
+    <img class="shot--dark" src="{{ p_image_dark | relative_url }}" alt="{{ p_alt | escape }}" width="800" height="500" loading="lazy" decoding="async" />
+    {%- endif %}
   </figure>
-  {% elsif project.metrics %}
+  {% elsif has_tiles %}
   <div class="project-media project-stats">
     <span class="project-stats-label">Results</span>
     <dl>
-      {% for m in project.metrics %}
+      {% for m in project.metrics limit:3 %}
       <div class="stat-tile"><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd></div>
       {% endfor %}
     </dl>

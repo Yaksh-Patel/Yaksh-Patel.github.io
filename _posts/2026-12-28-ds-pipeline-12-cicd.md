@@ -18,6 +18,18 @@ it. You leave with tests that catch real mistakes, a workflow that runs them on 
 change, a script that decides whether a retrained model may replace the current one, and a
 release process with an undo button.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short**
+
+- I planted eight bugs. The tests caught seven, and the eighth needed a new test. [Break the code on purpose](#run-them-then-break-the-code-on-purpose)
+- All 43 tests pass in about 10 seconds. [Run them](#run-them-then-break-the-code-on-purpose)
+- The gate let through a retrained model that was better by 0.092 minutes, interval 0.080 to 0.104. [The gate](#the-gate-champion-against-challenger)
+- It blocked one trained on damaged data. The average moved only from 4.40 to 4.48, but the error on Brooklyn trips was up 116%. [The gate](#the-gate-champion-against-challenger)
+- The Airflow schedule, the deploy workflow and the Terraform file were not run. [Let the pipeline train](#let-the-pipeline-train), [Ship with a way back](#ship-with-a-way-back), [Infrastructure as code](#infrastructure-as-code)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -62,6 +74,8 @@ A normal program breaks loudly. An ML system can be badly wrong while every requ
 200 OK. To see how badly, I took the finished duration model, left it untouched, and made
 small mistakes in the inputs, the kind a serving layer makes. Then I scored the 100,000 May
 2024 trips. MAE is the mean absolute error, the average miss in minutes.
+
+{% include run-label.html run="yes" %}
 
 | Mistake in the inputs | MAE on May 2024 (min) | Change |
 |---|---:|---:|
@@ -454,6 +468,8 @@ predictions are finite and physically possible (here between 1.2 and 91.7 minute
 On my machine, with the taxi files present, all 43 tests pass in about 10 seconds. In a clean
 copy with no data and no model, as CI sees it:
 
+{% include run-label.html run="yes" %}
+
 ```text
 tests/test_data.py ..........s                                           [ 25%]
 tests/test_features.py .......                                           [ 41%]
@@ -608,6 +624,8 @@ Here is the monthly retrain as an [Apache Airflow](https://airflow.apache.org/do
 DAG. I haven't run this one here; it follows the Airflow 3 docs. The commands inside it
 are the project's own.
 
+{% include run-label.html run="no" %}
+
 ```python
 from datetime import datetime, timedelta
 
@@ -741,6 +759,8 @@ print(f"{diff.mean():+.3f} minutes, 95% interval {low:+.3f} to {high:+.3f}")
 print("promote" if high < MARGIN else "keep the current model")
 ```
 
+{% include run-label.html run="yes" %}
+
 ```text
 -0.092 minutes, 95% interval -0.104 to -0.080
 promote
@@ -765,6 +785,7 @@ month with true answers, which no earlier decision has touched.
 The full script, `parts/part12_gate.py`, adds the other two rules and judges three challengers.
 
 <figure class="sketch sketch--wide">
+  {% include run-label.html run="yes" %}
   <div class="sketch-frame">{% include diagram-ds12-gate.html %}</div>
   <figcaption>Three challengers against the model trained on January to March, scored on 100,000 May trips.</figcaption>
 </figure>
@@ -812,6 +833,8 @@ Google Cloud Run. I haven't run this one here; it follows the
 [GitHub](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-google-cloud-platform)
 and [Cloud Run](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration)
 docs, and passes actionlint. The full file is `parts/part12_deploy.yml`.
+
+{% include run-label.html run="no" text="from the docs, December 2026; the file passes actionlint" %}
 
 {% raw %}
 ```yaml
@@ -908,6 +931,8 @@ make that the first step of saying no.
 **Rollback is one command.** The previous revision still exists, so going back means moving
 traffic:
 
+{% include run-label.html run="no" %}
+
 ```bash
 gcloud run revisions list --service taxi-duration --region us-central1   # find the last good one
 gcloud run services update-traffic taxi-duration --region us-central1 \
@@ -962,6 +987,8 @@ This is the heart of what the deployment above needs, in Terraform. I haven't ru
 here; it follows the
 [Google provider docs](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_v2_service).
 The full file is `parts/part12_main.tf`.
+
+{% include run-label.html run="no" %}
 
 ```hcl
 resource "google_service_account" "runtime" { # who the service runs as: no roles at all

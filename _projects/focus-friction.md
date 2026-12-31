@@ -13,6 +13,19 @@ ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code, Codex"
 platform: "Android · Expo SDK 57 · React Native 0.86 · Kotlin native modules · SQLite"
+card_image: /assets/images/projects/focus-card-light.jpg
+card_image_dark: /assets/images/projects/focus-card-dark.jpg
+card_image_alt: "Three FocusFriction screens with sample notes: the notes home, the pause screen with a sum to solve, and today's counts."
+shots:
+  - src: /assets/images/projects/focus-screens-light.webp
+    dark: /assets/images/projects/focus-screens-dark.webp
+    width: 1440
+    height: 950
+    phone: /assets/images/projects/focus-screens-phone.webp
+    phone_width: 624
+    phone_height: 905
+    alt: "The pause screen over an app called Scoopful, with four note headings and the sum 35 − 10 to solve. On a wide screen there are two more: the notes home, with coloured notes and checklists, and the Focus tab, with today's count of 4 paused, 2 continued, 1 skipped and 1 backed out."
+    caption: "The app being paused here is Scoopful, my food log. The notes and counts are samples."
 tags: [React Native, Expo, Kotlin, Android, AI-Assisted]
 ---
 
@@ -110,5 +123,5 @@ android/…/focusfriction/
 
 Android-only by design: the interception model has no iOS equivalent.
 
-Full walkthrough and setup steps are in the
-[repository README](https://github.com/Yaksh-Patel/FocusFriction).
+The full walkthrough is in [How interception works](https://github.com/Yaksh-Patel/FocusFriction/blob/main/docs/how-it-works.md),
+and the setup steps are in [Build and run](https://github.com/Yaksh-Patel/FocusFriction/blob/main/docs/build.md).

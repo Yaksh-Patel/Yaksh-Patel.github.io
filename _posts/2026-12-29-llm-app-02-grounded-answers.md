@@ -15,13 +15,29 @@ question goes in and five chunks of documentation come out. This part is the nex
 small open model reads those five chunks and writes an answer that cites them, or says
 the docs don't have one. The assistant answers data science questions from the
 scikit-learn, LightGBM and MLflow docs and my pipeline series, and runs on a laptop. Every
-figure below is from 83 test questions, 67 that the docs can answer and 16 that they
+figure below is from the first test: 83 questions, 67 that the docs can answer and 16 that they
 can't. Larger AI models (Claude) wrote the questions and marked the answers, and no person
 has checked the marks; [Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }})
 is about how far to trust them.
 
-**Updated 31 December 2026:** a later test on 180 new questions, with ML Atlas added to the sources, showed the same pattern. It is [near the end](#the-same-comparisons-on-180-new-questions). Everything
+**Updated 31 December 2026:** the new test, 180 questions with ML Atlas added to the sources, showed the same pattern. It is [near the end](#the-same-comparisons-on-180-new-questions). Everything
 else here is from the first test, on the docs alone.
+
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (first test, 83 questions, unless a line says otherwise)
+
+- Search added 59 points over the same model answering from memory, interval 47 to 70. [From memory against with search](#from-memory-against-with-search)
+- It handled 15 of the 16 questions the docs can't answer. [Refusing](#refusing)
+- The 9B model beat the 4B by 7 points, interval 1 to 13. [4B against 9B](#4b-against-9b)
+- No citation pointed to a source that wasn't shown, but only 56 of 61 answers were fully supported by their sources. [Citations](#citations-and-what-code-can-check)
+- Reading the prompt took 6.9 of the 9.8 seconds. [Where the seconds go](#where-the-seconds-go)
+- **New test, 180 questions:** search added 63 points over memory, interval 54 to 71. [The same comparisons](#the-same-comparisons-on-180-new-questions)
+- AI wrote the questions and marked the answers. **No person has checked either.**
+
+</aside>
+
+{% include llm-groups.html %}
 
 <details class="toc" markdown="1">
 <summary>On this page</summary>
@@ -176,7 +192,9 @@ The baseline is the same 9B model with no sources, told to be
 brief and to say "I don't know" when it doesn't. "Good" means a fully correct answer, or
 a refusal when the docs have no answer.
 
-| 9B model, 83 test questions | From memory | With search |
+{% include test-label.html test="first" %}
+
+| 9B model, first test | From memory | With search |
 |---|---|---|
 | Good | 14% | 73% |
 | 95% interval | 7 to 23 | 64 to 82 |
@@ -202,6 +220,8 @@ A larger model would also remember more (not run).
 ## 4B against 9B
 
 The same prompt and the same five sources went to a smaller model, Qwen 3.5 4B.
+
+{% include test-label.html test="first" %}
 
 | Search plus | 4B | 9B |
 |---|---|---|
@@ -229,8 +249,9 @@ This is the split I would run first on any RAG system. For each answerable quest
 a section from the answer key among the five sources? Then count the marks on each side.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first-67" %}
   <div class="sketch-frame">{% include diagram-llm2-found.html %}</div>
-  <figcaption>The 9B model on the 67 answerable test questions, split by whether search had put the right section in the prompt.</figcaption>
+  <figcaption>The 9B model on the 67 answerable first-test questions, split by whether search had put the right section in the prompt.</figcaption>
 </figure>
 
 With the right section in the prompt, the 9B model was fully right on 44 of 51 questions
@@ -253,9 +274,11 @@ the sources are on the right topic and almost answer.
 
 ## The same comparisons on 180 new questions
 
-These are new questions over the docs and ML Atlas: 150 with an answer and 30 without. All the systems were marked together, blind.
+These are the new test's questions, over the docs and ML Atlas: 150 with an answer and 30 without. All the systems were marked together, blind.
 
-| 180 new questions | 9B from memory | Search + 4B | Search + 9B |
+{% include test-label.html test="new" %}
+
+| New questions | 9B from memory | Search + 4B | Search + 9B |
 |---|---|---|---|
 | Good | 13% | 68% | 76% |
 | 95% interval | 8 to 18 | 62 to 75 | 69 to 82 |
@@ -265,11 +288,11 @@ These are new questions over the docs and ML Atlas: 150 with an answer and 30 wi
 | Refused | 0 | 5 | 6 |
 | Handled, of 30 unanswerable | 1 | 27 | 26 |
 
-Search added 63 points (interval 54 to 71), and the 9B beat the 4B by 7 (1 to 13). In a separate, earlier marking the search + 9B answers got 139 of 180, 77%, which
-is the score I quote for the assistant.
+Search added 63 points (interval 54 to 71), and the 9B beat the 4B by 7 (1 to 13). The search + 9B answers got
+139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons.
 
 The split by search repeats too. With the right section in the prompt, 111 of 129 answers were good. Without it, 1 of 21 was. (These two counts are from the
-earlier marking.)
+first marking.)
 
 ## What a citation does not prove
 
@@ -315,6 +338,7 @@ questions. Part 3 keeps them as separate marks for that reason.
 ## Where the seconds go
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first" %}
   <div class="sketch-frame">{% include diagram-llm2-seconds.html %}</div>
   <figcaption>Median seconds per question on my laptop. With sources in the prompt, the model spends more time reading than writing.</figcaption>
 </figure>

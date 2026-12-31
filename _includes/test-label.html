@@ -1,0 +1,13 @@
+{%- comment -%}
+  The small line over a table or sketch in the LLM app series that says which
+  test the numbers come from. test="first", "first-67" or "new" writes the standard
+  wording; text="..." writes anything else (a sub-group, the judge check, the
+  planted attacks).
+{%- endcomment -%}
+{%- case include.test -%}
+  {%- when "first" -%}{%- assign tl = "The first test · 83 questions · docs only" -%}
+  {%- when "first-67" -%}{%- assign tl = "The first test · the 67 of 83 questions with an answer · docs only" -%}
+  {%- when "new" -%}{%- assign tl = "New questions · 180 · docs and ML Atlas · second marking round" -%}
+  {%- else -%}{%- assign tl = include.text -%}
+{%- endcase -%}
+<p class="data-label">{{ tl }}</p>

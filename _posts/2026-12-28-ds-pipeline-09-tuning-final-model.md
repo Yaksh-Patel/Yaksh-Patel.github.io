@@ -21,6 +21,18 @@ it is for. The example is the regression one, predicting how many minutes a New 
 trip will take at the moment of pickup. If you came from another track, the method is the
 same and I say where the details change.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (MAE in minutes)
+
+- Route history was worth 1.46 minutes. Tuning after that was worth 0.20. [What tuning can and cannot buy](#what-tuning-can-and-cannot-buy)
+- Any search bought 0.26 to 0.32. The best method over the worst bought 0.06 more. [What happened](#what-happened)
+- With 200 validation trips the winning score flatters itself by 0.126. With 20,000 it is 0.001. [The winner's curse](#the-winners-curse)
+- On May, used once: 4.40 tuned, 4.30 after refitting with one more month. [The test set, once](#the-test-set-once-and-the-refit)
+- The average hides a lot: 3.73 on Manhattan pickups, 12.72 on the 303 Bronx ones. [Segments](#segments-the-model-card-and-sign-off)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -325,6 +337,8 @@ haven't run either here.
 
 ### Which one when
 
+{% include run-label.html run="part" text="grid, random, halving, TPE and a two-objective search; the rest is from papers and docs" %}
+
 | Your situation | What I'd use |
 |---|---|
 | One or two hyperparameters | grid |
@@ -435,6 +449,8 @@ study.best_value, study.best_params
 
 ### What happened
 
+{% include run-label.html run="yes" %}
+
 | Search, 24 trials | Best MAE, 1–15 April | Its range over five seeds | Winners on 16–30 April |
 |---|---|---|---|
 | No tuning, defaults | 5.108 | one fit | 5.179 |
@@ -462,6 +478,8 @@ noise is Optuna over random search, 0.037 on average, and five seeds is a thin b
 
 The interesting part is *when* the guided searches start to work. Both open with random
 trials: 20 by default in Hyperopt, 10 in Optuna. Average error of the trials they proposed:
+
+{% include run-label.html run="yes" %}
 
 | Search | Trials 1–10 | 11–20 | 21–24 |
 |---|---|---|---|
@@ -583,6 +601,8 @@ slice of the training folds, or average the best counts across folds.
 
 ## Which library
 
+{% include run-label.html run="part" text="scikit-learn, Hyperopt and Optuna; the other rows are from the docs, December 2026" %}
+
 | Library | What it gives you | Reach for it when |
 |---|---|---|
 | [scikit-learn](https://scikit-learn.org/stable/modules/grid_search.html) | grid, random and successive halving, with cross-validation built in | quick trials on a `Pipeline`; halving is still marked experimental |
@@ -600,6 +620,8 @@ Ray Tune, KerasTuner, SMAC3, FLAML or AutoGluon here; those rows follow their do
 
 The clouds run the same kinds of search as a managed service. You hand over a training script or
 container that reports a metric, and they start and stop the machines.
+
+{% include run-label.html run="no" %}
 
 | Service | Search methods in its docs |
 |---|---|

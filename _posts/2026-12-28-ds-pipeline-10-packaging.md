@@ -12,6 +12,19 @@ excerpt: "What a .pkl leaves out, how it breaks, when it is still fine, and how 
 
 You have a final model and its sign-off from [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}), sitting in one file on one laptop. This part turns it into something another machine can run and another person can trust. Coming in: `duration_model.joblib`, the pipeline that predicts how many minutes a New York taxi trip will take, at pickup. Going out: a checked **bundle** (the model file plus everything needed to use it), an HTTP service in front of it, and a recipe for a container image. Where that image runs is [Part 11]({{ '/blog/2026/12/28/ds-pipeline-11-cloud-deployment/' | relative_url }}).
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (MAE on May 2024, the test month, in minutes)
+
+- One edit to our own code, same model file: the error went from 4.30 to 4.48 with no error message. [The code is there, but different](#2-the-code-is-there-but-different)
+- Loading a pickle can run any code inside it. Load only files you made. [Loading runs whatever the file says](#4-loading-runs-whatever-the-file-says)
+- A service on UTC time instead of New York time would miss by 5.49 instead of 4.30. [Ship the features with the model](#ship-the-features-with-the-model)
+- The model takes 0.34 ms of about 4.1 for one trip. The rest is table work around it. [Where the time goes](#where-the-time-goes)
+- A half-second task in an `async def` endpoint kept a health check waiting 459 ms. In a plain `def` it took 2 ms. [Threads, workers and async](#threads-workers-and-async)
+- Docker was not run. Its files follow the docs. [Docker from zero](#docker-from-zero)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -549,6 +562,7 @@ def test_utc_time_becomes_new_york_time(client):
 **Latency** is how long one request takes. Report percentiles: p50 is the typical request, and one request in twenty is slower than p95. I timed each step inside the service for 500 single trips.
 
 <figure class="sketch sketch--wide">
+  {% include run-label.html run="yes" text="500 single trips, on my laptop" %}
   <div class="sketch-frame">{% include diagram-ds10-time.html %}</div>
   <figcaption>One prediction, to scale. The model itself is the small green end; the rest is pandas and scikit-learn preparing a single row.</figcaption>
 </figure>
@@ -612,6 +626,8 @@ Serving needs 26 of them. `service/requirements.txt` is cut out of the big file 
 
 ### The Dockerfile
 
+{% include run-label.html run="no" %}
+
 ```dockerfile
 # syntax=docker/dockerfile:1
 
@@ -669,6 +685,8 @@ If the code were copied before the packages were installed, every typo fix would
 
 Docker sends files from the project folder to the builder first. A `.dockerignore` file controls what goes along. I prefer to shut everything out and let a few things in, so data and secrets can't slip through:
 
+{% include run-label.html run="no" %}
+
 ```text
 *
 !pyproject.toml
@@ -691,6 +709,8 @@ Baking the bundle in, as here, makes one thing to version, test and roll back, a
 
 These commands and the Compose file are also not run here. They follow the Docker docs, including the [Compose file reference](https://docs.docker.com/reference/compose-file/services/).
 
+{% include run-label.html run="no" %}
+
 ```bash
 docker build -t taxi-duration:1.0.0 .
 docker run --rm -p 8080:8080 taxi-duration:1.0.0
@@ -700,6 +720,8 @@ curl localhost:8080/ready
 On an Apple Silicon Mac, add `--platform linux/amd64` to the build if the server has an Intel or AMD processor.
 
 **Docker Compose** writes those flags down in a file. It earns its place when you run several containers together, such as the API with a database, and it's handy even for one:
+
+{% include run-label.html run="no" %}
 
 ```yaml
 services:
@@ -727,6 +749,8 @@ services:
 
 Your cloud's registry sits next to where the container will run. The commands follow each provider's docs. I haven't run them here, and the capitals are yours to fill in.
 
+{% include run-label.html run="no" %}
+
 ```bash
 # AWS: Amazon ECR
 aws ecr get-login-password --region REGION | \
@@ -748,6 +772,8 @@ docker push REGISTRY.azurecr.io/taxi-duration:1.0.0
 Tag with a version or the Git commit, and deploy that exact tag. `latest` is only a label that moves, and "which `latest` was it on Tuesday?" has no good answer.
 
 An image also ages. The code doesn't change, but new holes are found in the packages inside it, so scan when you build and keep scanning afterwards:
+
+{% include run-label.html run="no" %}
 
 | | Built-in scanning | Notes |
 |---|---|---|

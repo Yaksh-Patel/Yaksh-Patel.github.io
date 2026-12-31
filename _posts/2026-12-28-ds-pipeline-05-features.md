@@ -26,6 +26,18 @@ Every model score in this part is measured on April, the validation month. Choos
 decision, and a decision made by looking at the test month uses the test month up. May stays
 closed for decisions until [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}).
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (April 2024, the validation month; MAE in minutes)
+
+- Route history took the error from 5.56 to 4.10. No other group of features came close. [What makes a good feature](#what-makes-a-good-feature)
+- I planted ten columns of pure noise. Split counts, gain and SHAP kept all ten. [Ten planted noise columns](#ten-planted-noise-columns)
+- Those ten columns cost only 0.04 minutes at 30,000 rows. [Ten planted noise columns](#ten-planted-noise-columns)
+- Four features give 86% of all the improvement there is. [How many to keep](#how-many-to-keep-the-elbow)
+- Choosing features outside cross-validation got an AUC of 0.89 out of pure noise. Done properly it was 0.51. [Selecting outside cross-validation](#selecting-outside-cross-validation)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 

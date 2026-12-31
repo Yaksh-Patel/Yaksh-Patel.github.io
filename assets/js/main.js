@@ -406,6 +406,122 @@
     window.addEventListener('load', updateAll);
   }
 
+  /* ---- "On this page" -------------------------------------------------
+     Long posts (.post-layout--contents) list their h2s twice: in a rail in
+     the right margin from 1100px, and behind a Contents button on smaller
+     screens. CSS decides which one shows. The section being read is marked
+     with aria-current. Escape or a tap outside closes the button's panel, and
+     focus goes back to the button. */
+  function initContents() {
+    var post = document.querySelector('.post-layout--contents');
+    var rail = document.getElementById('pageRail');
+    if (!post || !rail) return;
+    var heads = Array.prototype.filter.call(post.querySelectorAll('.post-content > h2'), function (h) { return h.id; });
+    if (heads.length < 3) return;
+
+    function list() {
+      var ul = document.createElement('ul');
+      ul.className = 'contents-list';
+      heads.forEach(function (h) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    function nav() {
+      var n = document.createElement('nav');
+      n.setAttribute('aria-label', 'On this page');
+      var p = document.createElement('p');
+      p.className = 'contents-title';
+      p.textContent = 'On this page';
+      n.appendChild(p);
+      n.appendChild(list());
+      return n;
+    }
+
+    var railNav = nav();
+    rail.appendChild(railNav);
+
+    var dock = document.createElement('div');
+    dock.className = 'contents-dock';
+    var panel = nav();
+    panel.className = 'contents-panel';
+    panel.id = 'contentsPanel';
+    panel.hidden = true;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'contents-btn';
+    btn.textContent = 'Contents';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'contentsPanel');
+    /* Button first, so Tab goes from it into the panel; the CSS puts the panel above it. */
+    dock.appendChild(btn);
+    dock.appendChild(panel);
+    post.appendChild(dock);
+
+    var groups = [railNav, panel].map(function (n) {
+      return { box: n, links: Array.prototype.slice.call(n.querySelectorAll('a')) };
+    });
+    var current = -1;
+
+    /* Scroll the list itself, never the page, so the marked line stays in view. */
+    function reveal(g) {
+      if (current < 0 || !g.box.clientHeight) return;
+      var a = g.links[current].getBoundingClientRect();
+      var b = g.box.getBoundingClientRect();
+      if (a.top < b.top + 30 || a.bottom > b.bottom - 30) {
+        g.box.scrollTop += a.top - b.top - b.height / 2;
+      }
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) reveal(groups[1]);
+    }
+    btn.addEventListener('click', function () { setOpen(panel.hidden); });
+    panel.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.hidden && !dock.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+    });
+
+    var end = post.querySelector('.page-end');
+    function update() {
+      var i = -1;
+      while (i + 1 < heads.length && heads[i + 1].getBoundingClientRect().top <= 110) i++;
+      var past = heads[0].getBoundingClientRect().top < 110;
+      var done = end && end.getBoundingClientRect().top < window.innerHeight - 40;
+      dock.classList.toggle('is-shown', past && !done);
+      if ((!past || done) && !panel.hidden) setOpen(false);
+      if (i === current) return;
+      groups.forEach(function (g) {
+        if (current >= 0) g.links[current].removeAttribute('aria-current');
+        if (i >= 0) g.links[i].setAttribute('aria-current', 'true');
+      });
+      current = i;
+      groups.forEach(reveal);
+    }
+    var pending = false;
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () { pending = false; update(); });
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('load', schedule);
+    update();
+  }
+
   /* ---- Tenure ---------------------------------------------------------
      The hero states years of experience, counted from the start date on the
      element and rounded DOWN to the nearest half year: 3, 3.5, 4, 4.5 ...
@@ -469,5 +585,6 @@
     initReveal();
     initWritingFilters();
     initScrollCues();
+    initContents();
   });
 })();

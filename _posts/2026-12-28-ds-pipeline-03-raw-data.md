@@ -18,6 +18,20 @@ York yellow taxi trip, with facts known at pickup and the trip's duration as the
 On the way I cover the storage systems, cloud services and habits that make such a table
 something you can rebuild next month and defend in a review.
 
+Following the taxi example only? Jump to [Cleaning with a paper trail](#cleaning-with-a-paper-trail). The sections before it are marked "Reference".
+
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short**
+
+- Cleaning removed 3.6% of rows in January 2024 and 6.7% in January 2025. [Cleaning with a paper trail](#cleaning-with-a-paper-trail)
+- One rule, positive fares only, removed 71,270 rows in January 2025, 56% of everything cut, and many look like real rides. [The rejects are data too](#the-rejects-are-data-too)
+- The share of trips with no passenger count went from 4.7% to 15.5% in a year. [Contracts, checks and drift](#contracts-checks-and-drift)
+- Splitting the data into 6,949 tiny files made reading it over 300 times slower. [Partitioning, and how to overdo it](#partitioning-and-how-to-overdo-it)
+- Each row may use only what was known at its own moment. [Point-in-time correctness](#point-in-time-correctness)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -27,6 +41,8 @@ something you can rebuild next month and defend in a review.
 </details>
 
 ## Lakes, warehouses and the three layers
+
+<p class="ref-label">Reference</p>
 
 Most company data platforms are a variation on one picture.
 
@@ -83,6 +99,8 @@ trip"). Many wrong joins are two people assuming different grains.
 
 ## The ETL pipeline, end to end
 
+<p class="ref-label">Reference</p>
+
 The work in this part has a name. An **ETL** pipeline **extracts** data from where it is made,
 **transforms** it into something you can trust, and **loads** it where people and models read it.
 **ELT** is the same work in another order: load the raw data first, then transform it inside
@@ -104,6 +122,8 @@ This project is a small ELT pipeline. Here is each step, and where this part cov
 | Run it again | Same command, same table | [Schedules and reruns](#running-the-etl-transformations-schedules-and-reruns) |
 
 ## Where data comes from
+
+<p class="ref-label">Reference</p>
 
 | Source | How you pull it | What goes wrong |
 |---|---|---|
@@ -185,6 +205,8 @@ requirements are satisfied by that.
 
 ## File formats and partitioning, measured
 
+<p class="ref-label">Reference · measured on the taxi files</p>
+
 I took the first million trips of January 2024 (19 columns), saved them in six forms, and read
 each back with pandas. "Two columns" means only pickup time and distance.
 
@@ -245,6 +267,8 @@ enough: at 45 MB it's already below that range, so there is no reason to split i
 
 ## Choosing an engine
 
+<p class="ref-label">Reference</p>
+
 The same question, trips and median distance by pickup zone and hour, over 9.55 million rows
 (January to March 2024), each run in its own process:
 
@@ -273,6 +297,8 @@ one row per file with its path, checksum, label, source and licence. Everything 
 that table.
 
 ## The same platform on three clouds
+
+<p class="ref-label">Reference</p>
 
 The jobs are the same everywhere and only the names change. I checked these against each
 provider's documentation in December 2026. Names move often. Google renamed several in

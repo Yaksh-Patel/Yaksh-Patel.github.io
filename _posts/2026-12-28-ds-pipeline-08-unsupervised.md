@@ -20,6 +20,18 @@ a ranked list of odd rows, each with evidence that it means something. If your d
 target, read the [regression]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}) or
 [classification]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }}) track instead. You don't need either to follow this one.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (zones and trips, January to March 2024, checked on April)
+
+- I kept five groups of pickup zones. The separation is weak, silhouette 0.30, but five is the most stable choice, 0.75. [Choosing the number of groups](#choosing-the-number-of-groups)
+- Two components hold 82% of the variance in 24 hourly columns. [Fewer columns](#fewer-columns-pca-svd-and-nmf)
+- In April, 112 of 118 zones kept their group. [Putting it into production](#putting-it-into-production)
+- For planted errors, Isolation Forest went from an average precision of 0.06 to 0.25 with better features. The best detector, a one-class SVM, reached 0.55. [Scoring a detector](#scoring-a-detector-with-almost-no-labels)
+- With nothing planted, 154 of the 200 oddest trips had a fare under USD 3, a real data problem. [What turned up on its own](#what-turned-up-on-its-own)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 

@@ -2,7 +2,14 @@
 layout: default
 ---
 
-<article class="post-layout">
+{%- comment -%}
+  "On this page": a rail in the right margin from 1100px, a Contents button
+  below that. Both are filled by main.js (initContents) from the h2s of the
+  post. A post gets them when it has a contents list, or with `contents: true`.
+{%- endcomment -%}
+{%- assign has_contents = page.contents -%}
+{%- if content contains 'class="toc"' -%}{%- assign has_contents = true -%}{%- endif %}
+<article class="post-layout{% if has_contents %} post-layout--contents{% endif %}">
   <header class="post-header">
     {%- comment -%} Breadcrumb: the first category that is a known topic. {%- endcomment -%}
     {%- assign crumb_topic = nil -%}
@@ -62,4 +69,8 @@ layout: default
   {% endif %}
 
   {% include page-end.html %}
+
+  {% if has_contents %}
+  <div class="page-rail" id="pageRail"></div>
+  {% endif %}
 </article>

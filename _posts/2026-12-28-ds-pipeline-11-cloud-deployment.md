@@ -20,6 +20,18 @@ the three big clouds, one deployment route on each, and a way to release a new m
 you can take back. If you skipped earlier parts: the model predicts how many minutes a New
 York taxi trip will take, at the moment of pickup.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short**
+
+- One trip takes 2.9 ms on one core. In batches it is 0.032 ms, so a month of trips takes about two minutes. [Size it before you rent it](#size-it-before-you-rent-it)
+- A table of 384,216 answers worked out in advance covers 88% of May trips, with an MAE of 3.96 minutes against 3.91 for the live model. [Between batch and online](#the-option-between-batch-and-online)
+- Running a new model in shadow needs about 491 trips to show it is better. A 50/50 split needs about 22,200. [Why shadow needs so few trips](#why-shadow-needs-so-few-trips)
+- AWS, Google Cloud and Azure sell the same parts under different names. [One architecture](#one-architecture-three-sets-of-names)
+- The three deployments were not run. The commands follow the docs. [Three deployments](#three-deployments-one-per-cloud)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -186,9 +198,12 @@ much work arrives. Here is the final model on one core, called with bigger and b
 batches.
 
 <figure class="sketch sketch--wide">
+  {% include run-label.html run="yes" text="the final model on one core of a laptop" %}
   <div class="sketch-frame">{% include diagram-ds11-batch-size.html %}</div>
   <figcaption>Measured on one core of a laptop. Grouping trips cuts the computing time for each one about ninety-fold, and makes the caller wait longer.</figcaption>
 </figure>
+
+{% include run-label.html run="yes" text="the final model on one core of a laptop" %}
 
 | Trips per call | Time for the call | Time per trip | Trips per second |
 |---:|---:|---:|---:|
@@ -297,6 +312,8 @@ names.
 
 ### Building the model
 
+{% include run-label.html run="no" %}
+
 | Job | Service on each cloud |
 |---|---|
 | Files | **AWS:** S3<br>**Google:** Cloud Storage<br>**Azure:** Blob Storage, Data Lake Storage |
@@ -310,6 +327,8 @@ names.
 | Image registry | **AWS:** ECR<br>**Google:** Artifact Registry<br>**Azure:** Container Registry (ACR) |
 
 ### Running and guarding it
+
+{% include run-label.html run="no" %}
 
 | Job | Service on each cloud |
 |---|---|
@@ -338,6 +357,8 @@ customers to open-source solutions they run themselves.
 ### Databricks and Snowflake
 
 Both run on top of all three clouds, and many teams meet them first.
+
+{% include run-label.html run="no" %}
 
 | Job | Databricks | Snowflake |
 |---|---|---|
@@ -429,11 +450,15 @@ Build once, for the processor type the service will run on. All three examples b
 ordinary x86 machines, so on an Apple Silicon laptop, forgetting `--platform` gives you an
 image that won't start there.
 
+{% include run-label.html run="no" %}
+
 ```bash
 docker build --platform linux/amd64 -t taxi-duration:1.0.0 .
 ```
 
 ### Google Cloud: Cloud Run
+
+{% include run-label.html run="no" %}
 
 ```bash
 PROJECT=my-project; REGION=us-central1
@@ -473,6 +498,8 @@ roles once, as the
 [tutorial](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-getting-started.html)
 shows: one lets ECS pull the image and write logs, the other lets it build the load balancer.
 
+{% include run-label.html run="no" %}
+
 ```bash
 ACCOUNT=123456789012; REGION=us-east-1
 REGISTRY=$ACCOUNT.dkr.ecr.$REGION.amazonaws.com
@@ -503,6 +530,8 @@ private subnets with `--network-configuration`, which
 or put authentication in the app.
 
 ### Azure: Container Apps
+
+{% include run-label.html run="no" %}
 
 ```bash
 RG=taxi; LOCATION=eastus
@@ -653,6 +682,8 @@ I measured it with two real candidates, both trained on January to March and com
 May: LightGBM with default settings (MAE 4.631) and with tuned settings (4.395), a gain of
 0.236 minutes. To detect that gain with 80% power at the 5% level, you need roughly:
 
+{% include run-label.html run="yes" text="trip counts calculated from errors measured on May 2024" %}
+
 | Design | Trips needed | At the average pickup rate |
 |---|---:|---:|
 | Shadow, same trips to both | 491 | 6 minutes |
@@ -682,6 +713,8 @@ then move traffic
 ([docs](https://docs.cloud.google.com/run/docs/rollouts-rollbacks-traffic-migration)). As
 before, I haven't run these:
 
+{% include run-label.html run="no" %}
+
 ```bash
 gcloud run deploy taxi-duration --image $NEW_IMAGE --region $REGION \
   --no-traffic --tag candidate
@@ -694,6 +727,8 @@ gcloud run services update-traffic taxi-duration --region $REGION \
 
 On Container Apps, pin traffic to the current revision *first*, so that a new one starts with
 none ([docs](https://learn.microsoft.com/en-us/azure/container-apps/blue-green-deployment)):
+
+{% include run-label.html run="no" %}
 
 ```bash
 az containerapp ingress traffic set --name taxi-duration --resource-group $RG \

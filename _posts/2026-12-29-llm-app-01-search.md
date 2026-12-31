@@ -21,6 +21,21 @@ score it, and say why it misses when it does.
 **Updated 31 December 2026:** added [results on 180 new questions](#the-new-test-180-questions) and [two later attempts to improve the search](#two-later-attempts-names-and-fine-tuning),
 one of them a fine-tuned model. The rest of the series explains the first test, on 83 questions about the docs.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (first test, 83 questions, unless a line says otherwise)
+
+- Search turned 14% good answers into 73%. [The results](#the-results-in-one-glance)
+- With the right section in the prompt, 44 of 51 answers were fully right. Without it, 2 of 16. [The results](#the-results-in-one-glance)
+- Keywords and meaning together found the right section for 72% of questions, keywords alone for 58%. [Search results](#search-results)
+- Two rerankers gave [no clear gain](#rerankers). Neither did rewriting the question: 72% to 79%, interval on the gain -3 to 18 points. [Rewriting](#rewriting-the-question-before-searching)
+- **New test, 180 questions:** 77% good, interval 71 to 83. It can't be compared with the 73%. [The new test](#the-new-test-180-questions)
+- AI wrote the questions and marked the answers. **No person has checked either.**
+
+</aside>
+
+{% include llm-groups.html %}
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -75,10 +90,12 @@ the docs' words is where this part ends up.
 
 ## The results in one glance
 
-This is the **first test**, on the docs without ML Atlas. There are 124 questions. I used 41 of them, the **dev** questions, to choose settings. The other 83, the **test**
+This is the **first test**, on the docs without ML Atlas. There are 124 questions. I used 41 of them, the **dev** questions, to choose settings. The other 83, the **first test**
 questions, were held back for the final scores: 67 that the docs can answer
 and 16 that sound as if they belong but have no answer in the docs. "Good" means a fully
 correct answer, or a refusal when there is nothing to find.
+
+{% include test-label.html test="first" %}
 
 | System | Good, of 83 (95% interval) | Median time |
 |---|---|---|
@@ -103,6 +120,8 @@ is.
 Two days later I ran a second test on new questions, with ML Atlas added to the sources: 150 that the sources can answer and 30 that they
 can't. **139 of the 180 answers were good: 77%, interval 71 to 83.** To compare systems, all four were then marked together in a second blind round:
 
+{% include test-label.html test="new" %}
+
 | System, marked together | Good, of 180 (95% interval) | Median time |
 |---|---|---|
 | 9B model from memory, no search | 13% (8 to 18) | 4.1 s |
@@ -110,12 +129,13 @@ can't. **139 of the 180 answers were good: 77%, interval 71 to 83.** To compare 
 | **Search + 9B model** | **76%** (69 to 82) | 9.6 s |
 | Agent: 9B model deciding its own searches | 64% (58 to 71) | 10.2 s |
 
-The second round gave the 9B model 136 instead of 139, because three close calls went the other way. The order of the four systems is the same as before.
+The assistant got 139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons. Three close calls went the other way in the second round. The order of the four systems is the same as before.
 **Don't read 73% against 77% as an improvement:** the questions and the sources both changed.
 
 Search still decides it. The right section was in the prompt for 129 of the 150 questions. The answer was good on 111 of those 129, and on 1 of the other 21.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first-67" %}
   <div class="sketch-frame">{% include diagram-llm1-flow.html %}</div>
   <figcaption>The whole of this part on one sheet: two searches, one combined list, and what happens to the answer when the right section is or isn't in it.</figcaption>
 </figure>
@@ -147,6 +167,7 @@ thought. I tried three cuts, all aiming at 220 words:
   neighbours so a sentence cut in half survives whole in one of them. It ignores structure.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first-67" %}
   <div class="sketch-frame">{% include diagram-llm1-cuts.html %}</div>
   <figcaption>The three cuts on one example page, with each one's measured search score on the right.</figcaption>
 </figure>
@@ -234,9 +255,9 @@ covers the indexes that make that fast.
 
 ## How a search is scored
 
-For each test question the key lists the sections that answer it. A search **hits** if one
+For each first-test question the key lists the sections that answer it. A search **hits** if one
 of them comes back. (A question that needs two sections together needs both.) The score is
-the share of questions hit. Only the 67 test questions with an answer count: the other 16
+the share of questions hit. Only the 67 first-test questions with an answer count: the other 16
 have nothing to find.
 
 The usual version is "hit in the top 5". That is unfair when chunk sizes differ: five
@@ -271,11 +292,14 @@ before the answer key was completed, a step
 ## Search results
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first-67" %}
   <div class="sketch-frame">{% include diagram-llm1-results.html %}</div>
-  <figcaption>Share of the 67 answerable test questions with the right section inside 1,000 words of results.</figcaption>
+  <figcaption>Share of the 67 answerable first-test questions with the right section inside 1,000 words of results.</figcaption>
 </figure>
 
-On fixed chunks, right section inside 1,000 words, 67 test questions:
+On fixed chunks, right section inside 1,000 words, the 67 first-test questions with an answer:
+
+{% include test-label.html test="first-67" %}
 
 | Search | Hit (95% interval) | First result right |
 |---|---|---|
@@ -302,6 +326,8 @@ A **reranker** is a second, slower model that reads the question and each candid
 together and re-orders the top 30. Because it reads the pair jointly (a cross-encoder),
 it should judge relevance better than comparing two separately made vectors.
 I tried two small open ones on the packed chunks, where the search without one hit 73%:
+
+{% include test-label.html test="first-67" %}
 
 | Setup | Hit, of 67 | Time per question |
 |---|---|---|
@@ -346,7 +372,7 @@ user's question into the docs' words, then search with that.
 
 **The rules came first.** I wrote them into the script before seeing any score. Try
 variants on the 33 dev questions and choose one by the same measure as before, right
-section inside 1,000 words. Score that one variant on the 67 test questions, once. Call it
+section inside 1,000 words. Score that one variant on the 67 first-test questions, once. Call it
 "clearly better" only if the paired 95% interval, new minus current, lies above zero.
 Otherwise the current search stays.
 
@@ -371,7 +397,9 @@ found = ix.fuse(*MODES[mode](question, rewrite), 30)
 versions: the rewrite loses detail the question had. The rule picked "heading, with the
 question, 9B" at 88%: 9 points up, interval 0 to 21, three questions gained and none lost.
 
-**On test, once,** 67 questions:
+**On the first test, once,** 67 questions:
+
+{% include test-label.html test="first-67" %}
 
 | Measure | Current | With the rewrite |
 |---|---|---|
@@ -419,20 +447,25 @@ result stands.
 ## Two later attempts: names, and fine-tuning
 
 Rewriting works on the question. I also tried two changes to the passages and the search model, now with ML Atlas included. This time there were two gates. First came 134
-**practice** questions, the earlier ones that have an answer. Only then came the 150 new ones with an answer, once. The measure is
+**practice** questions, the earlier ones that have an answer: 33 dev, 67 from the first test and 34 of the 39 written from ML Atlas. The other 5 of those have no answer.
+Only then came the 150 new-test questions with an answer, once. The measure is
 the right section in the top five.
 
-| Search | Of 134 practice | Of 150 new |
+{% include test-label.html text="Practice questions, 134, and new questions, the 150 of 180 with an answer · docs and ML Atlas" %}
+
+| Search | Practice questions, of 134 | New questions, of 150 |
 |---|---|---|
 | Current | 111 | 129 |
 | Tool, page and section names added to each passage | 116 | 131 |
 | Those names, and a fine-tuned search model | 113 | not run |
 
-**Names on passages** aim at the "wrong neighbour" problem: a passage cut from a long page no longer says which page it came from. On the new questions the gain
+**Names on passages** aim at the "wrong neighbour" problem: a passage cut from a long page no longer says which page it came from. On the new test the gain
 was 1.3 points, interval -3.3 to 6.0. Not clearly better, so the current search stays.
 
 **Fine-tuning** means training the embedding model a little further on your own text. The 9B model wrote two questions for each of 2,021 passages, and
 3,709 were kept: 3,347 to learn from and 362 to choose between versions. I trained four, with a small add-on to the model (LoRA) instead of changing all of it:
+
+{% include test-label.html text="Training questions · the 362 for tuning, kept back to choose between versions" %}
 
 | Version | Training time | Score on the 362 |
 |---|---|---|
@@ -446,7 +479,8 @@ The score is 1 / rank of the right passage, averaged: 1 means always first. A **
 model has to learn fine differences. The whole job took about 11 hours on the laptop: 1.5 to write the questions, 9 to train.
 
 The training worked. Searching by meaning alone, the best version put the right section first for 85 of the 134 practice questions, up from 69. But the assistant sends
-five passages and mixes in keyword results. There most of that gain disappeared: 113, when it needed 121 to go on to the new questions.
+five passages and mixes in keyword results. There most of that gain disappeared: 113, when it needed 121 to go on to the new test.
+The bar was 5 more than names alone, which found 116. So with the fine-tuned model the full search found fewer than names alone did.
 The rule had been written down first, so it stopped there.
 
 What I'd take from it: measure a new search model inside the whole search, because that is where it will run.

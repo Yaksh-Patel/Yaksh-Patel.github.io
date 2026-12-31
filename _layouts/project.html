@@ -9,6 +9,19 @@ layout: default
 {%- assign p_role     = page.role       | default: "" | strip -%}
 {%- assign p_built    = page.built_with | default: "" | strip -%}
 {%- assign p_status   = page.status     | default: "" | strip -%}
+{%- assign p_lead     = page.description | default: "" | strip -%}
+{%- assign p_note     = page.ai_note    | default: "" | strip -%}
+{%- assign p_mnote    = page.metrics_note | default: "" | strip -%}
+{%- assign p_writeup  = page.writeup_url | default: "" | strip -%}
+{%- if p_note == "" and page.ai_assisted -%}
+  {%- assign p_note = "AI coding tools wrote this code; I directed and reviewed it." -%}
+{%- endif -%}
+{%- comment -%}
+  Reading order: what it is (description), how well it works (metrics, at most
+  three), links, who wrote the code, then the content. Pictures (`shots`) and the
+  Details block (stack, role, tags) follow the first section. The full statement
+  about AI-written code is on the Work page.
+{%- endcomment -%}
 
 <article class="post-layout">
   <header class="post-header">
@@ -28,7 +41,16 @@ layout: default
       {% if page.date %}<span class="meta-item"><svg class="meta-icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %Y" }}</time></span>{% endif %}
       {% if p_status != "" %}<span class="meta-item">{{ p_status }}</span>{% endif %}
     </div>
-    {% if p_github != "" or p_demo != "" or p_paper != "" %}
+    {% if p_lead != "" %}<p class="project-lead">{{ p_lead }}</p>{% endif %}
+    {% if page.metrics %}
+    <dl class="stat-tiles project-results">
+      {% for m in page.metrics limit:3 %}
+      <div class="stat-tile"><dt>{{ m.label }}</dt><dd>{{ m.value }}</dd></div>
+      {% endfor %}
+    </dl>
+    {% if p_mnote != "" %}<p class="project-results-note">{{ p_mnote }}</p>{% endif %}
+    {% endif %}
+    {% if p_github != "" or p_demo != "" or p_paper != "" or p_writeup != "" %}
     <div class="project-actions">
       {% if p_github != "" %}
       <a class="btn btn--primary" href="{{ p_github }}" target="_blank" rel="noopener">
@@ -45,12 +67,18 @@ layout: default
         <svg aria-hidden="true"><use href="#i-external"/></svg> Read the paper
       </a>
       {% endif %}
+      {% if p_writeup != "" %}
+      <a class="btn" href="{{ p_writeup | relative_url }}">
+        <svg aria-hidden="true"><use href="#i-book"/></svg> {{ page.writeup_label | default: "Read the write-up" }}
+      </a>
+      {% endif %}
     </div>
     {% endif %}
+    {% if p_note != "" %}<p class="project-ai-note">{{ p_note }} <a href="{{ '/projects/#ai-lab' | relative_url }}">More on why →</a></p>{% endif %}
   </header>
 
   {%- comment -%}
-    Tags already named in the Stack row below, and "AI-Assisted" (the badge
+    Tags already named in the Stack row, and "AI-Assisted" (the badge
     says it), are left out so the page does not list the same thing twice.
   {%- endcomment -%}
   {%- assign stack_down = p_platform | downcase -%}
@@ -62,30 +90,37 @@ layout: default
       <span class="tag">{{ tag }}</span>
     {%- endfor -%}
   {%- endcapture -%}
-  {% if page_tags != "" %}
-  <div class="post-tags project-page-tags">{{ page_tags }}</div>
+  {%- capture details -%}
+  {% if p_platform != "" or p_role != "" or p_built != "" or page_tags != "" %}
+  <section class="project-details" aria-label="Project details">
+    <p class="project-details-label">Details</p>
+    {% if p_platform != "" or p_role != "" or p_built != "" %}
+    <dl class="project-spec project-spec--page">
+      {% if p_platform != "" %}<div class="spec-row"><dt>Stack</dt><dd>{{ p_platform }}</dd></div>{% endif %}
+      {% if p_role != "" %}<div class="spec-row"><dt>My role</dt><dd>{{ p_role }}</dd></div>{% endif %}
+      {% if p_built != "" %}<div class="spec-row"><dt>Built with</dt><dd>{{ p_built }}</dd></div>{% endif %}
+    </dl>
+    {% endif %}
+    {% if page_tags != "" %}<div class="post-tags project-page-tags">{{ page_tags }}</div>{% endif %}
+  </section>
   {% endif %}
+  {%- endcapture -%}
 
-  {% if p_platform != "" or p_role != "" or p_built != "" %}
-  <dl class="project-spec project-spec--page">
-    {% if p_platform != "" %}<div class="spec-row"><dt>Stack</dt><dd>{{ p_platform }}</dd></div>{% endif %}
-    {% if p_role != "" %}<div class="spec-row"><dt>My role</dt><dd>{{ p_role }}</dd></div>{% endif %}
-    {% if p_built != "" %}<div class="spec-row"><dt>Built with</dt><dd>{{ p_built }}</dd></div>{% endif %}
-  </dl>
-  {% endif %}
-
-  {% if page.ai_assisted %}
-  <aside class="ai-disclosure">
-    <strong>How this was built.</strong> I didn't hand-write this code — AI coding tools did,
-    and I directed them. The idea, the product decisions, the architecture calls and the
-    review loop were mine; the typing was the model's. It's a pet project for learning where
-    AI-assisted development genuinely works and where it still needs a human holding the
-    wheel. <a href="{{ '/projects/' | relative_url }}">More on why I build these →</a>
-  </aside>
-  {% endif %}
-
+  {%- comment -%}
+    The first section is the text before the first h2, or, when the page opens
+    with an h2, everything up to the second one.
+  {%- endcomment -%}
+  {%- assign chunks = content | split: "<h2" -%}
+  {%- assign opening = chunks | first | strip -%}
+  {%- assign split_after = 0 -%}
+  {%- if opening == "" -%}{%- assign split_after = 1 -%}{%- endif %}
   <div class="post-content">
-    {{ content }}
+    {% for chunk in chunks %}{% unless forloop.first %}<h2{% endunless %}{{ chunk }}
+    {%- if forloop.index0 == split_after %}
+    {% include project-shots.html shots=page.shots %}
+    {{ details }}
+    {% endif -%}
+    {% endfor %}
   </div>
 
   {% include page-end.html %}

@@ -4,9 +4,14 @@
 #
 # `prev` / `next` are lists of part numbers, not simply n-1 / n+1, because the
 # reading order forks: after Part 5 you follow one track, then rejoin at Part 9.
+# `length` and `level` are the line on the series' Writing card; the times are the
+# sum of the posts' read_time. `tools` links to the series' band on /resources/.
 # `slug` must match the post's file name after the date.
 ds-pipeline:
   title: "The Data Science Pipeline, End to End"
+  length: "about 7 hours, 6 on one track"
+  level: "basic Python"
+  tools: { url: "/resources/#pipeline", label: "Study tools: one-sheet and 104 questions" }
   sheet: { url: /blog/pipeline-sheet/, label: "All the steps on one sheet: flow chart, tools and cloud services" }
   questions: { url: /blog/pipeline-questions/, label: "Interview questions for every part, with answers", data: pipeline_questions }
   parts:
@@ -26,6 +31,9 @@ ds-pipeline:
 
 llm-app:
   title: "An LLM App, Built and Measured"
+  length: "about 70 minutes"
+  level: "basic Python"
+  tools: { url: "/resources/#llm-apps", label: "Study tools: one-sheet and 34 questions" }
   sheet: { url: /blog/llm-sheet/, label: "All the steps on one sheet: flow chart, tools and cloud services" }
   questions: { url: /blog/llm-questions/, label: "Interview questions for every part, with answers", data: llm_questions }
   parts:

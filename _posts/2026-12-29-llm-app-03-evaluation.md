@@ -21,6 +21,19 @@ the answers. **No person has checked the marks.** Where I write "marker", read "
 
 **Updated 31 December 2026:** added [a second test on 180 new questions](#a-second-test-180-new-questions). Everything before that section describes the first test, on 83 questions about the docs.
 
+<aside class="in-short" aria-label="In short" markdown="1">
+
+**In short** (first test, 83 questions, unless a line says otherwise)
+
+- The small local judge passed 10 of 68 answers that both markers had failed. [Checking the judge](#checking-the-judge)
+- Its agreement with the markers was a kappa of 0.65 and 0.60. Theirs with each other was 0.89. [Checking the judge](#checking-the-judge)
+- It would have hidden the agent's weakness: 4.8 points behind plain search under the judge, 14.5 under the markers. [What the table would have said](#what-the-table-would-have-said)
+- The 9B and 4B models look tied on separate intervals. Question by question the gap is 7.2 points, interval 1.2 to 13.3. [Paired comparisons](#intervals-and-paired-comparisons)
+- **New test, 180 questions:** 139 good, 77%, interval 71 to 83. [A second test](#a-second-test-180-new-questions)
+- The markers are AI models too. **No person has checked the questions or the marks.** [The limits](#the-limits)
+
+</aside>
+
 <details class="toc" markdown="1">
 <summary>On this page</summary>
 
@@ -70,12 +83,12 @@ invented nothing.
 ## Dev and test
 
 The questions were split once, at random within each source and kind of question, with a third going to dev: 41 **dev** questions for choosing settings
-and 83 **test** questions for reporting, the same idea as validation and test sets for any model
+and 83 **first test** questions for reporting, the same idea as validation and test sets for any model
 ([ML Atlas: Cross-Validation](https://yaksh-patel.github.io/ml-guide/#crossval)). Of the 83, 67 have an answer in the docs and 16 don't.
 
 The search settings show why the two sets are kept apart. On the 33 dev questions with an answer, the setup I chose (fixed chunks, keywords
 plus meaning) found the right section 79% of the time. That was the best of ten setups: three cuts and one variant without headings, different kinds of search, and
-two rerankers. On the 67 test questions it scored
+two rerankers. On the 67 first-test questions it scored
 72%, and four other setups scored higher there, though none by a clear margin: every paired interval includes zero. The best of ten on a small set is partly
 the luckiest of ten.
 
@@ -110,7 +123,7 @@ Each answer gets two separate marks, because they fail separately.
 - **Supported**: do the sources the model was shown state every claim that matters? A true claim that isn't in
   the sources is unsupported. This is often called faithfulness or groundedness.
 
-One mark would hide which half failed. For search plus the 9B model on the 67 answerable test questions, 46
+One mark would hide which half failed. For search plus the 9B model on the 67 answerable first-test questions, 46
 answers were fully correct. Of the 61 it answered rather than refused, 56 were marked supported. Those two numbers
 are not the same answers: 5 were wrong yet supported, each claim really in a source, the answer still not what
 was asked. And 2 were correct yet unsupported: right, but not from the sources, so most likely from the model's
@@ -131,7 +144,7 @@ required facts, the answer and its sources, and not which system wrote it.
 
 ## Intervals and paired comparisons
 
-Search plus the 9B model was good on 61 of 83 test questions, 73.5%. A different 83 questions would have given a
+Search plus the 9B model was good on 61 of the 83 first-test questions, 73.5%. A different 83 questions would have given a
 different number. A **95% interval** says how different: a range that would contain the long-run score about 95
 times in 100 if the test were repeated with fresh questions.
 
@@ -163,8 +176,9 @@ def paired(a: dict[str, bool], b: dict[str, bool]) -> dict:
 ```
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html test="first" %}
   <div class="sketch-frame">{% include diagram-llm3-paired.html %}</div>
-  <figcaption>The 9B and 4B models on the same 83 test questions. Separate intervals overlap; the interval on the question-by-question gap does not reach zero.</figcaption>
+  <figcaption>The 9B and 4B models on the same 83 first-test questions. Separate intervals overlap; the interval on the question-by-question gap does not reach zero.</figcaption>
 </figure>
 
 On 54 questions both were good and on 21 neither was. Those 75 contribute zero to the difference whichever way
@@ -172,7 +186,9 @@ they are resampled. Only 8 questions separate the models: 7 where only the 9B wa
 The paired difference is 7.2 points, interval 1.2 to 13.3. It excludes zero, so the larger model is better here,
 by an amount that could be anything from tiny to useful.
 
-The same method gives the other comparisons in the series, all on the 83 test questions:
+The same method gives the other comparisons in the series, all on the first test:
+
+{% include test-label.html test="first" %}
 
 | Comparison | Difference | 95% interval |
 |---|---|---|
@@ -226,6 +242,8 @@ yes. Take the judge against marker A. The judge said correct on 50 of 72 and A o
 both say yes on 50/72 × 40/72 = 0.386 of answers and both say no on 22/72 × 32/72 = 0.136, together 0.522. They
 actually agreed on 60 of 72, or 0.833. Kappa is (0.833 − 0.522) / (1 − 0.522) = 0.65.
 
+{% include test-label.html text="The first test · 72 of its answers, marked by the judge and both markers · docs only" %}
+
 | Pair, on "fully correct" | Agree | Kappa |
 |---|---|---|
 | Marker A and marker B | 94% | 0.89 |
@@ -235,6 +253,7 @@ actually agreed on 60 of 72, or 0.833. Kappa is (0.833 − 0.522) / (1 − 0.522
 The markers agree with each other far more than the judge agrees with either. And the judge's disagreements nearly all lean one way.
 
 <figure class="sketch sketch--wide">
+  {% include test-label.html text="The first test · 72 of its answers, marked by the judge and both markers · docs only" %}
   <div class="sketch-frame">{% include diagram-llm3-judge.html %}</div>
   <figcaption>The 72 answers in the judge check. Red: the ten answers the local judge passed and both markers failed.</figcaption>
 </figure>
@@ -258,7 +277,9 @@ matches topics well and checks details badly, and partial answers are where that
 
 ## What the table would have said
 
-Here is the share of good answers on the 83 test questions, as the judge marked them and as the blind markers did.
+Here is the share of good answers on the first test, as the judge marked them and as the blind markers did.
+
+{% include test-label.html test="first" %}
 
 | System | Judge | Blind markers |
 |---|---|---|
@@ -303,7 +324,7 @@ The same model was too generous on one mark and too strict on the other, and eac
 
 ## A second test: 180 new questions
 
-By the end, the 83 test questions had been scored many times and I had read their misses closely. Fixes chosen that way look better on those questions than they
+By the end, the 83 first-test questions had been scored many times and I had read their misses closely. Fixes chosen that way look better on those questions than they
 really are. So before trying [new search ideas]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}), I had a fresh set made.
 
 - **180 questions, over the docs and ML Atlas:** 150 with an answer and 30 without.
@@ -314,18 +335,20 @@ It helps to keep the groups apart, because each number in this series belongs to
 
 | Group | How many | Used for |
 |---|---|---|
-| First test: dev | 41 | choosing the settings |
-| First test: test | 83 | the first results, docs only |
-| Written from ML Atlas | 39 | deciding whether to add ML Atlas |
-| Practice | 134 | trying search ideas; the earlier questions that have an answer |
-| Training and tuning | 3,709 | fine-tuning the search model |
-| **New test** | **180** | the final scores, once |
+| Setting-up questions (dev) | 41 | choosing the settings |
+| **The first test, docs only** | 83 | the first results |
+| Questions about ML Atlas | 39 | deciding whether to add ML Atlas |
+| Practice questions | 134 | trying search ideas; the earlier questions that have an answer: 33 dev, 67 first test and 34 of the 39 from ML Atlas (the other 5 have none) |
+| Training questions | 3,347, and 362 for tuning | fine-tuning the search model |
+| **New questions** (the new test) | **180** | the final scores, once |
 
 **The result: 139 of 180 good, 77%, interval 71 to 83.** Next I wanted to compare the 4B model, the agent and the model from memory. Marks from different rounds shouldn't
-be compared, so I mixed all four systems' answers and had them marked again, blind. The 9B answers got 136 this time: three close calls went from good to
+be compared, so I mixed all four systems' answers and had them marked again, blind. The 9B answers got 139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons. Three close calls went from good to
 not good. The differences below all come from that one round.
 
-| Comparison, 180 new questions | Difference | 95% interval |
+{% include test-label.html test="new" %}
+
+| Comparison, new questions | Difference | 95% interval |
 |---|---|---|
 | Search + 9B, against 9B from memory | +62.8 points | 54.4 to 70.6 |
 | Search + 9B, against search + 4B | +7.2 points | 1.1 to 12.8 |
