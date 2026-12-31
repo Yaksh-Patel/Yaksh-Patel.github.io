@@ -80,20 +80,28 @@ only the columns change.
 | + zone geometry | 20 | 3.89 |
 | + pace of traffic in the last hour | 21 | 3.80 |
 
+<aside class="in-short" id="used-from-here-on" aria-label="Used from here on" markdown="1">
+
+**Used from here on:** the 14-column set, 4.10 with default settings. **Not used:** zone geometry and last-hour pace.
+
+The rest of the series does not use the last two rows. Parts 6 to 13 all work with the 14-column
+set, and the final model in Part 9 is trained on it. That is a choice about the series, and
+the table gives no support for it on accuracy: both additions help. I fixed one small feature
+set early so that every part trains, packages, deploys and monitors the same model, built from
+the trip records alone.
+
+The pace feature has a practical obstacle as well: at serving time it
+needs a live feed of finished trips, which this project doesn't have. The geometry columns have
+no such obstacle, since they come from one static file, and on a real project I would add them.
+
+</aside>
+
 The raw columns already contain the zones, so in principle the model could work out each
 route's typical duration itself. In practice, 300,000 trips spread over 11,158 distinct routes
 is too thin for that, and handing it the answer as a column is worth 1.5 minutes. For
 comparison, tuning the 14-column model's settings with 25 trials
 ([Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }})) took
 validation from 4.10 to 3.90. Six geometry columns did the same with no tuning at all.
-
-The rest of the series does not use the last two rows. Parts 6 to 13 all work with the 14-column
-set, and the final model in Part 9 is trained on it. That is a choice about the series, and
-the table gives no support for it on accuracy: both additions help. I fixed one small feature
-set early so that every part trains, packages, deploys and monitors the same model, built from
-the trip records alone. The pace feature has a practical obstacle as well: at serving time it
-needs a live feed of finished trips, which this project doesn't have. The geometry columns have
-no such obstacle, since they come from one static file, and on a real project I would add them.
 
 Set up, using the shared code from the companion project:
 
@@ -312,7 +320,9 @@ print(M.shape, M.nnz / np.prod(M.shape))
 
 The zone names, a few hundred short phrases, already make 610 mostly-zero columns. Linear models handle that
 well and distance-based ones don't. TF-IDF knows "East Harlem North" is like "East Harlem South" because they
-share words. It has no idea that a cab and a taxi are the same thing. **Embeddings** do: a
+share words. It has no idea that a cab and a taxi are the same thing.
+
+**Embeddings** do: a
 pre-trained neural network turns each text into a few hundred numbers, placed so that similar meanings sit close
 together. [Sentence Transformers](https://sbert.net/) is a good open-source starting point. Try
 TF-IDF first, because it is quick, cheap and explainable. Then see whether embeddings beat it by enough to
@@ -956,15 +966,15 @@ method.
 
 ## Mistakes I'd watch for
 
-- **Filtering a window on when the event began** instead of when its outcome became known.
-- **Letting a training row into its own aggregate.** Compare the feature's error on train and on validation: a wide
-  gap gives it away.
-- **Rolling before shifting.** Write `shift(1).rolling(k)`, in that order.
-- **Trusting default importance.** Split count kept every noise column I planted.
-- **Dropping a feature because its correlation is near zero.** The F-test threw away the hour.
-- **Dropping a whole correlated group** because each member looked unimportant.
-- **Selecting on all the data, then cross-validating.**
-- **Writing the feature twice,** once in SQL for training and once in Python for serving.
+1. **Filtering a window on when the event began** instead of when its outcome became known.
+2. **Letting a training row into its own aggregate.** Compare the feature's error on train and on validation: a wide
+   gap gives it away.
+3. **Rolling before shifting.** Write `shift(1).rolling(k)`, in that order.
+4. **Trusting default importance.** Split count kept every noise column I planted.
+5. **Dropping a feature because its correlation is near zero.** The F-test threw away the hour.
+6. **Dropping a whole correlated group** because each member looked unimportant.
+7. **Selecting on all the data, then cross-validating.**
+8. **Writing the feature twice,** once in SQL for training and once in Python for serving.
 
 ## Checklist
 

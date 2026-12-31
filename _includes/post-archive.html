@@ -14,7 +14,7 @@
   <section class="archive-year" id="y-{{ year.name }}" data-year="{{ year.name }}">
     <div class="archive-head">
       <h2>{{ year.name }}</h2>
-      <span class="archive-count">{{ year.items.size }} {% if year.items.size == 1 %}note{% else %}notes{% endif %}</span>
+      <span class="archive-count">{% include post-count.html posts=year.items %}</span>
       <span class="sec-line"></span>
     </div>
     <div class="card-list">

@@ -5,7 +5,11 @@
   nor "" responds to blank?, so the comparison is true for both.
 
   The card is a summary: title, description, tags, links. The spec rows (stack,
-  role, built with, status) live on the project page only.
+  role, built with) live on the project page only.
+
+  status:      a small label over the title
+  card_result: {value, label}, one measured result under the description, for a card
+               whose media slot holds a screenshot
 
   Right-hand media slot, in order of preference:
     card_image: a screenshot (path under /assets/images/projects/), with card_image_alt
@@ -29,6 +33,7 @@
 
 <article class="project-card{% if project.ai_assisted %} project-card--lab{% endif %}{% if has_media %} project-card--media{% endif %}">
   <div class="project-body">
+    {% if project.status and project.status != "" %}<p class="project-status">{{ project.status }}</p>{% endif %}
     <div class="project-header">
       <h3>
         <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
@@ -45,6 +50,9 @@
 
     {% if project.description %}
     <p class="project-desc">{{ project.description }}</p>
+    {% endif %}
+    {% if project.card_result %}
+    <p class="project-result"><strong>{{ project.card_result.value }}</strong> {{ project.card_result.label }}</p>
     {% endif %}
 
     {%- comment -%} "AI-Assisted" would repeat the AI-built badge, so it is dropped here. {%- endcomment -%}

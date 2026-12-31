@@ -10,7 +10,7 @@ read_time: 33
 excerpt: "What a .pkl leaves out, how it breaks, when it is still fine, and how to turn a fitted model into a checked bundle, a FastAPI service and a Docker image."
 ---
 
-You have a final model and its sign-off from [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}), sitting in one file on one laptop. This part turns it into something another machine can run and another person can trust. Coming in: `duration_model.joblib`, the pipeline that predicts how many minutes a New York taxi trip will take, at pickup. Going out: a checked **bundle** (the model file plus everything needed to use it), an HTTP service in front of it, and a recipe for a container image. Where that image runs is [Part 11]({{ '/blog/2026/12/28/ds-pipeline-11-cloud-deployment/' | relative_url }}).
+You have a final model and its sign-off from [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}), sitting in one file on one laptop. This part turns it into something another machine can run and another person can trust. Coming in: `duration_model.joblib`, the pipeline that predicts how many minutes a New York taxi trip will take, at pickup. Going out: a checked **bundle** (the model file plus everything needed to use it), an HTTP service in front of it, and a recipe for a container image. Where that image runs is [Part 11]({{ '/blog/2026/12/28/ds-pipeline-11-cloud-deployment/' | relative_url }}). If you took Part 7 or 8, [this section says what changes for you](#if-you-came-from-the-classification-or-unsupervised-track).
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -571,7 +571,19 @@ The 500 trees take 0.34 ms of about 4.1. The rest is pandas and scikit-learn doi
 
 The same fact makes batching cheap. Over HTTP on my laptop, one trip took 6.6 ms (p50), and a batch of 1,000 took 45 ms. If the caller has many trips, let them send many.
 
-These timings come from a busy Mac (Apple M2 Pro, with other jobs running), so read the proportions and ignore the last digit. Three figures for "one trip" appear in this series, and they measure different things. Part 11 quotes 2.9 ms: the pipeline's `predict` call alone, on a table that already exists, as a batch job would have it. That agrees with the three pipeline steps in the picture above, which add up to 3.0 ms. My 4.1 ms adds building that table from the request's fields. The 6.6 ms adds the web server, the JSON in both directions and the client that timed it.
+These timings come from a busy Mac (Apple M2 Pro, with other jobs running), so read the proportions and ignore the last digit.
+
+### Three figures for one trip
+
+{% include run-label.html run="yes" text="on my laptop, the typical (median) call" %}
+
+| One trip takes | What is timed | Where |
+|---|---|---|
+| 2.9 ms | the pipeline's `predict`, on a table that already exists | [Part 11]({{ '/blog/2026/12/28/ds-pipeline-11-cloud-deployment/#size-it-before-you-rent-it' | relative_url }}) |
+| about 4.1 ms | the same, plus building that table from the request | the picture above, inside the service |
+| 6.6 ms | the same, plus the web server, the JSON and the client | the paragraph above, over HTTP |
+
+Three figures for "one trip" appear in this series, and they measure different things. Part 11 quotes 2.9 ms: the pipeline's `predict` call alone, on a table that already exists, as a batch job would have it. That agrees with the three pipeline steps in the picture above, which add up to 3.0 ms. My 4.1 ms adds building that table from the request's fields. The 6.6 ms adds the web server, the JSON in both directions and the client that timed it.
 
 ## Threads, workers and async
 
@@ -587,6 +599,8 @@ Threads don't make Python code compute faster, though. In a standard Python buil
 So scale with processes: `uvicorn ... --workers 2` on a single machine. In a cluster, [FastAPI's own advice](https://fastapi.tiangolo.com/deployment/docker/) is one process per container and more containers. Each process holds its own copy of the model, and one process of ours used about 220 MB of memory. Set the model's own threads to 1, or every worker will try to use several cores at once.
 
 ## Other ways to serve
+
+{% include run-label.html run="part" text="FastAPI; the other rows are from the docs, December 2026" %}
 
 | Tool | What it adds | Consider it when |
 |---|---|---|
@@ -784,11 +798,15 @@ An image also ages. The code doesn't change, but new holes are found in the pack
 
 The usual cure is dull: move to the newest patch of the base image, rebuild, run the tests, deploy.
 
-## Classifiers, clusters and batch jobs
+<div class="old-anchor" id="classifiers-clusters-and-batch-jobs"></div>
+
+## If you came from the classification or unsupervised track
 
 **Classification.** Bundle the fitted **calibrator** (the step that makes probabilities honest) and the **decision threshold** with the model. A threshold hard-coded in the app is likely to be wrong the day the model is retrained. Return the probability as well as the decision, and store the class order, because `predict_proba` columns follow `model.classes_`.
 
 **Clustering.** Ship the scaler, the centroids and a table of cluster names, all from the same fit. Cluster numbers mean nothing by themselves. I grouped 62 pickup zones into four clusters by their hourly pattern, then refitted with another random seed. The groups were nearly the same (adjusted Rand index 0.92, where 1 means identical), yet not one zone kept its number. If "cluster 2 = nightlife" lives in a dashboard, a refit silently renames everything. Some methods also have no way to place a new point: DBSCAN and t-SNE are examples in scikit-learn. For DBSCAN, one way round is to train a small classifier on the cluster labels and ship that. [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}) has the background.
+
+## Batch jobs, text and large models
 
 **Batch jobs.** If predictions are needed once a night, you don't need a web service at all. Use the same bundle and the same image, with a different command that reads a table, scores it and writes a table. The checks at load stay useful. Part 11 runs a batch job for real.
 
@@ -796,14 +814,14 @@ The usual cure is dull: move to the newest patch of the base image, rebuild, run
 
 ## Mistakes I'd watch for
 
-- **Training in a notebook and pickling a function defined there.** It loads for you and for nobody else.
-- **Checking the file and forgetting the code.** The same bytes gave different answers after one edit. Golden rows catch it.
-- **Rewriting features for the service.** Share one function, or test that both paths agree on real rows.
-- **Installing with loose versions.** `pip install scikit-learn` in a Dockerfile can give a different image next month.
-- **Loading the model inside the request.** It works in a demo and adds the full load time to every call.
-- **`async def` around `model.predict`.** One slow call freezes every other request, health checks included.
-- **Speeding up the model before measuring.** Here it was under a tenth of the time.
-- **Shipping the training environment.** Ours is three times the size of what serving needs.
+1. **Training in a notebook and pickling a function defined there.** It loads for you and for nobody else.
+2. **Checking the file and forgetting the code.** The same bytes gave different answers after one edit. Golden rows catch it.
+3. **Rewriting features for the service.** Share one function, or test that both paths agree on real rows.
+4. **Installing with loose versions.** `pip install scikit-learn` in a Dockerfile can give a different image next month.
+5. **Loading the model inside the request.** It works in a demo and adds the full load time to every call.
+6. **`async def` around `model.predict`.** One slow call freezes every other request, health checks included.
+7. **Speeding up the model before measuring.** Here it was under a tenth of the time.
+8. **Shipping the training environment.** Ours is three times the size of what serving needs.
 
 ## Checklist
 

@@ -255,6 +255,30 @@ another 1.0, and tuning and extra data together removed 0.3. That ordering is no
 It is why five of the thirteen parts come before any model is fitted, and why Part 2
 insists on a baseline before anything else.
 
+### Numbers you will meet
+
+The same model has more than one correct error figure, because the month, the rows and the
+settings differ. This is the key. Every figure is a mean absolute error in minutes, for the
+same task: trip duration, predicted at pickup.
+
+| MAE | Month | Model, and what it learned from | Explained in |
+|---|---|---|---|
+| 5.31 | April | Route median, no model<br>100,000 trips, January to March | [Part 6]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}#baselines-first) |
+| 4.97 | April | Route median, no model<br>300,000 trips, January to March | [Part 2]({{ '/blog/2026/12/28/ds-pipeline-02-framing-and-setup/' | relative_url }}#baselines-before-models) |
+| 4.20 | April | LightGBM on absolute error, 500 trees<br>100,000 trips, January to March | [Part 6]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}#the-bake-off) |
+| 4.12 | April | The same, on squared error<br>100,000 trips, January to March | [Part 6]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}#the-bake-off) |
+| 4.10 | April | LightGBM, default settings<br>300,000 trips, January to March | [Part 5]({{ '/blog/2026/12/28/ds-pipeline-05-features/' | relative_url }}#what-makes-a-good-feature) |
+| 4.05 | April | The same, with zones declared as categories<br>300,000 trips, January to March | [Part 4]({{ '/blog/2026/12/28/ds-pipeline-04-eda-preprocessing/' | relative_url }}#leakage-measured) |
+| 3.90 | April | LightGBM, tuned<br>300,000 trips, January to March | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#the-test-set-once-and-the-refit) |
+| 5.59 | **May** | Route median, no model<br>300,000 trips, January to March | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#the-test-set-once-and-the-refit) |
+| 5.50 | **May** | Route median, no model<br>400,000 trips, January to April | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#segments-the-model-card-and-sign-off) |
+| 4.63 | **May** | LightGBM, default settings<br>300,000 trips, January to March | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#the-test-set-once-and-the-refit) |
+| 4.40 | **May** | LightGBM, tuned<br>300,000 trips, January to March | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#the-test-set-once-and-the-refit) |
+| 4.30 | **May** | The final model: tuned, then refitted<br>400,000 trips, January to April | [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}#refit-on-everything) |
+
+A rule of thumb: April figures are for choosing, May figures are the final test. Compare two
+figures only when the month and the training rows are the same.
+
 ## What kind of problem you have
 
 Machine learning problems are sorted by what the answer looks like and whether you

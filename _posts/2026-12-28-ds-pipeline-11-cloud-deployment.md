@@ -17,8 +17,11 @@ features, and a small web service in front. This part puts that box somewhere ot
 can use it. You come in with an image and a model version. You leave with a decision about
 *how* predictions should be delivered, a batch job that is safe to run twice, a map between
 the three big clouds, one deployment route on each, and a way to release a new model that
-you can take back. If you skipped earlier parts: the model predicts how many minutes a New
-York taxi trip will take, at the moment of pickup.
+you can take back.
+
+If you skipped earlier parts: the model predicts how many minutes a New
+York taxi trip will take, at the moment of pickup. If you took Part 7 or 8,
+[this section says what changes for you](#if-you-came-from-the-classification-or-unsupervised-track).
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -242,7 +245,8 @@ in front of it grows without limit. Time the slow calls too, not only the typica
 run, with the laptop busier with other work, gave a median of 3.0 ms and a 99th
 percentile of 37 ms. Sharing a machine shows up in the tail long before it shows in the
 median. These timings also leave out the network and the web
-framework; Part 10 measures the service itself.
+framework; Part 10 measures the service itself, and
+[sets the three figures for one trip side by side]({{ '/blog/2026/12/28/ds-pipeline-10-packaging/#three-figures-for-one-trip' | relative_url }}).
 
 ### The option between batch and online
 
@@ -408,6 +412,8 @@ lets you name the paths, but its standard prediction route insists on the shape:
 lets you name the liveness, readiness and scoring routes. So a thin layer over the Part 10
 service covers all three:
 
+{% include run-label.html run="part" text="with FastAPI's test client, not on a real endpoint" %}
+
 ```python
 from typing import Annotated
 
@@ -431,7 +437,9 @@ def predict_instances(body: Instances) -> dict:
 
 I ran those routes in-process with FastAPI's test client (from the repo root, with
 `python -m parts.part11_managed`, so that `service` can be imported), and they return the
-same 9.6 minutes for a test trip as `/predict` does. I have not put them on a real endpoint. Note that
+same 9.6 minutes for a test trip as `/predict` does. I have not put them on a real endpoint.
+
+Note that
 `/ping` points at the readiness check and not at a fixed "ok". AWS recommends exactly that: a
 `/ping` that always says yes keeps sending traffic to a copy whose model failed to load. One
 more catch: SageMaker AI starts your container with the argument `serve`, which replaces the
@@ -874,6 +882,8 @@ pipeline definition and the permissions would not move so easily.
 | Reaction needed within seconds, no one waiting | a stream processor |
 | No network, or private data | on the device ([LiteRT](https://developers.google.com/edge/litert), [ONNX Runtime](https://onnxruntime.ai/docs/tutorials/mobile/)) |
 | Many teams, a platform group already exists | their Kubernetes |
+
+## If you came from the classification or unsupervised track
 
 **If you came by the classification track**, everything above holds, with one addition: deploy
 the threshold as versioned configuration next to the model. Return the probability together

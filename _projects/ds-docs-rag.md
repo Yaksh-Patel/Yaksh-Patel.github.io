@@ -4,7 +4,7 @@ title: "Docs Q&A with sources"
 date: 2026-12-29
 featured: false
 weight: 8
-description: "Ask a data science question and get a short answer from the scikit-learn, LightGBM and MLflow docs, with its sources, or a plain “I can't find that”. Runs on a laptop with open models, and is measured on 180 test questions."
+description: "Ask a data science question and get a short answer from the scikit-learn, LightGBM and MLflow docs, with its sources, or a plain “I can't find that”. Runs on a laptop with open models, and is measured on 180 new questions."
 github: "https://github.com/Yaksh-Patel/ds-docs-rag"
 demo: ""
 paper: ""
@@ -17,8 +17,9 @@ writeup_label: "Read the 4-part write-up"
 metrics:
   - { value: "76%", label: "answers good, with search" }
   - { value: "13%", label: "the same model with no search" }
-  - { value: "180", label: "new test questions" }
+  - { value: "180", label: "new questions" }
 metrics_note: "All four set-ups marked together, by AI. No person has checked the questions or the marks."
+card_result: { value: "77%", label: "of answers good on 180 new questions (AI-marked)" }
 card_image: /assets/images/projects/docs-qa-card-light.jpg
 card_image_dark: /assets/images/projects/docs-qa-card-dark.jpg
 card_image_alt: "The chat page: a question about LightGBM overfitting on a small dataset, and the start of an answer as a list of settings with a numbered citation after each."
@@ -127,14 +128,14 @@ still inside the interval. The other systems were not marked again, so the table
   on 111 of 129. When it wasn't, on 1 of 21. The first test showed the same: 44 of 51 against 2 of 16. People describe a symptom; the docs use
   the feature's name.
 - **Fine-tuning the search model worked, but didn't earn a place.** By meaning alone it put the right section first for 85 of 134
-  practice questions, up from 69. Combined with keywords, the full search improved by too little to reach the final test. It took about 11 hours on
+  practice questions, up from 69. Combined with keywords, the full search improved by too little to go on to the new questions. It took about 11 hours on
   the laptop, 9 of them training four versions. [Part 1]({{ '/blog/2026/12/29/llm-app-01-search/#two-later-attempts-names-and-fine-tuning' | relative_url }}) has the scores and times, and [Fine-tuning the search model](https://github.com/Yaksh-Patel/ds-docs-rag/blob/main/docs/fine-tuning.md) tells the whole story.
 - **Rewriting the question gave no clear gain** in the first test. Turning it into the docs' words before searching
   found the right section for 79% of the 67 questions with an answer, up from 72%. The interval, -3
   to 18 points, includes zero, so the search stayed as it was and the answers above don't use it.
 - **The agent did worse than one plain search,** by 11 points on the new questions (interval 3 to 18) and 14 in the first test
   (4 to 27). It chose its own search words, almost never searched twice, and more often made something up when the sources had no answer.
-- **A small local judge was too generous.** Of 72 answers, it passed 10 that two separate markers,
+- **A small local judge was too generous.** Of 72 answers from the first test, it passed 10 that two separate markers,
   both larger models, had failed. Its marks are not used in the table.
 - **A rule in the prompt did not stop prompt injection.** The model obeyed 3 of 12 instructions
   planted in a document, and the same 3 with the rule taken out.

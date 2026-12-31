@@ -141,6 +141,13 @@ model four times and scored April each time.
   <figcaption>Two lines that must not be crossed: between months, and inside each trip. The bars are measured on April.</figcaption>
 </figure>
 
+| Columns the model was given | April MAE, minutes |
+|---|---:|
+| Honest: only what is known at pickup | 4.05 |
+| Honest + tip | 3.65 |
+| Honest + metered distance | 3.32 |
+| Honest + fare | 2.06 |
+
 Honest columns give 4.05 minutes. You will see 4.10 for "LightGBM with default settings" in other
 parts. Both are the same model on the same columns and the same rows. The shared pipeline passes the
 zone and borough codes to LightGBM as plain integers; for this test I declared them as categories, which the [Categories](#categories) section below shows is the better
@@ -420,6 +427,8 @@ for a simple yes/no question, "will this trip take over 20 minutes?". (The serie
 target, `is_late`, barely depends on route length, so it can't show the difference.) Each figure is an
 average over three repeats of 12,000 training and 12,000 April trips.
 
+In both tables the best filling in each column is in bold. "Nothing hidden" is the reference, so it doesn't compete.
+
 **Linear regression, April MAE in minutes** (lower is better)
 
 | Filling | MCAR | MAR | MNAR |
@@ -429,8 +438,8 @@ average over three repeats of 12,000 training and 12,000 April trips.
 | Median | 6.49 | 6.36 | 6.70 |
 | Median + flag | 6.47 | 6.31 | 6.16 |
 | Zero + flag | 6.47 | 6.31 | 6.16 |
-| Group median + flag | 6.18 | 5.98 | 5.84 |
-| kNN | 6.08 | 5.93 | 6.16 |
+| Group median + flag | 6.18 | 5.98 | **5.84** |
+| kNN | **6.08** | **5.93** | 6.16 |
 | Iterative + flag | 6.16 | 6.16 | 5.96 |
 | Delete rows in training, median when predicting | 6.51 | 6.82 | 7.43 |
 | Column dropped | 6.93 | 6.93 | 6.93 |
@@ -440,10 +449,10 @@ average over three repeats of 12,000 training and 12,000 April trips.
 | Filling | MCAR | MAR | MNAR |
 |---|---|---|---|
 | Nothing hidden | 4.52 | 4.52 | 4.52 |
-| Left missing | 5.06 | 4.96 | 4.91 |
+| Left missing | 5.06 | **4.96** | **4.91** |
 | Zero | 5.06 | 4.99 | 4.93 |
 | Median | 5.07 | 4.98 | 4.92 |
-| Group median + flag | 5.03 | 4.96 | 4.91 |
+| Group median + flag | **5.03** | **4.96** | **4.91** |
 | kNN | 5.08 | 5.01 | 5.11 |
 | Iterative, no flag | 5.10 | 5.02 | 5.04 |
 | Delete rows in training, median when predicting | 5.52 | 5.58 | 7.10 |
@@ -543,6 +552,9 @@ Speed matters too. On 12,000 + 12,000 rows, kNN took about 2 seconds and the ite
 0.1. kNN compares every row with every training row, so its cost climbs quickly as the data grows.
 
 ## Multiple imputation, for when you need to be sure
+
+**Optional: for when someone will read the coefficients.** If you only need predictions, skip to
+[which filling to use when](#which-one-when) or to [Outliers](#outliers).
 
 Everything so far fills each gap once and then forgets that it was a guess. For prediction that is
 usually fine. If you want to *explain*, with a coefficient, an interval or a p-value, it isn't: the
@@ -979,19 +991,19 @@ scaling nor imputation.
 
 ## Mistakes I'd watch for
 
-- **Filling gaps before splitting.** The medians then know about April. The same goes for scaling, encoding
-  and choosing features.
-- **Using a random split out of habit** when the model will predict the future.
-- **Trusting an impressive jump.** Adding the tip improved our error by 10%, and it doesn't exist yet at
-  pickup.
-- **Filling with 0 without a flag in a linear model.** It cut our distance coefficient by more than half.
-- **Reading p-values from a table that was filled once.** The intervals are too narrow, and may be in the
-  wrong place.
-- **Putting the target in an imputer for a predictive model.** That is correct for explanation, and leakage
-  here.
-- **Deleting whatever the IQR rule flags.** On skewed data, that removes your most valuable customers, or
-  your airport trips.
-- **Missing the disguised gaps.** `isna()` reports nothing for 0 passengers or rate code 99.
+1. **Filling gaps before splitting.** The medians then know about April. The same goes for scaling, encoding
+   and choosing features.
+2. **Using a random split out of habit** when the model will predict the future.
+3. **Trusting an impressive jump.** Adding the tip improved our error by 10%, and it doesn't exist yet at
+   pickup.
+4. **Filling with 0 without a flag in a linear model.** It cut our distance coefficient by more than half.
+5. **Reading p-values from a table that was filled once.** The intervals are too narrow, and may be in the
+   wrong place.
+6. **Putting the target in an imputer for a predictive model.** That is correct for explanation, and leakage
+   here.
+7. **Deleting whatever the IQR rule flags.** On skewed data, that removes your most valuable customers, or
+   your airport trips.
+8. **Missing the disguised gaps.** `isna()` reports nothing for 0 passengers or rate code 99.
 
 ## Checklist
 

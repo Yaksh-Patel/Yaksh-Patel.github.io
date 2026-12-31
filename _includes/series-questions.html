@@ -1,6 +1,7 @@
 {%- comment -%}
   Practice questions for one part of a series, from _data/<data>/partNN.json.
-  Used at the end of each post and on the series' questions page.
+  Used at the end of each post and on the series' questions page. The number is part.question; a question that
+  opens "In this project" gets a small label.
   Parameters: data (folder under _data, from _data/series.yml); part (number); post (the post they belong to); deep=true to link each
   answer to its section with a full URL (on the shared page).
 {%- endcomment -%}
@@ -10,7 +11,7 @@
 <div class="qa-list">
 {%- for x in qs %}
   <details class="qa" id="q{{ include.part }}-{{ forloop.index }}">
-    <summary>{{ x.q | escape }}</summary>
+    <summary><span class="qa-n">{{ include.part }}.{{ forloop.index }}</span> {{ x.q | escape }}{% assign q_open = x.q | slice: 0, 15 %}{% if q_open == "In this project" %} <span class="qa-own">this project</span>{% endif %}</summary>
     <div class="qa-answer">
       {{ x.a | markdownify }}
       <p class="qa-links"><a href="{% if include.deep %}{{ include.post.url | relative_url }}{% endif %}#{{ x.section }}">Read the section</a>{% if x.atlas %}<a href="https://yaksh-patel.github.io/ml-guide/#{{ x.atlas }}">ML Atlas: {{ x.atlas_label | escape }}</a>{% endif %}</p>

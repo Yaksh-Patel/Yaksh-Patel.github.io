@@ -117,7 +117,9 @@ further down, is where this gets repaired.
 **Some of the label is an artefact.** A route with fewer than 5 training trips has no usual time
 of its own, so it borrows the pickup zone's median. That's a poor yardstick for a long, unusual
 trip. These rare routes are 4.7% of April trips, 51% of them count as late, and they make up
-24% of all late trips. A model can score well just by spotting them, and that says
+24% of all late trips.
+
+A model can score well just by spotting them, and that says
 something about the label and nothing about traffic. In a real project I would take this back
 to whoever defined the target. Here I keep it, add a `route_known` flag so the model can see
 it, and report the scores for known routes separately, after the bake-off and again at the end.
@@ -1086,15 +1088,15 @@ threshold along with the weights.
 
 ## Mistakes I'd watch for
 
-- **Reporting accuracy on rare positives.** 89.9% here is the score for doing nothing.
-- **Calling `predict()` and stopping there.** It applies 0.5. Use `predict_proba` and your own cut.
-- **Fitting the calibrator or the threshold on training rows.** The model has seen those answers,
-  so its scores there are too confident.
-- **Rebalancing, then using the output as a probability.** Fine for sorting; wrong in any sum.
-- **Resampling the validation or test set.** Every precision you report will be fiction.
-- **Reading an odds ratio as a change in probability.**
-- **Trusting standard errors on grouped rows.** Here they were up to 5 times too small.
-- **Celebrating a ROC AUC of 0.99.** On ordinary business data, look for leakage first.
+1. **Reporting accuracy on rare positives.** 89.9% here is the score for doing nothing.
+2. **Calling `predict()` and stopping there.** It applies 0.5. Use `predict_proba` and your own cut.
+3. **Fitting the calibrator or the threshold on training rows.** The model has seen those answers,
+   so its scores there are too confident.
+4. **Rebalancing, then using the output as a probability.** Fine for sorting; wrong in any sum.
+5. **Resampling the validation or test set.** Every precision you report will be fiction.
+6. **Reading an odds ratio as a change in probability.**
+7. **Trusting standard errors on grouped rows.** Here they were up to 5 times too small.
+8. **Celebrating a ROC AUC of 0.99.** On ordinary business data, look for leakage first.
 
 ## Checklist
 

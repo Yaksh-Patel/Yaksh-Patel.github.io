@@ -16,7 +16,8 @@
   decorative (aria-hidden): the title link stays the card's one accessible name.
 
   The whole card is clickable: the title link's ::after stretches over it
-  (see "Cards" in main.scss), and the topic pill sits above that layer.
+  (see "Cards" in main.scss), and the topic pill, the
+  tools link and the list of a series' parts sit above that layer.
 {%- endcomment -%}
 {% assign post = include.post %}
 {% assign topic_slugs = site.topics | map: "slug" %}
@@ -48,6 +49,10 @@
     {%- assign card_sr = site.data.series[post.series] -%}
     {% if post.series and card_sr.length %}
     <p class="post-card-series">{{ card_sr.parts.size }} parts · {{ card_sr.length }} · {{ card_sr.level }}<br><a href="{{ card_sr.tools.url | relative_url }}">{{ card_sr.tools.label }}</a></p>
+    <details class="post-card-parts">
+      <summary>All {{ card_sr.parts.size }} parts</summary>
+      {% include series-parts.html key=post.series %}
+    </details>
     {% endif %}
     {% if post.tags.size > 0 %}
     <div class="post-tags">

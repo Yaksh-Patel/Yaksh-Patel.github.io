@@ -1,56 +1,56 @@
 [
   {
     "q": "What are the assumptions of linear regression, and which ones do you worry about?",
-    "a": "The main ones are linearity, independent errors, constant error variance, normal errors, no perfect collinearity, and **exogeneity**, meaning the errors are unrelated to the features. Which ones matter depends on the job. If I only predict, I worry most about linearity and a sound split, because held-out data will show me the damage. If someone will act on a coefficient, I need all of them, because held-out scores can't tell me a standard error is too small or a cause was left out. Normality is often the least important: it concerns the errors, not the features or the raw target, and in larger samples the coefficients' intervals hold up without it.",
+    "a": "The main ones are linearity, independent errors, constant error variance, normal errors, no perfect collinearity, and **exogeneity**, meaning the errors are unrelated to the features. Which ones matter depends on the job.\n\nIf I only predict, I worry most about linearity and a sound split, because held-out data will show me the damage. If someone will act on a coefficient, I need all of them, because held-out scores can't tell me a standard error is too small or a cause was left out. Normality is often the least important: it concerns the errors, not the features or the raw target, and in larger samples the coefficients' intervals hold up without it.",
     "section": "what-linear-regression-assumes",
     "atlas": "linlog",
     "atlas_label": "Linear & Logistic Regression"
   },
   {
     "q": "What is multicollinearity, how do you detect it, and when would you leave it alone?",
-    "a": "It means some features can be nearly predicted from the others, so the model can't tell which deserves the credit. Coefficients become unstable and signs can flip. I'd detect it with the **variance inflation factor** (VIF): regress one feature on the rest and compute `1 / (1 - R²)`. A VIF of 7 means the coefficient's variance is 7 times what it would be with unrelated features. Cut-offs of 5 or 10 are conventions. If I only need predictions, I'd usually leave it, as long as the correlation will hold in production. If I need to read the coefficients, I'd drop one feature by meaning, combine them, or use ridge, whose coefficients are deliberately biased.",
+    "a": "It means some features can be nearly predicted from the others, so the model can't tell which deserves the credit. Coefficients become unstable and signs can flip. I'd detect it with the **variance inflation factor** (VIF): regress one feature on the rest and compute `1 / (1 - R²)`. A VIF of 7 means the coefficient's variance is 7 times what it would be with unrelated features. Cut-offs of 5 or 10 are conventions.\n\nIf I only need predictions, I'd usually leave it, as long as the correlation will hold in production. If I need to read the coefficients, I'd drop one feature by meaning, combine them, or use ridge, whose coefficients are deliberately biased.",
     "section": "5-multicollinearity",
     "atlas": "linlog",
     "atlas_label": "Linear & Logistic Regression"
   },
   {
     "q": "Would you report MAE or RMSE?",
-    "a": "I choose by how the cost of a miss grows. **MAE**, the average size of the error, fits when cost rises in line with the error. **RMSE** squares errors first, so it fits when one 40-minute miss is much worse than ten 4-minute ones. They also reward different predictions: on skewed data MAE favours the median and RMSE the mean. The trap is reading RMSE as a typical error. It is never smaller than MAE, and a few extreme rows can dominate it. Whichever leads, I'd put **bias**, the average signed error, beside it, because neither metric says whether the model runs high or low.",
+    "a": "I choose by how the cost of a miss grows. **MAE**, the average size of the error, fits when cost rises in line with the error. **RMSE** squares errors first, so it fits when one 40-minute miss is much worse than ten 4-minute ones. They also reward different predictions: on skewed data MAE favours the median and RMSE the mean.\n\nThe trap is reading RMSE as a typical error. It is never smaller than MAE, and a few extreme rows can dominate it. Whichever leads, I'd put **bias**, the average signed error, beside it, because neither metric says whether the model runs high or low.",
     "section": "metrics-and-how-each-one-misleads",
     "atlas": "metrics",
     "atlas_label": "Evaluation Metrics"
   },
   {
     "q": "What is the difference between a confidence interval and a prediction interval?",
-    "a": "A **confidence interval** is about an average, and a **prediction interval** is about one new case. The first shrinks as you collect data, because you pin the average down. The second doesn't shrink away, because individual cases differ however well you know the average. Someone asking when their taxi will arrive needs the second. The usual formula for a prediction interval leans on normal errors with constant spread, so on skewed data I'd use quantile regression or conformal prediction, which sets the margin from errors on held-out rows. Then I'd check **coverage**, the share of true values that land inside, overall and by segment, because a good average can hide poor coverage on the hardest cases.",
+    "a": "A **confidence interval** is about an average, and a **prediction interval** is about one new case. The first shrinks as you collect data, because you pin the average down. The second doesn't shrink away, because individual cases differ however well you know the average. Someone asking when their taxi will arrive needs the second.\n\nThe usual formula for a prediction interval leans on normal errors with constant spread, so on skewed data I'd use quantile regression or conformal prediction, which sets the margin from errors on held-out rows. Then I'd check **coverage**, the share of true values that land inside, overall and by segment, because a good average can hide poor coverage on the hardest cases.",
     "section": "prediction-intervals",
     "atlas": "stats",
     "atlas_label": "Statistics & Inference"
   },
   {
     "q": "You trained on the log of revenue and exponentiated the predictions. Individual predictions look fine, but the total comes out too low. Why, and what do you do?",
-    "a": "Exponentiating the average of a log gives less than the average itself, so the predictions sit nearer the median than the mean. On right-skewed data the median is lower, and summing thousands of slightly low predictions gives a total that is clearly low. The simplest repair is **Duan's smearing**: exponentiate the training residuals, average them, and multiply every prediction by that factor. Another is a Gamma model with a log link, which models the mean directly. I'd correct when totals matter, such as revenue or demand. If the typical case matters, I'd leave it alone, because the correction can make MAE worse.",
+    "a": "Exponentiating the average of a log gives less than the average itself, so the predictions sit nearer the median than the mean. On right-skewed data the median is lower, and summing thousands of slightly low predictions gives a total that is clearly low. The simplest repair is **Duan's smearing**: exponentiate the training residuals, average them, and multiply every prediction by that factor. Another is a Gamma model with a log link, which models the mean directly.\n\nI'd correct when totals matter, such as revenue or demand. If the typical case matters, I'd leave it alone, because the correction can make MAE worse.",
     "section": "the-log-target-and-the-bias-it-hides",
     "atlas": "linlog",
     "atlas_label": "Linear & Logistic Regression"
   },
   {
     "q": "A stakeholder wants the model judged on MAPE because percentages are easy to read. What do you say?",
-    "a": "I'd offer a percentage, but a different one. MAPE divides each error by the true value, so it explodes when true values are near zero. It also rewards guessing low: under-predicting a positive quantity can cost at most 100%, while over-predicting has no limit. A model tuned on it learns to under-predict. I'd suggest **WAPE**, the sum of absolute errors divided by the sum of true values. Its weakness is that big items drown small ones, so I'd show it by segment, with MAE in real units and bias next to it. A quick demonstration helps: shrink every prediction a little and see whether MAPE improves while MAE gets worse.",
+    "a": "I'd offer a percentage, but a different one. MAPE divides each error by the true value, so it explodes when true values are near zero. It also rewards guessing low: under-predicting a positive quantity can cost at most 100%, while over-predicting has no limit. A model tuned on it learns to under-predict.\n\nI'd suggest **WAPE**, the sum of absolute errors divided by the sum of true values. Its weakness is that big items drown small ones, so I'd show it by segment, with MAE in real units and bias next to it. A quick demonstration helps: shrink every prediction a little and see whether MAPE improves while MAE gets worse.",
     "section": "metrics-and-how-each-one-misleads",
     "atlas": "metrics",
     "atlas_label": "Evaluation Metrics"
   },
   {
     "q": "Two models differ by a hair on validation MAE. How do you decide whether the better one is really better?",
-    "a": "I'd put an interval on the **paired difference**. Both models scored the same rows, so I take the difference in absolute error on each row, then resample the rows many times and see how much the average difference moves. If rows from the same day or customer are related, I resample whole days or customers, or the interval will be too narrow. If it includes zero, I call it a tie and choose on speed, cost and what the team can run. If it doesn't, I still ask whether the gap is big enough for anyone to care. I'd also check that the order holds across several time-ordered folds.",
+    "a": "I'd put an interval on the **paired difference**. Both models scored the same rows, so I take the difference in absolute error on each row, then resample the rows many times and see how much the average difference moves. If rows from the same day or customer are related, I resample whole days or customers, or the interval will be too narrow.\n\nIf it includes zero, I call it a tie and choose on speed, cost and what the team can run. If it doesn't, I still ask whether the gap is big enough for anyone to care. I'd also check that the order holds across several time-ordered folds.",
     "section": "is-the-winner-really-better",
     "atlas": "crossval",
     "atlas_label": "Cross-Validation"
   },
   {
     "q": "In this project, which predicts New York taxi trip duration at pickup, why did boosted trees beat ridge regression by so much?",
-    "a": "Because most of the gain came from interactions, which a plain linear model can't learn unless you add them by hand. Everything learned from the same 100,000 training trips and was scored on April 2024, the validation month. A lookup of the median duration for each pickup and drop-off pair scored 5.31. Ridge regression got 4.98, a small gain, because the route's usual duration was already one of its features. LightGBM with squared error reached 4.12, because trees can learn patterns such as rush hour mattering only in some areas on weekdays. If you had to ship a linear model, for speed or because it must be explained, you'd add the interactions as columns yourself. The trap is crediting the algorithm in general: with no interactions to find, a linear model can match boosted trees.",
+    "a": "Because most of the gain came from interactions, which a plain linear model can't learn unless you add them by hand. Everything learned from the same 100,000 training trips and was scored on April 2024, the validation month.\n\nA lookup of the median duration for each pickup and drop-off pair scored 5.31. Ridge regression got 4.98, a small gain, because the route's usual duration was already one of its features. LightGBM with squared error reached 4.12, because trees can learn patterns such as rush hour mattering only in some areas on weekdays.\n\nIf you had to ship a linear model, for speed or because it must be explained, you'd add the interactions as columns yourself. The trap is crediting the algorithm in general: with no interactions to find, a linear model can match boosted trees.",
     "section": "the-bake-off",
     "atlas": "boosting",
     "atlas_label": "Gradient Boosting"

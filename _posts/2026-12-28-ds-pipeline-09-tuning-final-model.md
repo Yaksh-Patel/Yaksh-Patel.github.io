@@ -19,7 +19,7 @@ You leave with one final model: its settings chosen by a search you can defend, 
 measured once on data nobody tuned on, its behaviour explained, and a page that says what
 it is for. The example is the regression one, predicting how many minutes a New York taxi
 trip will take at the moment of pickup. If you came from another track, the method is the
-same and I say where the details change.
+same and [I say where the details change](#if-you-came-from-the-classification-or-unsupervised-track).
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -86,6 +86,7 @@ There is more to win there too. [Part 5]({{ '/blog/2026/12/28/ds-pipeline-05-fea
 4.10 to 3.89, and the pace of traffic in the last hour taking it on to 3.80. Both help. The final model
 leaves them out because one set of fourteen columns was fixed for the whole series, and last-hour
 pace needs a live feed of finished trips. They are the obvious next improvement.
+The note in Part 5 says [which columns are used from there on]({{ '/blog/2026/12/28/ds-pipeline-05-features/#used-from-here-on' | relative_url }}).
 
 ## Validation design comes first
 
@@ -631,7 +632,9 @@ container that reports a metric, and they start and stop the machines.
 
 I haven't run these either. They earn their place when one trial needs its own large machine.
 
-### If you came from another track
+<div class="old-anchor" id="if-you-came-from-another-track"></div>
+
+## If you came from the classification or unsupervised track
 
 **Classification.** Tune on a score that uses the probabilities: log loss, or average
 precision when positives are rare. Accuracy and F1 at a fixed 0.5 cut-off are jumpy and mix
@@ -1047,14 +1050,14 @@ pipeline, its settings, its signature, its scores and this card.
 
 ## Mistakes I'd watch for
 
-- **Reaching for a search when a feature is missing.** Default settings with route features beat the tuned settings without them.
-- **Preparing the data once on all rows, then cross-validating.** The scaler and the target encoder have already seen the validation fold.
-- **Quoting the best trial's score as the result.** It is the luckiest number in the study.
-- **Peeking at the test set between searches.** Each peek turns it a little more into validation data.
-- **A linear scale for a learning rate**, which spends nine tenths of the trials in the top factor of ten.
-- **Comparing two search methods on one seed.** My five Hyperopt runs differed from each other by more than the average gap between random search and Optuna.
-- **Judging a guided search before its warm-up ends.** For its first 20 trials, default Hyperopt is a random search.
-- **Reading importance as cause.** It says what the model used.
+1. **Reaching for a search when a feature is missing.** Default settings with route features beat the tuned settings without them.
+2. **Preparing the data once on all rows, then cross-validating.** The scaler and the target encoder have already seen the validation fold.
+3. **Quoting the best trial's score as the result.** It is the luckiest number in the study.
+4. **Peeking at the test set between searches.** Each peek turns it a little more into validation data.
+5. **A linear scale for a learning rate**, which spends nine tenths of the trials in the top factor of ten.
+6. **Comparing two search methods on one seed.** My five Hyperopt runs differed from each other by more than the average gap between random search and Optuna.
+7. **Judging a guided search before its warm-up ends.** For its first 20 trials, default Hyperopt is a random search.
+8. **Reading importance as cause.** It says what the model used.
 
 ## Checklist
 

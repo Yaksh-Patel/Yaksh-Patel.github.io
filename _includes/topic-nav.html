@@ -17,17 +17,18 @@
 {%- capture tn_items -%}
   {%- for topic in site.topics -%}
     {%- if include.exclude == topic.slug -%}{%- continue -%}{%- endif -%}
-    {%- assign n = site.posts | where_exp: "p", "p.categories contains topic.slug" | where_exp: "p", "p.series_child != true" | size -%}
+    {%- assign tn_posts = site.posts | where_exp: "p", "p.categories contains topic.slug" | where_exp: "p", "p.series_child != true" -%}
+    {%- assign n = tn_posts | size -%}
     {%- if n == 0 -%}
       {%- assign tn_empty = tn_empty | append: topic.label | append: "|" -%}
       {%- continue -%}
     {%- endif -%}
     {%- assign tn_shown = tn_shown | plus: 1 -%}
     {%- if include.as == "line" -%}
-      <a href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.label }}<span class="topic-line-n">{{ n }}</span></a>
+      <a href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">{{ topic.label }}<span class="topic-line-n">{% include post-count.html posts=tn_posts %}</span></a>
     {%- else -%}
     <a class="topic-card" href="{{ '/blog/topics/' | append: topic.slug | append: '/' | relative_url }}">
-      <span class="topic-count">{{ n }} {% if n == 1 %}note{% else %}notes{% endif %}</span>
+      <span class="topic-count">{% include post-count.html posts=tn_posts %}</span>
       <h3>{{ topic.label }}</h3>
       <p>{{ topic.blurb }}</p>
       <span class="topic-go">Read <svg aria-hidden="true"><use href="#i-arrow"/></svg></span>

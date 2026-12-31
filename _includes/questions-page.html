@@ -19,13 +19,13 @@
   </header>
 
   <div class="post-content">
-    <p>{{ total }} practice questions with short answers, grouped by the {{ sr.parts | size }} parts of the series. Say your answer aloud before you open one. Each answer links to the section that explains it in full, and some to the matching topic in ML Atlas.</p>
+    <p>{{ total }} practice questions with short answers, grouped by the {{ sr.parts | size }} parts of the series. Say your answer aloud before you open one. Each answer links to the section that explains it in full, and some to the matching topic in ML Atlas. The ones marked <span class="qa-own">this project</span> ask about the project in the series; the rest are general.</p>
 
     <details class="toc" open>
       <summary>Jump to a part</summary>
       <ul>
       {%- for p in sr.parts %}
-        <li><a href="#part-{{ p.n }}">{{ p.n }}. {{ p.short }}</a></li>
+        <li><a href="#part-{{ p.n }}">{{ p.n }}. {{ p.short }}</a>{% if p.track %} <span class="toc-note">pick one</span>{% endif %}</li>
       {%- endfor %}
       </ul>
     </details>

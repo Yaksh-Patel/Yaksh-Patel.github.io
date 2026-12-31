@@ -1,0 +1,13 @@
+{%- comment -%}
+  How many posts are in a list, as words: "3 notes", "2 series, 17 parts" or both.
+  Parameter: posts (a list without the later parts of a series).
+{%- endcomment -%}
+{%- assign pc_series = 0 -%}{%- assign pc_parts = 0 -%}{%- assign pc_notes = 0 -%}
+{%- for pc in include.posts -%}
+  {%- if pc.series -%}
+    {%- assign pc_series = pc_series | plus: 1 -%}
+    {%- assign pc_parts = pc_parts | plus: site.data.series[pc.series].parts.size -%}
+  {%- else -%}{%- assign pc_notes = pc_notes | plus: 1 -%}{%- endif -%}
+{%- endfor -%}
+{%- if pc_series > 0 -%}{{ pc_series }} series, {{ pc_parts }} parts{%- if pc_notes > 0 -%}, {% endif -%}{%- endif -%}
+{%- if pc_notes > 0 or pc_series == 0 -%}{{ pc_notes }} {% if pc_notes == 1 %}note{% else %}notes{% endif %}{%- endif -%}

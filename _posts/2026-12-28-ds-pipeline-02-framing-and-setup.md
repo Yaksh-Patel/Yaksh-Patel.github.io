@@ -36,6 +36,9 @@ first half is about the brief, the second half about the folder.
 
 </details>
 
+## Part A: the brief
+{: #divider-the-brief .divider}
+
 ## From a question to a prediction
 
 The example for the whole series is New York's yellow taxis. Suppose the question
@@ -244,7 +247,7 @@ I tried every quantile from 0.30 to 0.90 in steps of 0.05, with the same lookup.
   <figcaption>Thirteen versions of the route lookup, scored on April 2024. The smallest error and the lowest cost are different quotes.</figcaption>
 </figure>
 
-| Quote | MAE (minutes) | Cost per trip | Trips more than 5 minutes late |
+| Quote | MAE (minutes) | Cost per trip (example units) | Trips more than 5 minutes late |
 |---|---:|---:|---:|
 | Route median (0.50) | 4.97 | 11.98 | 21.9% |
 | Best MAE (0.55) | 4.93 | 11.26 | 19.7% |
@@ -255,6 +258,8 @@ Two lessons here. First, the quote with the best MAE is not the one the business
 Moving from 0.50 to 0.80 makes the average error a minute worse, cuts the cost by 24% and
 more than halves the badly late trips. Someone comparing models on MAE alone would have
 thrown it away.
+
+### Why the textbook quantile still cost more
 
 Second, theory missed by a step, and the reason is useful. The formula is exact for the
 true spread of durations on a route. A lookup table only has an estimate of it, made from
@@ -393,6 +398,9 @@ destination is entered; *best simple rule scores:* 4.80 minutes MAE on April 202
 
 The last line, **Stop if**, is the one people leave out. Agree it at the start, before
 anyone is attached to the model.
+
+## Part B: the project folder
+{: #divider-the-project-folder .divider}
 
 ## Git, the parts that matter
 
@@ -724,11 +732,11 @@ I tested how far that goes with the series' LightGBM model (gradient-boosted tre
 always scoring on April. The first two rows use the tuned settings on 50,000 training
 rows; the third uses default settings on all 300,000.
 
-| What changed | Largest change in one prediction | MAE |
-|---|---:|---|
-| Nothing: same seed, run twice | 0 | the same |
-| Two threads, then one | 0 | the same |
-| Same 300,000 training rows, shuffled | 8.3 minutes | 4.098 became 4.105 |
+| What changed | Trained on | Largest change in one prediction | MAE |
+|---|---|---:|---|
+| Nothing: same seed, run twice | 50,000 trips, tuned settings | 0 | the same |
+| Two threads, then one | 50,000 trips, tuned settings | 0 | the same |
+| Same 300,000 training rows, shuffled | 300,000 trips, default settings | 8.3 minutes | 4.098 became 4.105 |
 
 The third row deserves attention. The data were identical apart from the row order and
 the seed was the same, yet one trip's prediction moved by over eight minutes.
@@ -914,6 +922,9 @@ one, which stops when it finishes.
 [Part 11]({{ '/blog/2026/12/28/ds-pipeline-11-cloud-deployment/' | relative_url }}) covers
 the rest of the cloud.
 
+## Wrapping up
+{: #divider-wrapping-up .divider}
+
 ## Which one when
 
 | Your situation | What I'd set up |
@@ -928,22 +939,22 @@ the rest of the cloud.
 
 ## Mistakes I'd watch for
 
-- **Starting from the data.** "We have all these trips, what can we predict?" leads to
-  models without a user. Start from the action.
-- **A target nobody could compute twice.** If two people would write different SQL for it,
-  it isn't defined yet.
-- **Comparing with nothing, or with a straw man.** Beating the overall mean is easy.
-  Compare with the best simple rule and with what happens today.
-- **Optimising the easy metric.** MAE preferred the 0.55 quantile here; the passenger
-  preferred about 0.80. Ask what each mistake costs before you pick.
-- **Treating `requirements.txt` with bare names as a lockfile.** It installs something
-  different next month. Here it differed the same day.
-- **Trusting the seed.** Row order alone moved one prediction by eight minutes while the
-  MAE barely changed. Fix the order and the data as well, and compare runs on more than
-  the headline score.
-- **Committing a secret and then "deleting" it.** Revoke it first. The history remembers.
-- **Building a platform before a baseline.** Two weeks of tooling around a project that a
-  lookup table would have settled is the expensive way to learn that.
+1. **Starting from the data.** "We have all these trips, what can we predict?" leads to
+   models without a user. Start from the action.
+2. **A target nobody could compute twice.** If two people would write different SQL for it,
+   it isn't defined yet.
+3. **Comparing with nothing, or with a straw man.** Beating the overall mean is easy.
+   Compare with the best simple rule and with what happens today.
+4. **Optimising the easy metric.** MAE preferred the 0.55 quantile here; the passenger
+   preferred about 0.80. Ask what each mistake costs before you pick.
+5. **Treating `requirements.txt` with bare names as a lockfile.** It installs something
+   different next month. Here it differed the same day.
+6. **Trusting the seed.** Row order alone moved one prediction by eight minutes while the
+   MAE barely changed. Fix the order and the data as well, and compare runs on more than
+   the headline score.
+7. **Committing a secret and then "deleting" it.** Revoke it first. The history remembers.
+8. **Building a platform before a baseline.** Two weeks of tooling around a project that a
+   lookup table would have settled is the expensive way to learn that.
 
 ## Checklist
 

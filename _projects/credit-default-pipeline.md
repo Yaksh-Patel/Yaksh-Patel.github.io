@@ -18,11 +18,24 @@ This is a method, not a case study. It describes how I work in general, so there
 details or results here.
 
 ```
-Define "bad"  →  Build the data  →  Hold out time  →  Screen features
-                                                            │
-                                                            ▼
-Monitor  ←  Deploy, prove parity  ←  Set strategy  ←  Tune, reduce, re-tune
+Define "bad"
+      ↓
+Build the data
+      ↓
+Hold out time
+      ↓
+Screen features
+      ↓
+Tune, reduce, re-tune
+      ↓
+Set strategy
+      ↓
+Deploy, prove parity
+      ↓
+Monitor
 ```
+
+Parity means the same input gives the same score, in the notebook and live.
 
 ## 1. Decide what "bad" means
 
@@ -69,7 +82,7 @@ question, which is how the model does on loans made *after* it was built.
 Bureau data offers far more attributes than a model should use.
 
 1. Drop fields that are mostly empty.
-2. Check each one's information value and its bad rate by decile. An unusually strong field is
+2. Check each one's information value (how well a field separates good from bad) and its bad rate by decile. An unusually strong field is
    checked for leakage before it is celebrated.
 3. Tune on the full set, then remove the weakest features in steps **with the parameters fixed**.
 4. Pick the point where dropping more starts to cost performance on the held-out period, and

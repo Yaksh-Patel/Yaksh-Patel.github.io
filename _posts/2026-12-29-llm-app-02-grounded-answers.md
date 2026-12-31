@@ -20,7 +20,7 @@ can't. Larger AI models (Claude) wrote the questions and marked the answers, and
 has checked the marks; [Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }})
 is about how far to trust them.
 
-**Updated 31 December 2026:** the new test, 180 questions with ML Atlas added to the sources, showed the same pattern. It is [near the end](#the-same-comparisons-on-180-new-questions). Everything
+**Updated 31 December 2026:** 180 new questions, with ML Atlas added to the sources, showed the same pattern. It is [near the end](#the-same-comparisons-on-180-new-questions). Everything
 else here is from the first test, on the docs alone.
 
 <aside class="in-short" aria-label="In short" markdown="1">
@@ -32,7 +32,7 @@ else here is from the first test, on the docs alone.
 - The 9B model beat the 4B by 7 points, interval 1 to 13. [4B against 9B](#4b-against-9b)
 - No citation pointed to a source that wasn't shown, but only 56 of 61 answers were fully supported by their sources. [Citations](#citations-and-what-code-can-check)
 - Reading the prompt took 6.9 of the 9.8 seconds. [Where the seconds go](#where-the-seconds-go)
-- **New test, 180 questions:** search added 63 points over memory, interval 54 to 71. [The same comparisons](#the-same-comparisons-on-180-new-questions)
+- **New questions, 180:** search added 63 points over memory, interval 54 to 71. [The same comparisons](#the-same-comparisons-on-180-new-questions)
 - AI wrote the questions and marked the answers. **No person has checked either.**
 
 </aside>
@@ -274,7 +274,7 @@ the sources are on the right topic and almost answer.
 
 ## The same comparisons on 180 new questions
 
-These are the new test's questions, over the docs and ML Atlas: 150 with an answer and 30 without. All the systems were marked together, blind.
+These are the 180 new questions, over the docs and ML Atlas: 150 with an answer and 30 without. All the systems were marked together, blind.
 
 {% include test-label.html test="new" %}
 

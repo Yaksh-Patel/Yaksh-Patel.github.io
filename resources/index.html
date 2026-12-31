@@ -7,16 +7,20 @@ permalink: /resources/
 <div class="page-header">
   <span class="eyebrow">Resources</span>
   <h1>Open study resources</h1>
-  <p>Free sites I build and keep up to date for interview preparation and everyday revision.
+  <p>Free sites and study tools I build and keep up to date for interview preparation and everyday revision, with
+     no sign-up and nothing to install.
      The three Atlases work as one path: learn the ideas in ML Atlas, practise queries in SQL Atlas,
-     then apply both to business cases in Case Atlas. Below them are two written series: one follows a
-     dataset through the whole job, the other builds an LLM app and measures it. No sign-up, nothing to
-     install, and more on the way.</p>
+     then apply both to business cases in Case Atlas.</p>
+  <ul class="res-chooser">
+    <li><strong>New to ML:</strong> start with <a href="#atlas">ML Atlas</a>.</li>
+    <li><strong>Interview next month:</strong> SQL Atlas, Case Atlas and the two question pages, for <a href="{{ site.data.series.ds-pipeline.questions.url | relative_url }}">the pipeline</a> and for <a href="{{ site.data.series.llm-app.questions.url | relative_url }}">LLM apps</a>.</li>
+    <li><strong>Want to follow one project step by step:</strong> <a href="#pipeline">the pipeline series</a>.</li>
+  </ul>
 </div>
 
 <div class="sec-head reveal">
   <span class="sec-index">01</span>
-  <h2>The Atlas series</h2>
+  <h2 id="atlas">The Atlas series</h2>
   <span class="sec-line"></span>
 </div>
 
@@ -135,18 +139,21 @@ permalink: /resources/
 <div class="feature-stack" style="margin-bottom:56px;">
   <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
-      <span class="eyebrow">Read · Free</span>
+      <span class="eyebrow">Study tools · Free</span>
       <h3>{{ ds.title }}</h3>
       <p>
-        One public dataset, New York taxi trips, taken from raw files to a monitored model in
-        {{ ds.parts | size }} parts: cleaning, features, regression, classification and clustering, tuning,
-        packaging, cloud deployment, CI/CD and monitoring. Read it all or follow one track. The one-sheet
-        puts every step in a single flow chart, with the tools and the AWS, Google and Azure service for each.
+        <strong>What you can use:</strong> the one-sheet, every step in a single flow chart, with the tools and the AWS, Google
+        and Azure service for each; {{ ds_questions }} interview questions with answers; and the code.
       </p>
       {%- assign ds_last = site.posts | where: "series", "ds-pipeline" | where: "part", 13 | first %}
       <p style="margin-top:10px;">
         Also useful on their own: <a href="{{ ds_last.url | relative_url }}#the-whole-series-on-one-page">the whole series as a checklist</a>
         and <a href="{{ ds_last.url | relative_url }}#what-to-build-next">what to build next</a>, a first project in seven steps.
+      </p>
+      <p style="margin-top:10px;">
+        <strong>The series itself</strong> takes one public dataset, New York taxi trips, from raw files to a monitored model:
+        cleaning, features, regression, classification and clustering, tuning, packaging, cloud deployment, CI/CD and monitoring.
+        {{ ds.parts | size }} parts, {{ ds.length }}, {{ ds.level }}: read it all or follow one track, <a href="{{ '/blog/' | relative_url }}">under Writing</a>.
       </p>
       <dl class="stat-tiles">
         <div class="stat-tile"><dt>parts</dt><dd>{{ ds.parts | size }}</dd></div>
@@ -154,11 +161,11 @@ permalink: /resources/
         <div class="stat-tile"><dt>practice questions, with answers</dt><dd>{{ ds_questions }}</dd></div>
       </dl>
       <div class="band-actions">
-        <a class="btn btn--primary" href="{{ ds_first.url | relative_url }}">
+        <a class="btn btn--primary" href="{{ ds.sheet.url | relative_url }}">The one-sheet</a>
+        <a class="btn" href="{{ ds.questions.url | relative_url }}">Interview questions</a>
+        <a class="btn" href="{{ ds_first.url | relative_url }}">
           <svg aria-hidden="true"><use href="#i-book"/></svg> Start at Part 1
         </a>
-        <a class="btn" href="{{ ds.sheet.url | relative_url }}">The one-sheet</a>
-        <a class="btn" href="{{ ds.questions.url | relative_url }}">Interview questions</a>
         <a class="btn" href="https://github.com/Yaksh-Patel/ds-pipeline-nyc-taxi" target="_blank" rel="noopener">
           <svg aria-hidden="true"><use href="#i-github"/></svg> Code
         </a>
@@ -192,14 +199,20 @@ permalink: /resources/
 <div class="feature-stack" style="margin-bottom:56px;">
   <div class="feature-band feature-band--shot reveal">
     <div class="band-text">
-      <span class="eyebrow">Read · Free</span>
+      <span class="eyebrow">Study tools · Free</span>
       <h3>{{ la.title }}</h3>
       <p>
-        An assistant that answers data science questions from real documentation, with sources or a refusal,
-        run on a laptop with open models. On 180 new test questions, <a href="{{ '/projects/ds-docs-rag/' | relative_url }}">77% of its answers were good</a>, marked by AI; no person has checked the marks. Four parts: search, grounded answers, evaluation, and an agent
-        with prompt injection and cost, including four defences tested on 48 planted attacks. The code also has an MCP
-        server, so AI apps such as Claude Code can search the same docs. The one-sheet puts every step in a single flow chart, with the tools and the
-        AWS, Google and Azure service for each.
+        <strong>What you can use:</strong> the one-sheet, every step in a single flow chart, with the tools and the AWS, Google
+        and Azure service for each; {{ la_questions }} interview questions with answers; and the code, with an MCP server so AI apps such as
+        Claude Code can search the same docs.
+      </p>
+      <p style="margin-top:10px;">
+        <strong>The result:</strong> an assistant that answers data science questions from real documentation, with sources or a
+        refusal, on a laptop with open models. On 180 new questions, <a href="{{ '/projects/ds-docs-rag/' | relative_url }}">77% of its answers were good</a>, marked by AI; no person has checked the questions or the marks.
+      </p>
+      <p style="margin-top:10px;">
+        <strong>The write-up:</strong> {{ la.parts | size }} parts, {{ la.length }}, {{ la.level }}, <a href="{{ '/blog/' | relative_url }}">under Writing</a>: search, grounded answers,
+        evaluation, and an agent with prompt injection and cost, including four defences tested on 48 new planted attacks.
       </p>
       <p style="margin-top:10px;">
         For the ideas behind it, see ML Atlas:
@@ -213,11 +226,11 @@ permalink: /resources/
         <div class="stat-tile"><dt>practice questions, with answers</dt><dd>{{ la_questions }}</dd></div>
       </dl>
       <div class="band-actions">
-        <a class="btn btn--primary" href="{{ la_first.url | relative_url }}">
+        <a class="btn btn--primary" href="{{ la.sheet.url | relative_url }}">The one-sheet</a>
+        <a class="btn" href="{{ la.questions.url | relative_url }}">Interview questions</a>
+        <a class="btn" href="{{ la_first.url | relative_url }}">
           <svg aria-hidden="true"><use href="#i-book"/></svg> Start at Part 1
         </a>
-        <a class="btn" href="{{ la.sheet.url | relative_url }}">The one-sheet</a>
-        <a class="btn" href="{{ la.questions.url | relative_url }}">Interview questions</a>
         <a class="btn" href="https://github.com/Yaksh-Patel/ds-docs-rag" target="_blank" rel="noopener">
           <svg aria-hidden="true"><use href="#i-github"/></svg> Code
         </a>

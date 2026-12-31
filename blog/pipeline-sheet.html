@@ -26,7 +26,7 @@ narrow: true
   <div class="post-content">
     <p class="ps-intro">Nineteen steps, from a question to a model that is live in the cloud and watched. Follow the arrows. Point at a step, or tap it, for what you do there, the full names of the cloud services and a link to the part that explains it. The same details are in two tables below the chart.</p>
     {%- assign last = series | where: "part", 13 | first %}
-    <p class="ps-intro">Two more for studying: <a href="{{ last.url | relative_url }}#the-whole-series-on-one-page">the whole series as a checklist</a>, and <a href="{{ last.url | relative_url }}#what-to-build-next">what to build next</a>.</p>
+    <p class="ps-intro">Two more for studying: <a href="{{ last.url | relative_url }}#the-whole-series-on-one-page">the whole series as a checklist</a>, and <a href="{{ last.url | relative_url }}#what-to-build-next">what to build next</a>. For the error figures that come up in more than one part, see <a href="{{ first.url | relative_url }}#numbers-you-will-meet">numbers you will meet</a>.</p>
 
     <p class="sheet-hint">On a phone the step list below is easier: <a href="#steps">Every step</a>.</p>
 

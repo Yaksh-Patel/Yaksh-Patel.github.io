@@ -6,9 +6,11 @@
 # reading order forks: after Part 5 you follow one track, then rejoin at Part 9.
 # `length` and `level` are the line on the series' Writing card; the times are the
 # sum of the posts' read_time. `tools` links to the series' band on /resources/.
+# `route` is the reading order in one line, under the title in the series box.
 # `slug` must match the post's file name after the date.
 ds-pipeline:
   title: "The Data Science Pipeline, End to End"
+  route: "Read 1 to 5, one of 6, 7 or 8, then 9 to 13."
   length: "about 7 hours, 6 on one track"
   level: "basic Python"
   tools: { url: "/resources/#pipeline", label: "Study tools: one-sheet and 104 questions" }
@@ -31,6 +33,7 @@ ds-pipeline:
 
 llm-app:
   title: "An LLM App, Built and Measured"
+  route: "Four parts, in order."
   length: "about 70 minutes"
   level: "basic Python"
   tools: { url: "/resources/#llm-apps", label: "Study tools: one-sheet and 34 questions" }

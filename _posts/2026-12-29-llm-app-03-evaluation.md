@@ -29,7 +29,7 @@ the answers. **No person has checked the marks.** Where I write "marker", read "
 - Its agreement with the markers was a kappa of 0.65 and 0.60. Theirs with each other was 0.89. [Checking the judge](#checking-the-judge)
 - It would have hidden the agent's weakness: 4.8 points behind plain search under the judge, 14.5 under the markers. [What the table would have said](#what-the-table-would-have-said)
 - The 9B and 4B models look tied on separate intervals. Question by question the gap is 7.2 points, interval 1.2 to 13.3. [Paired comparisons](#intervals-and-paired-comparisons)
-- **New test, 180 questions:** 139 good, 77%, interval 71 to 83. [A second test](#a-second-test-180-new-questions)
+- **New questions, 180:** 139 good, 77%, interval 71 to 83. [A second test](#a-second-test-180-new-questions)
 - The markers are AI models too. **No person has checked the questions or the marks.** [The limits](#the-limits)
 
 </aside>
@@ -82,18 +82,18 @@ invented nothing.
 
 ## Dev and test
 
-The questions were split once, at random within each source and kind of question, with a third going to dev: 41 **dev** questions for choosing settings
+The questions were split once, at random within each source and kind of question, with a third set aside for tuning: 41 **setting-up** questions (the dev set) for choosing settings
 and 83 **first test** questions for reporting, the same idea as validation and test sets for any model
 ([ML Atlas: Cross-Validation](https://yaksh-patel.github.io/ml-guide/#crossval)). Of the 83, 67 have an answer in the docs and 16 don't.
 
-The search settings show why the two sets are kept apart. On the 33 dev questions with an answer, the setup I chose (fixed chunks, keywords
+The search settings show why the two sets are kept apart. On the 33 setting-up questions with an answer, the setup I chose (fixed chunks, keywords
 plus meaning) found the right section 79% of the time. That was the best of ten setups: three cuts and one variant without headings, different kinds of search, and
 two rerankers. On the 67 first-test questions it scored
 72%, and four other setups scored higher there, though none by a clear margin: every paired interval includes zero. The best of ten on a small set is partly
 the luckiest of ten.
 
 One admission. All ten search setups were scored on the test questions once, before the answer key was completed
-by the pooling step below. The choice of setup used the dev questions only, but I had seen test numbers for search
+by the pooling step below. The choice of setup used the setting-up questions only, but I had seen test numbers for search
 by then. The answer models were run on test once.
 
 ## Completing the answer key by pooling
@@ -335,12 +335,12 @@ It helps to keep the groups apart, because each number in this series belongs to
 
 | Group | How many | Used for |
 |---|---|---|
-| Setting-up questions (dev) | 41 | choosing the settings |
+| Setting-up questions | 41 | choosing the settings |
 | **The first test, docs only** | 83 | the first results |
 | Questions about ML Atlas | 39 | deciding whether to add ML Atlas |
-| Practice questions | 134 | trying search ideas; the earlier questions that have an answer: 33 dev, 67 first test and 34 of the 39 from ML Atlas (the other 5 have none) |
+| Practice questions | 134 | trying search ideas; the earlier questions that have an answer: 33 setting-up, 67 first test and 34 of the 39 from ML Atlas (the other 5 have none) |
 | Training questions | 3,347, and 362 for tuning | fine-tuning the search model |
-| **New questions** (the new test) | **180** | the final scores, once |
+| **New questions** | **180** | the final scores, once |
 
 **The result: 139 of 180 good, 77%, interval 71 to 83.** Next I wanted to compare the 4B model, the agent and the model from memory. Marks from different rounds shouldn't
 be compared, so I mixed all four systems' answers and had them marked again, blind. The 9B answers got 139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons. Three close calls went from good to
@@ -375,7 +375,7 @@ All three point the same way as in the first test. The interval on the best syst
 
 - Writing questions in the docs' own words. Search looks excellent and the test says nothing about real users.
 - No unanswerable questions, so inventing an answer is never punished.
-- Tuning and reporting on the same questions. The best of ten setups on dev was not the best on test.
+- Tuning and reporting on the same questions. The best of ten setups on the setting-up questions was not the best on the first test.
 - Comparing two systems by whether their separate intervals overlap, when they answered the same questions.
 - Saying "better" when the paired interval includes zero.
 - Believing a judge because its prompt is careful. Mine was, and it passed 10 answers of 68 that two markers failed.

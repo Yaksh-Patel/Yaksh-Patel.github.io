@@ -20,6 +20,8 @@ a ranked list of odd rows, each with evidence that it means something. If your d
 target, read the [regression]({{ '/blog/2026/12/28/ds-pipeline-06-regression/' | relative_url }}) or
 [classification]({{ '/blog/2026/12/28/ds-pipeline-07-classification/' | relative_url }}) track instead. You don't need either to follow this one.
 
+**Jump to:** [Groups](#choosing-the-number-of-groups) · [Fewer columns](#fewer-columns-pca-svd-and-nmf) · [Odd rows](#finding-odd-rows)
+
 <aside class="in-short" aria-label="In short" markdown="1">
 
 **In short** (zones and trips, January to March 2024, checked on April)
@@ -625,6 +627,8 @@ for UMAP. When two components hold 82% of the variance, you don't need anything 
 
 ## Finding odd rows
 
+**New question, new rows:** from here the rows are trips, not zones.
+
 Now a different question, on trips. **Anomaly detection** scores how unusual each row is. The
 moment also changes. These trips are *finished*, and I'm auditing the record, so distance, fare
 and duration are all fair to use. (The supervised tracks predict at pickup, where using them would be
@@ -744,7 +748,9 @@ The surprise is Isolation Forest, the usual default, coming last by a distance. 
 one column at a time, so a row is isolated fastest when it is far out on several columns at once. A genuinely
 unusual trip is: 28 miles on a route that is usually two is extreme on miles, minutes, fare and both route
 columns. A planted error is far out on one column or two and ordinary on the rest, or odd only as a
-*combination*, so thousands of real trips rank above it. When I replaced its three raw log columns with relationships (speed, fare per mile, fare per minute),
+*combination*, so thousands of real trips rank above it.
+
+When I replaced its three raw log columns with relationships (speed, fare per mile, fare per minute),
 its average precision went from 0.06 to 0.25 with the same settings. The features mattered more than
 the algorithm, as they do in supervised work.
 
@@ -885,14 +891,14 @@ before publishing, version the labels, and tell the people who use them.
 
 ## Mistakes I'd watch for
 
-- **Clustering on size by accident.** Unscaled volumes swallow every other column. Check whether one column alone gives the same groups.
-- **Reporting the best silhouette.** It can be won by one giant group, or by discarding a quarter of the rows as noise. Look at group sizes and noise first.
-- **Believing a t-SNE picture.** Pure noise forms islands. Test every group on the original columns.
-- **Proving groups differ with the columns that made them.** Use held-back columns and effect sizes.
-- **Presenting a gradient as types.** If borders are soft, say so, and give the soft groups less weight.
-- **Averaging a few rows.** Profiles from a handful of trips cluster by noise. Set a minimum.
-- **Treating `contamination` as an estimate.** It's a quota you set.
-- **Refitting every month.** The numbering and the borders both move, and every report built on them breaks.
+1. **Clustering on size by accident.** Unscaled volumes swallow every other column. Check whether one column alone gives the same groups.
+2. **Reporting the best silhouette.** It can be won by one giant group, or by discarding a quarter of the rows as noise. Look at group sizes and noise first.
+3. **Believing a t-SNE picture.** Pure noise forms islands. Test every group on the original columns.
+4. **Proving groups differ with the columns that made them.** Use held-back columns and effect sizes.
+5. **Presenting a gradient as types.** If borders are soft, say so, and give the soft groups less weight.
+6. **Averaging a few rows.** Profiles from a handful of trips cluster by noise. Set a minimum.
+7. **Treating `contamination` as an estimate.** It's a quota you set.
+8. **Refitting every month.** The numbering and the borders both move, and every report built on them breaks.
 
 ## Checklist
 

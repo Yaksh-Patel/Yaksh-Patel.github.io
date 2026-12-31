@@ -25,12 +25,15 @@ The marks were given by larger AI models (Claude). No person has checked them.
 
 **In short** (first test, 83 questions, unless a line says otherwise)
 
-- The agent did worse than one plain search: 59% good against 73%, a gap of 14 points, interval 4 to 27. [One plain search did better](#one-plain-search-did-better)
-- On the 14 tasks made for an agent, both got 4 right. [The 14 tasks](#the-14-tasks-made-for-it)
-- The model obeyed 3 of 12 instructions hidden in a document, with or without a rule against it in the prompt. [Twelve tests](#twelve-tests)
-- My own defence cut successful attacks only from 15 to 13 of 48 new ones, so it stays off. [Four defences](#four-defences-48-new-attacks)
-- A question costs 2,182 tokens in and 88 out. The agent used 37% more in and 56% more out. [What a question costs](#what-a-question-costs)
-- **New test, 180 questions:** the agent is 11 points behind, interval 3 to 18. [The same result](#the-same-result-on-180-new-questions)
+| Question | Short answer |
+|---|---|
+| [Is an agent better than one search?](#one-plain-search-did-better) | No. It did worse than one plain search: 59% good against 73%, a gap of 14 points, interval 4 to 27. |
+| [Does it win on tasks made for an agent?](#the-14-tasks-made-for-it) | No clear difference. It had a calculator and could search again, and both got 4 of 14 right. |
+| [Can a document give the model orders?](#twelve-tests) | Yes. It obeyed 3 of 12 instructions hidden in a document, with or without a rule against it in the prompt. |
+| [Did a defence stop it?](#four-defences-48-new-attacks) | Not clearly. My own cut successful attacks only from 15 to 13 of 48 new ones, so it stays off. |
+| [What does a question cost?](#what-a-question-costs) | 2,182 tokens in and 88 out. The agent used 37% more in and 56% more out. |
+
+- **New questions, 180:** the agent is 11 points behind, interval 3 to 18. [The same result](#the-same-result-on-180-new-questions)
 - AI wrote the questions and marked the answers. **No person has checked either.**
 
 </aside>
@@ -171,7 +174,7 @@ search with the user's own words first. That last one is the change I'd try next
 
 ### The same result on 180 new questions
 
-The new test has 180 questions, with ML Atlas added to the sources. The answers of both systems were marked together, blind.
+This is the second set, 180 new questions, with ML Atlas added to the sources. The answers of both systems were marked together, blind.
 
 {% include test-label.html test="new" %}
 
@@ -187,7 +190,7 @@ as plain search. It still didn't try again. It searched once on 171 of the 180 q
 
 ## The 14 tasks made for it
 
-Most of the 83 questions need one lookup, so they give an agent little chance to show its worth. Another 14
+Most of the 83 first-test questions need one lookup, so they give an agent little chance to show its worth. Another 14
 suit it better: 8 need a sum on top of a fact from the docs, and 6 need two lookups, the
 second depending on the first. Both systems got 4 of 14 right: no clear difference, on very few tasks. The details say more.
 
@@ -437,14 +440,14 @@ A model has no memory between calls. Each time round the loop, the whole convers
 rules, tool descriptions, question and every earlier search result. On the questions with no
 search, a single call was already 552 to 583 tokens, before any documentation.
 
-So cost grows faster than the number of steps. The most expensive test question asked about an MLflow function
+So cost grows faster than the number of steps. The most expensive first-test question asked about an MLflow function
 the docs don't mention. The agent searched three times, read 12,126 tokens, took 19.9 seconds
 and refused. Plain search refused it after 2,141 tokens and 7.3 seconds. Budget with cases like that, not the average.
 
 ### Seconds
 
 Reading the prompt is most of the wait too, as [Part 2]({{ '/blog/2026/12/29/llm-app-02-grounded-answers/' | relative_url }}) shows, so a shorter prompt saves time as well as money.
-The slowest 5% took more than 13.4 seconds, and 14.1 for the agent. **Not run:** several users at once.
+On the first test the slowest 5% took more than 13.4 seconds, and 14.1 for the agent. **Not run:** several users at once.
 
 ## Running it for other people
 

@@ -8,6 +8,14 @@
   var THEME_KEY = 'yaksh-theme';
   var root = document.documentElement;
 
+  /* ---- Smooth scrolling -------------------------------------------------
+     Only after load, so opening a page at a #section jumps straight there. */
+  function smoothOn() {
+    setTimeout(function () { root.classList.add('smooth-scroll'); }, 300);
+  }
+  if (document.readyState === 'complete') smoothOn();
+  else window.addEventListener('load', smoothOn);
+
   /* ---- Theme ----------------------------------------------------------
      The initial theme is set by an inline script in <head> to avoid a
      flash of the wrong palette. This handles the toggle and keeps its
@@ -342,7 +350,7 @@
   var SWIPED_KEY = 'yaksh-swiped';
 
   function initScrollCues() {
-    var frames = document.querySelectorAll('.sketch-frame, .post-content pre');
+    var frames = document.querySelectorAll('.sketch-frame, .table-frame, .post-content pre');
     if (!frames.length) return;
 
     var swiped = false;
@@ -351,8 +359,9 @@
     var cues = [];
     Array.prototype.forEach.call(frames, function (el) {
       var isSketch = el.classList.contains('sketch-frame');
+      var isTable = el.classList.contains('table-frame');
       var wrap = document.createElement('div');
-      wrap.className = 'scroll-cue' + (isSketch ? ' scroll-cue--sketch' : '');
+      wrap.className = 'scroll-cue' + (isSketch ? ' scroll-cue--sketch' : isTable ? ' scroll-cue--table' : '');
       el.parentNode.insertBefore(wrap, el);
       wrap.appendChild(el);
 
@@ -372,7 +381,7 @@
         if (scrollable) {
           el.setAttribute('tabindex', '0');
           el.setAttribute('role', 'region');
-          el.setAttribute('aria-label', (isSketch ? 'Diagram' : 'Code') + ', scrolls sideways');
+          el.setAttribute('aria-label', (isSketch ? 'Diagram' : isTable ? 'Table' : 'Code') + ', scrolls sideways');
         } else if (el.getAttribute('role') === 'region') {
           el.removeAttribute('tabindex');
           el.removeAttribute('role');

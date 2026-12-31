@@ -59,21 +59,30 @@ is paused.
 Monitored app opened (e.g. YouTube)
         │
         ▼
-FocusAccessibilityService          TYPE_WINDOW_STATE_CHANGED
+FocusAccessibilityService
+  TYPE_WINDOW_STATE_CHANGED
         │
         ▼
-FocusPolicyRepository.shouldIntercept(packageId)
-        ├── is pausing enabled?
-        ├── is this package monitored?
-        ├── are we inside the active schedule window?
-        └── is this package already unlocked?
+FocusPolicyRepository
+.shouldIntercept(packageId)
+  ├── is pausing enabled?
+  ├── is this package monitored?
+  ├── are we inside the active
+  │   schedule window?
+  └── is this package already
+      unlocked?
         │
         ▼  (yes)
-PauseActivity (native)             note headings + the challenge
-        ├── Continue   → solved: unlock, launch the app
-        ├── Skip       → shorter unlock, launch the app
-        ├── Open note  → no unlock, opens that note
-        └── Back       → no unlock, home screen
+PauseActivity (native)
+  note headings + the challenge
+  ├── Continue
+  │   → solved: unlock, launch the app
+  ├── Skip
+  │   → shorter unlock, launch the app
+  ├── Open note
+  │   → no unlock, opens that note
+  └── Back
+      → no unlock, home screen
 ```
 
 The accessibility service needs a **synchronous** answer the instant a window changes, so the

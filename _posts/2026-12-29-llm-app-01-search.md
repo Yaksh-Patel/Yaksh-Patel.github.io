@@ -19,7 +19,7 @@ basic Python and nothing else. You leave able to build a search over your own do
 score it, and say why it misses when it does.
 
 **Updated 31 December 2026:** added [results on 180 new questions](#the-new-test-180-questions) and [two later attempts to improve the search](#two-later-attempts-names-and-fine-tuning),
-one of them a fine-tuned model. The rest of the series explains the first test, on 83 questions about the docs.
+one of them a fine-tuned model. Both are together near the end, under [Added later](#divider-added-later). The rest of the series explains the first test, on 83 questions about the docs.
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -29,7 +29,7 @@ one of them a fine-tuned model. The rest of the series explains the first test, 
 - With the right section in the prompt, 44 of 51 answers were fully right. Without it, 2 of 16. [The results](#the-results-in-one-glance)
 - Keywords and meaning together found the right section for 72% of questions, keywords alone for 58%. [Search results](#search-results)
 - Two rerankers gave [no clear gain](#rerankers). Neither did rewriting the question: 72% to 79%, interval on the gain -3 to 18 points. [Rewriting](#rewriting-the-question-before-searching)
-- **New test, 180 questions:** 77% good, interval 71 to 83. It can't be compared with the 73%. [The new test](#the-new-test-180-questions)
+- **New questions, 180:** 77% good, interval 71 to 83. It can't be compared with the 73%. [The new questions](#the-new-test-180-questions)
 - AI wrote the questions and marked the answers. **No person has checked either.**
 
 </aside>
@@ -43,6 +43,9 @@ one of them a fine-tuned model. The rest of the series explains the first test, 
 {:toc}
 
 </details>
+
+## The series in brief
+{: #divider-the-series-in-brief .divider}
 
 ## What the assistant is
 
@@ -90,7 +93,7 @@ the docs' words is where this part ends up.
 
 ## The results in one glance
 
-This is the **first test**, on the docs without ML Atlas. There are 124 questions. I used 41 of them, the **dev** questions, to choose settings. The other 83, the **first test**
+This is the **first test**, on the docs without ML Atlas. There are 124 questions. I used 41 of them, the **setting-up** questions (often called a dev set), to choose settings. The other 83, the **first test**
 questions, were held back for the final scores: 67 that the docs can answer
 and 16 that sound as if they belong but have no answer in the docs. "Good" means a fully
 correct answer, or a refusal when there is nothing to find.
@@ -115,30 +118,16 @@ was fully right on 44 and wrong on none; the rest were partly right or refused. 
 was fully right on 2, partly right on 3, wrong on 6, and refused 5. The model is rarely the problem. Search
 is.
 
-### The new test, 180 questions
-
-Two days later I ran a second test on new questions, with ML Atlas added to the sources: 150 that the sources can answer and 30 that they
-can't. **139 of the 180 answers were good: 77%, interval 71 to 83.** To compare systems, all four were then marked together in a second blind round:
-
-{% include test-label.html test="new" %}
-
-| System, marked together | Good, of 180 (95% interval) | Median time |
-|---|---|---|
-| 9B model from memory, no search | 13% (8 to 18) | 4.1 s |
-| Search + 4B model | 68% (62 to 75) | 5.5 s |
-| **Search + 9B model** | **76%** (69 to 82) | 9.6 s |
-| Agent: 9B model deciding its own searches | 64% (58 to 71) | 10.2 s |
-
-The assistant got 139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons. Three close calls went the other way in the second round. The order of the four systems is the same as before.
-**Don't read 73% against 77% as an improvement:** the questions and the sources both changed.
-
-Search still decides it. The right section was in the prompt for 129 of the 150 questions. The answer was good on 111 of those 129, and on 1 of the other 21.
+Two days later came 180 **new questions**, over more sources: 77% good. They have [their own section](#the-new-test-180-questions) near the end.
 
 <figure class="sketch sketch--wide">
   {% include test-label.html test="first-67" %}
   <div class="sketch-frame">{% include diagram-llm1-flow.html %}</div>
   <figcaption>The whole of this part on one sheet: two searches, one combined list, and what happens to the answer when the right section is or isn't in it.</figcaption>
 </figure>
+
+## Search, step by step
+{: #divider-search-step-by-step .divider}
 
 ## From documents to sections to chunks
 
@@ -284,10 +273,10 @@ B hit, then the average difference, with an interval from resampling the questio
 setups faced the same questions, so the easy and hard ones cancel. If that interval
 includes zero, I say "no clear difference". Part 3 walks through the arithmetic.
 
-One caution about how these numbers were made. Settings were chosen on the 33 dev
+One caution about how these numbers were made. Settings were chosen on the 33 setting-up
 questions with an answer. All the setups were also scored on the test questions once
 before the answer key was completed, a step
-[Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }}) describes; the choice itself used dev only.
+[Part 3]({{ '/blog/2026/12/29/llm-app-03-evaluation/' | relative_url }}) describes; the choice itself used the setting-up questions only.
 
 ## Search results
 
@@ -312,8 +301,8 @@ meaning alone the gap was 1.5 points (interval -7.5 to 12): no clear difference.
 
 The cut made no clear difference. With both searches combined: by section 76%, packed 73%,
 fixed 72%. Fixed against by-section was 4.5 points lower, interval -13.4 to 4.5.
-I had picked fixed because it scored best on the dev questions (79% of 33, against 67%
-for the other two). On test it came last of the three, by a margin that could be chance.
+I had picked fixed because it scored best on the setting-up questions (79% of 33, against 67%
+for the other two). On the first test it came last of the three, by a margin that could be chance.
 That is what choosing on 33 questions looks like.
 
 More room helps, at a price. The chosen search hit 64% within 500 words, 72% within
@@ -371,7 +360,7 @@ If the gap is vocabulary, close it before searching: ask a small model to rewrit
 user's question into the docs' words, then search with that.
 
 **The rules came first.** I wrote them into the script before seeing any score. Try
-variants on the 33 dev questions and choose one by the same measure as before, right
+variants on the 33 setting-up questions and choose one by the same measure as before, right
 section inside 1,000 words. Score that one variant on the 67 first-test questions, once. Call it
 "clearly better" only if the paired 95% interval, new minus current, lies above zero.
 Otherwise the current search stays.
@@ -392,7 +381,7 @@ MODES = {
 found = ix.fuse(*MODES[mode](question, rewrite), 30)
 ```
 
-**On dev,** the current search hit 79% of 33. Seven of the 18 variants scored higher and
+**On the setting-up questions,** the current search hit 79% of 33. Seven of the 18 variants scored higher and
 11 scored lower. Using the rewrite alone never beat the current search, in any of its six
 versions: the rewrite loses detail the question had. The rule picked "heading, with the
 question, 9B" at 88%: 9 points up, interval 0 to 21, three questions gained and none lost.
@@ -444,11 +433,34 @@ sections no earlier method had returned near the top. A reader that did not know
 method (an AI model, not a person) judged that none of them answered the question. The
 result stands.
 
+## Added later (31 December)
+{: #divider-added-later .divider}
+
+## The 180 new questions
+{: #the-new-test-180-questions}
+
+Two days after the first test I ran a second one on **new questions**, with ML Atlas added to the sources: 150 that the sources can answer and 30 that they
+can't. **139 of the 180 answers were good: 77%, interval 71 to 83.** To compare systems, all four were then marked together in a second blind round:
+
+{% include test-label.html test="new" %}
+
+| System, marked together | Good, of 180 (95% interval) | Median time |
+|---|---|---|
+| 9B model from memory, no search | 13% (8 to 18) | 4.1 s |
+| Search + 4B model | 68% (62 to 75) | 5.5 s |
+| **Search + 9B model** | **76%** (69 to 82) | 9.6 s |
+| Agent: 9B model deciding its own searches | 64% (58 to 71) | 10.2 s |
+
+The assistant got 139 of 180 in the first marking, 136 when all four systems were marked together; I quote 77% for the assistant and use 76% only in comparisons. Three close calls went the other way in the second round. The order of the four systems is the same as in the first test.
+**Don't read 73% against 77% as an improvement:** the questions and the sources both changed.
+
+Search still decides it. The right section was in the prompt for 129 of the 150 questions. The answer was good on 111 of those 129, and on 1 of the other 21.
+
 ## Two later attempts: names, and fine-tuning
 
 Rewriting works on the question. I also tried two changes to the passages and the search model, now with ML Atlas included. This time there were two gates. First came 134
-**practice** questions, the earlier ones that have an answer: 33 dev, 67 from the first test and 34 of the 39 written from ML Atlas. The other 5 of those have no answer.
-Only then came the 150 new-test questions with an answer, once. The measure is
+**practice** questions, the earlier ones that have an answer: 33 setting-up, 67 from the first test and 34 of the 39 written from ML Atlas. The other 5 of those have no answer.
+Only then came the 150 new questions with an answer, once. The measure is
 the right section in the top five.
 
 {% include test-label.html text="Practice questions, 134, and new questions, the 150 of 180 with an answer · docs and ML Atlas" %}
@@ -459,7 +471,7 @@ the right section in the top five.
 | Tool, page and section names added to each passage | 116 | 131 |
 | Those names, and a fine-tuned search model | 113 | not run |
 
-**Names on passages** aim at the "wrong neighbour" problem: a passage cut from a long page no longer says which page it came from. On the new test the gain
+**Names on passages** aim at the "wrong neighbour" problem: a passage cut from a long page no longer says which page it came from. On the 150 new questions the gain
 was 1.3 points, interval -3.3 to 6.0. Not clearly better, so the current search stays.
 
 **Fine-tuning** means training the embedding model a little further on your own text. The 9B model wrote two questions for each of 2,021 passages, and
@@ -479,11 +491,14 @@ The score is 1 / rank of the right passage, averaged: 1 means always first. A **
 model has to learn fine differences. The whole job took about 11 hours on the laptop: 1.5 to write the questions, 9 to train.
 
 The training worked. Searching by meaning alone, the best version put the right section first for 85 of the 134 practice questions, up from 69. But the assistant sends
-five passages and mixes in keyword results. There most of that gain disappeared: 113, when it needed 121 to go on to the new test.
+five passages and mixes in keyword results. There most of that gain disappeared: 113, when it needed 121 to go on to the new questions.
 The bar was 5 more than names alone, which found 116. So with the fine-tuned model the full search found fewer than names alone did.
 The rule had been written down first, so it stopped there.
 
 What I'd take from it: measure a new search model inside the whole search, because that is where it will run.
+
+## Wrapping up
+{: #divider-wrapping-up .divider}
 
 ## Mistakes I'd watch for
 
@@ -501,7 +516,7 @@ What I'd take from it: measure a new search model inside the whole search, becau
 - Keyword and meaning search were each scored alone before being combined.
 - The two lists are combined by rank.
 - The search score uses a fixed budget of words, and only questions that have an answer.
-- Settings were chosen on dev questions; test was scored once.
+- Settings were chosen on setting-up questions; the test was scored once.
 - Every comparison is paired and comes with an interval.
 - The misses were read, one by one, and sorted by cause.
 - Any fix was tested under a rule written before the result was seen.

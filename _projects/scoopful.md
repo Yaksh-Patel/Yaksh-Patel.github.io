@@ -13,6 +13,7 @@ ai_assisted: true
 role: "Ideation, product decisions, architecture calls, review loop"
 built_with: "Claude Code"
 platform: "Android 8+ · Kotlin · Jetpack Compose · SQLite · GPT-OSS 120B on Groq, Gemini, and on-device Gemini Nano"
+card_result: { value: "95.7%", label: "of 279 test sentences parsed exactly right" }
 card_image: /assets/images/projects/scoopful-card-light.jpg
 card_image_dark: /assets/images/projects/scoopful-card-dark.jpg
 card_image_alt: "Three Scoopful screens with a made-up log: the welcome screen's example, today's calories as a ring, and the month of December."
@@ -39,7 +40,7 @@ shots:
     caption: "The same made-up day in the seven tracker styles you can choose from."
 metrics:
   - { value: "95.7%", label: "of 279 test sentences parsed exactly right" }
-  - { value: "95.5%", label: "on the rows held out and never tuned on" }
+  - { value: "95.5%", label: "of the 200 rows held out from prompt tuning" }
 tags: [Kotlin, Android, Jetpack Compose, LLM, SQLite, AI-Assisted]
 ---
 
@@ -59,19 +60,30 @@ Ask a language model for the calories in a bowl of rajma and it will answer conf
 wrong. So the one rule in this project is that **no nutrition number ever comes from the model**.
 
 ```
-"2 roti, dal tadka, aadha katori sabzi"
+"2 roti, dal tadka,
+ aadha katori sabzi"
         │
         ▼
-Language model          words → fields: name, amount, unit
-        │               (cloud online, Gemini Nano on the phone offline)
-        ▼
-Food matching           SQLite: Indian recipe data + USDA, plus your own foods
+Language model
+  words → fields: name, amount, unit
+  (cloud online, Gemini Nano on the
+  phone offline)
         │
         ▼
-Arithmetic              household measure → grams → nutrients
+Food matching
+  SQLite: Indian recipe data + USDA,
+  plus your own foods
         │
         ▼
-Chips to confirm  →  the day's log
+Arithmetic
+  household measure → grams
+  → nutrients
+        │
+        ▼
+Chips to confirm
+        │
+        ▼
+The day's log
 ```
 
 A figure the database doesn't have shows as "–", not as a guess. The same goes for a nutrition
@@ -79,9 +91,14 @@ label read from a photo: a number the app isn't sure of is left empty for you to
 
 ## Measuring the parser
 
-Prompts are compared on a fixed set of 279 test sentences, scored item by item, with some rows
-held out and never tuned on. The current prompt, running on GPT-OSS 120B, gets **95.7%** of the
-full set exactly right and **95.5%** of the held-out rows. A prompt is never edited in place: a
+Prompts are compared on a fixed set of 279 test sentences, scored item by item. The score is for the
+parser alone: the food's name, the amount, the unit, and whether you stated the amount or it was
+assumed. It says nothing about food matching or the nutrition numbers. 200 of the 279 rows are held
+out, and no prompt is tuned on them. They are not fully unseen, though: the app's fixed rules, such as
+default units, were written with all the rows in view.
+
+The current prompt, running on GPT-OSS 120B, served by Groq, gets **95.7%** of the full set exactly
+right (267 of 279) and **95.5%** of the held-out rows (191 of 200). A prompt is never edited in place: a
 change becomes a new version, compared with the old one on the same rows.
 
 ## What else it does

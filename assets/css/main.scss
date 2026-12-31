@@ -105,9 +105,13 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
+
+/* Smooth scrolling starts once the page has loaded (main.js adds the class).
+   A link that opens a page at a section has to jump: a smooth scroll fixes its
+   target before the layout settles, and lands far past it on long posts. */
+html.smooth-scroll { scroll-behavior: smooth; }
 
 /* A flex column so <main> takes up the slack and the footer sits at the
    bottom of short pages instead of halfway up the screen. */
@@ -1049,6 +1053,30 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     svg { width: 12px; height: 12px; }
   }
 
+  .project-status {
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-label, .6875rem);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .project-result {
+    margin-top: 12px;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: var(--text);
+    strong {
+      margin-right: 4px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
   .project-desc {
     font-size: var(--fs-small, .875rem);
     color: var(--text-muted);
@@ -1187,6 +1215,20 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     color: var(--text);
     a { position: relative; z-index: 1; color: var(--accent); &:hover { text-decoration: underline; } }
   }
+
+  /* The closed list of parts; above the card link, so it can be opened and used. */
+  .post-card-parts {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: var(--fs-small);
+
+    &[open] { width: auto; }
+    summary { width: fit-content; padding: 4px 0; cursor: pointer; font-weight: 500; color: var(--accent); }
+    .series-groups { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 8px; }
+  }
 }
 
 /* Feature layout: a post with `card_image` / `card_include` carries its
@@ -1200,6 +1242,8 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
   align-items: stretch;
 
   .post-card-body { align-self: center; padding: 6px 0; }
+  /* An open list of parts makes the card taller; the sketch keeps its height. */
+  &:has(.post-card-parts[open]) .post-card-thumb { align-self: start; height: 215px; }
 }
 
 .post-card-thumb {
@@ -1234,6 +1278,7 @@ html.theme-switching::view-transition-new(root) { animation: none; mix-blend-mod
     .post-card-body { padding: 0; }
   }
   .post-card-thumb { order: -1; min-height: 0; aspect-ratio: 2 / 1; }
+  .post-card--feature:has(.post-card-parts[open]) .post-card-thumb { height: auto; }
 }
 
 .post-category {
@@ -2542,7 +2587,43 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 .post-content .toc ul { margin-top: 10px; columns: 2; column-gap: 28px; }
 .post-content .toc li { margin: 0; padding: 2px 0; break-inside: avoid; }
 .post-content h2, .post-content h3 { scroll-margin-top: 84px; }
-.sec-head h2[id] { scroll-margin-top: 84px; }
+.sec-head h2[id], .post-content .in-short[id] { scroll-margin-top: 84px; }
+
+/* A renamed heading keeps its old address: an empty anchor above it. */
+.post-content .old-anchor { height: 0; margin: 0; scroll-margin-top: 64px; }
+
+/* Divider: names a group of sections. In the contents lists it reads as a label. */
+.post-content h2.divider {
+  margin-top: 56px;
+  padding-top: 14px;
+  border-top: 2px solid var(--accent-line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+
+  + h2 { margin-top: 18px; padding-top: 0; border-top: none; }
+}
+.toc a[href^="#divider-"], .contents-list a[href^="#divider-"] {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+.contents-list a[href^="#divider-"] { padding-top: 12px; }
+.toc-note { font-size: var(--fs-label); font-family: var(--font-mono); color: var(--text-muted); }
+
+/* A table that is wider than a phone scrolls inside its own frame. */
+.table-frame {
+  overflow-x: auto;
+  > table { display: table; width: max-content; min-width: 100%; margin: 0; }
+}
+.scroll-cue--table { --cue-bg: var(--bg); }
+.post-content .scroll-cue > .table-frame { margin: 0; }
+@media (max-width: 720px) { .table-frame > table td:last-child { min-width: 200px; max-width: 260px; } }
 
 /* ---- Summary box, small labels, folded blocks ---- */
 .in-short {
@@ -2553,6 +2634,7 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 
   p { font-size: var(--fs-small); color: var(--text-muted); }
   p strong { font-family: var(--font-display); font-size: var(--fs-body); color: var(--text); margin-right: 4px; }
+  p + p, table { margin-top: 10px; }
   ul { margin-top: 10px; padding-left: 1.2em; font-size: .9375rem; line-height: 1.6; }
 }
 .post-content .in-short + .more-block, .post-content .more-block + .toc { margin-top: 12px; }
@@ -2704,6 +2786,7 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   .post-content .toc ul { columns: 1; }
 }
 
+.series-route { margin: 6px 0 0; font-size: var(--fs-small); color: var(--text-muted); }
 .series-sheet { margin: 14px 0 0; font-size: var(--fs-small); a { color: var(--accent); } }
 
 /* ---- The pipeline on one sheet: flow chart links, pop-up card, tables ----
@@ -2743,6 +2826,18 @@ a.post-category:hover { background: var(--accent); color: #fff; }
   .ps-pop-title { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-body); }
   .ps-pop-links { margin: 0; }
 }
+.res-chooser {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  max-width: 68ch;
+  font-size: var(--fs-small);
+  line-height: 1.65;
+  color: var(--text-muted);
+  li + li { margin-top: 4px; }
+  strong { color: var(--text); font-weight: 600; }
+  a { color: var(--accent); &:hover { text-decoration: underline; } }
+}
 .band-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; .btn { margin-top: 0; } }
 
 /* ---- Practice questions ---- */
@@ -2753,6 +2848,17 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 
   summary { padding: 12px 0; cursor: pointer; font-weight: 500; &:hover { color: var(--accent); } }
   &[open] summary { color: var(--accent); }
+}
+.qa-n { margin-right: 6px; font-family: var(--font-mono); font-size: var(--fs-label); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.qa-own {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-2-soft);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--accent-2);
 }
 .qa-answer { padding: 0 0 14px 18px; > * + * { margin-top: 10px; } }
 .qa-links { font-size: var(--fs-small); a { margin-right: 18px; } }
@@ -2988,7 +3094,7 @@ a.post-category:hover { background: var(--accent); color: #fff; }
 .js .reveal.is-visible:not(.reveal-done) .sec-line { transform: translateY(-4px) scaleX(1); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.smooth-scroll { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; }
   .js .reveal:not(.reveal-done),
   .js .reveal.reveal-group:not(.reveal-done) > * { opacity: 1; transform: none; }

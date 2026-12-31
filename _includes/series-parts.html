@@ -1,0 +1,22 @@
+{%- comment -%}
+  Every part of a series, grouped, in reading order. Used by the box at the top of a part
+  and by the series' Writing card. Parameters: key (in _data/series.yml); current (the part
+  you are on, if any). A part whose post does not exist yet shows as plain text.
+{%- endcomment -%}
+{%- assign sp_sr = site.data.series[include.key] -%}
+{%- assign sp_groups = sp_sr.parts | group_by: "group" %}
+    <div class="series-groups">
+    {%- for g in sp_groups %}
+      <div class="series-group">
+        <p class="series-group-name">{{ g.name }}</p>
+        <ol>
+        {%- for p in g.items %}
+          {%- assign p_post = site.posts | where: "series", include.key | where: "part", p.n | first %}
+          <li value="{{ p.n }}"{% if p.n == include.current %} class="is-current" aria-current="page"{% endif %}>
+            {%- if p.n == include.current or p_post == nil %}<span>{{ p.short }}</span>{% else %}<a href="{{ p_post.url | relative_url }}">{{ p.short }}</a>{% endif -%}
+          </li>
+        {%- endfor %}
+        </ol>
+      </div>
+    {%- endfor %}
+    </div>

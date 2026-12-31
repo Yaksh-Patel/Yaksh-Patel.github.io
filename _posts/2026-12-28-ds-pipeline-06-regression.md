@@ -15,8 +15,9 @@ This is the regression track: the target is a number. Coming in, you have a clea
 a split made before anything was fitted ([Part 4]({{ '/blog/2026/12/28/ds-pipeline-04-eda-preprocessing/' | relative_url }}))
 and a set of features ([Part 5]({{ '/blog/2026/12/28/ds-pipeline-05-features/' | relative_url }})).
 Going out, you will have a model family you can defend, a metric that matches the decision,
-an idea of where the model fails, and a prediction interval to go with each prediction. The
-running example is New York yellow taxi trips: predict `duration_min`, the length of the trip
+an idea of where the model fails, and a prediction interval to go with each prediction.
+
+The running example is New York yellow taxi trips: predict `duration_min`, the length of the trip
 in minutes, at the moment the passenger gets in. Training data is January to March 2024,
 validation is April. May is the test month, and it stays closed for decisions until
 [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model/' | relative_url }}).
@@ -471,7 +472,9 @@ print(d.nlargest(12, "cook")[look])
 ```
 
 The largest distance is 0.019, so no single trip bends the line. The list was still the most
-useful output of the section. One row says a Flatiron to Queens trip is usually 1.45 miles; the meter
+useful output of the section.
+
+One row says a Flatiron to Queens trip is usually 1.45 miles; the meter
 read 17.25. The pair was too rare to have a history, so the feature fell back to the
 typical distance of *any* Flatiron trip. Of the 200 most influential rows, 32% are on routes like
 that, against 6% overall, and the model is 12.4 minutes short on them on average. They also
@@ -649,7 +652,9 @@ that from the shift, so I hold it loosely.
 
 The series' final model uses absolute error with more leaves and all 300,000 rows, and reaches 3.90
 on April. (The 4.10 that other parts quote for "LightGBM with default settings" is the library's own
-defaults on all 300,000 rows; the 4.20 in the table above is 500 trees of 63 leaves on this track's 100,000.) Squared error with the same settings gets 3.88. Resampling April's days, the method two
+defaults on all 300,000 rows; the 4.20 in the table above is 500 trees of 63 leaves on this track's 100,000.)
+
+Squared error with the same settings gets 3.88. Resampling April's days, the method two
 sections down, puts that gap of 0.02 between −0.02 and 0.05 minutes, and squared error wins on 17
 days of 30. That is a tie, on one month, with settings that were tuned for absolute error. It is no
 reason to switch the loss and no proof that the loss is right.
@@ -723,7 +728,9 @@ It is mostly used for training. Its value (12.0 here at $$\delta = 5$$) means no
 score for targets that aren't bell-shaped: Poisson deviance for counts, Gamma deviance for skewed positive
 amounts such as durations, and Tweedie deviance for the family around them (power 0 is plain squared error,
 1 is Poisson, 2 is Gamma). Gamma deviance depends only on the ratio $$y/\hat{y}$$, so being 20% out costs
-the same on a short trip as on a long one. Use the one that matches the distribution you would fit;
+the same on a short trip as on a long one.
+
+Use the one that matches the distribution you would fit;
 scikit-learn has `mean_poisson_deviance`, `mean_gamma_deviance` and `mean_tweedie_deviance`. On April it
 ranks LightGBM (0.148) ahead of the Gamma GLM (0.185) and the route median (0.256). The number has no
 unit, so quote it against a baseline: LightGBM's is 0.58 of the route median's. And it doesn't exist when
@@ -910,7 +917,9 @@ every trip. The first three rows are coverage, and fifths are by predicted lengt
 </figure>
 
 Two lessons. Overall coverage can look healthy while the long trips, where people care most, are caught only 72% of
-the time. So check coverage by segment. And no method reached 90%. March and April aren't exchangeable: April ran
+the time. So check coverage by segment.
+
+And no method reached 90%. March and April aren't exchangeable: April ran
 slower, and CQR's misses show it, with 7.7% of trips longer than the top of the interval and 3.1% shorter than the
 bottom. When I calibrated and tested on random halves of April itself, CQR covered 90.0%. The recipe keeps its
 promise when its condition holds, and one month to the next it held only roughly. In production, recalibrate on
@@ -953,14 +962,14 @@ Carry these into [Part 9]({{ '/blog/2026/12/28/ds-pipeline-09-tuning-final-model
 
 ## Mistakes I'd watch for
 
-- **Testing normality on the raw target or the features.** The assumption is about the errors, and it is often the least important one.
-- **Dropping features by VIF from a model that only predicts.** You lose signal to fix a problem you don't have.
-- **Reading a coefficient as "the effect of".** It is the difference between rows that share every other feature in the model. Add a feature and the meaning changes.
-- **Trusting default standard errors on grouped data.** Mine were seven times too small.
-- **Exponentiating a log prediction and summing it.** Totals came out 9% low here before the correction.
-- **Optimising MAPE.** You will ship a model that guesses low and scores well.
-- **Declaring a winner at the third decimal place** without an interval on the difference.
-- **Reporting only overall coverage** for an interval, or only an overall MAE for a model.
+1. **Testing normality on the raw target or the features.** The assumption is about the errors, and it is often the least important one.
+2. **Dropping features by VIF from a model that only predicts.** You lose signal to fix a problem you don't have.
+3. **Reading a coefficient as "the effect of".** It is the difference between rows that share every other feature in the model. Add a feature and the meaning changes.
+4. **Trusting default standard errors on grouped data.** Mine were seven times too small.
+5. **Exponentiating a log prediction and summing it.** Totals came out 9% low here before the correction.
+6. **Optimising MAPE.** You will ship a model that guesses low and scores well.
+7. **Declaring a winner at the third decimal place** without an interval on the difference.
+8. **Reporting only overall coverage** for an interval, or only an overall MAE for a model.
 
 ## Checklist
 

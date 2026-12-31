@@ -1,7 +1,6 @@
 {%- comment -%}
   Top of a series post: which part this is, which track, and every part in
-  reading order. Data: _data/series.yml. A part whose post does not exist yet
-  shows as plain text.
+  reading order (series-parts.html). Data: _data/series.yml.
 {%- endcomment -%}
 {%- assign sr = site.data.series[page.series] -%}
 {%- assign sr_me = sr.parts | where: "n", page.part | first -%}
@@ -10,26 +9,14 @@
     <span class="series-title">{{ sr.title }}</span>
     <span class="series-pos">Part {{ page.part }} of {{ sr.parts.size }}{% if sr_me.track %} <span class="series-track">{{ sr_me.track }}</span>{% endif %}</span>
   </p>
+  {%- if sr.route %}
+  <p class="series-route">{{ sr.route }}</p>
+  {%- endif %}
   {%- if sr.sheet %}
   <p class="series-sheet"><a href="{{ sr.sheet.url | relative_url }}">{{ sr.sheet.label }}</a>{% if sr.questions %}<br><a href="{{ sr.questions.url | relative_url }}">{{ sr.questions.label }}</a>{% endif %}</p>
   {%- endif %}
   <details{% if page.part == 1 %} open{% endif %}>
     <summary>All parts, in reading order</summary>
-    {%- assign sr_groups = sr.parts | group_by: "group" %}
-    <div class="series-groups">
-    {%- for g in sr_groups %}
-      <div class="series-group">
-        <p class="series-group-name">{{ g.name }}</p>
-        <ol>
-        {%- for p in g.items %}
-          {%- assign p_post = site.posts | where: "series", page.series | where: "part", p.n | first %}
-          <li value="{{ p.n }}"{% if p.n == page.part %} class="is-current" aria-current="page"{% endif %}>
-            {%- if p.n == page.part or p_post == nil %}<span>{{ p.short }}</span>{% else %}<a href="{{ p_post.url | relative_url }}">{{ p.short }}</a>{% endif -%}
-          </li>
-        {%- endfor %}
-        </ol>
-      </div>
-    {%- endfor %}
-    </div>
+    {% include series-parts.html key=page.series current=page.part %}
   </details>
 </nav>

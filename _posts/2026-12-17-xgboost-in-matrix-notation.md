@@ -16,7 +16,11 @@ I have trained more XGBoost models than I can count, and tuned `eta`, `max_depth
 a sentence. What I could not have done is write one boosting round down, start to
 finish, as matrices and vectors with every shape labelled.
 
-So I did. One line in the middle of it rearranged everything else.
+So I did. One line in the middle of it rearranged everything else. Three ideas from calculus and
+optimisation carry the rest: the Jacobian, Lagrange multipliers and convex optimisation. A table
+[at the end](#where-the-big-three-concepts-live) shows where each one lives.
+
+## Why this is different
 
 Every other model I know is trained by differentiating the loss with respect to its
 **weights**. Linear regression, logistic regression, a neural net: there is a parameter
@@ -52,6 +56,8 @@ Everything below is a matrix, a vector or a scalar, and keeping the shapes strai
 most of the work. I keep features in rows and samples in columns, so one sample is a
 column vector.
 
+<div class="table-frame" markdown="1">
+
 | Symbol | Shape | What it is |
 |---|---|---|
 | $$\mathbf{X}$$ | $$m \times n$$ | the feature matrix: $$m$$ features as rows, $$n$$ samples as columns |
@@ -63,6 +69,8 @@ column vector.
 | $$\mathbf{M}^{(t)}$$ | $$n \times L_t$$ | which of tree $$t$$'s $$L_t$$ leaves each sample lands in |
 | $$\mathbf{w}^{(t)}$$ | $$L_t \times 1$$ | tree $$t$$'s leaf weights |
 
+</div>
+
 And the knobs:
 
 - $$T$$ boosting rounds, one tree per round;
@@ -71,6 +79,9 @@ And the knobs:
 - $$\lambda > 0$$, the $$L_2$$ penalty on leaf weights. I set the $$L_1$$ penalty
   $$\alpha = 0$$, which keeps every formula clean;
 - $$\gamma \ge 0$$, the minimum loss reduction a split has to earn.
+
+One letter does two jobs: a raised $$T$$ without brackets, as in $$\mathbf{X}^T$$, is the transpose sign and has
+nothing to do with the number of rounds.
 
 The loss is binary cross-entropy, the log-loss, written on the raw scores:
 
@@ -156,7 +167,7 @@ log-loss. Any loss that is a sum over rows gives a diagonal Hessian in $$\mathbf
 </figure>
 
 What surprised me is that the diagonal is there in logistic regression too. Its scores
-are $$\mathbf{z} = \mathbf{X}^T \mathbf{w}$$, and the chain rule wraps the very same
+are $$\mathbf{z} = \mathbf{X}^T \mathbf{w}$$ (samples are columns here, so this is $$\mathbf{X}^T \mathbf{w}$$, not $$\mathbf{X}\mathbf{w}$$), and the chain rule wraps the very same
 $$\text{diag}(\mathbf{h})$$ in $$\mathbf{X}$$ on both sides:
 
 $$
@@ -164,6 +175,7 @@ $$
 $$
 
 with $$p = m$$ weights (one more if the intercept is a row of ones in $$\mathbf{X}$$).
+Here $$p$$ is a count of weights, not a probability.
 Every weight touches every row, so $$\mathbf{X}$$ folds the diagonal back into a dense
 matrix, and each Newton step for logistic regression is a real $$p \times p$$ solve.
 XGBoost never multiplies by $$\mathbf{X}$$. A tree decides which rows share a step, and

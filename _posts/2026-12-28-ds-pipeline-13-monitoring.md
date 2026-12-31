@@ -19,7 +19,8 @@ you have a model that is packaged, deployed and released through an automated ga
 record of every prediction, a few alerts that mean something, and a tested answer to
 "should we retrain?". I run all of it on the taxi model, using months it was not trained on:
 May and June 2024, and January 2025, when New York started charging vehicles to enter
-central Manhattan. The post ends with one checklist for all thirteen parts.
+central Manhattan. If you took Part 7 or 8, [this section says what changes for you](#if-you-came-from-the-classification-or-unsupervised-track).
+The post ends with one checklist for all thirteen parts.
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -28,7 +29,7 @@ central Manhattan. The post ends with one checklist for all thirteen parts.
 - The drift score stayed near zero, 0.035 at most, so every input looked stable. [What the taxi data says](#what-the-taxi-data-says)
 - Yet in May trips ran 2.13 minutes longer than predicted. Watching inputs alone would have missed it. [How the model really did](#how-the-model-really-did)
 - January 2025 had the best MAE, 3.44 minutes, and the lowest skill: it removed only 17.9% of the error left by the route's usual time. [How the model really did](#how-the-model-really-did)
-- A classifier's AUC held at about 0.85 while the precision of its flags fell from 62% to 35%. [Classifiers](#classifiers-clusters-and-language-models)
+- A classifier's AUC held at about 0.85 while the precision of its flags fell from 62% to 35%. [Classifiers](#if-you-came-from-the-classification-or-unsupervised-track)
 - An alert on p-values fired in 14 of 14 weeks. [Alerts someone will act on](#alerts-someone-will-act-on)
 - Retraining helped in June 2024 and hurt in January 2025. [When to retrain](#when-to-retrain-and-on-what)
 
@@ -136,7 +137,9 @@ called **training/serving skew**
 A zone, a minute and a customer id add up to somebody's location history. Log the least that
 does the job: a pseudonymous key instead of a name or phone number, no free text you haven't
 screened, and never passwords, tokens or card numbers. Decide who can read the
-table and when rows are deleted. As a starting point, I'd keep raw service logs for one to
+table and when rows are deleted.
+
+As a starting point, I'd keep raw service logs for one to
 three months, and the prediction table for at least a year plus the time outcomes take to
 arrive, because comparing with the same season last year turns out to matter a great deal.
 If the law or your customers can ask for deletion, the key has to make deletion possible.
@@ -461,7 +464,9 @@ and use p-values only for small windows.
 The tests above look at one column at a time and miss changes in how columns combine. A **domain classifier** does not:
 label reference rows 0 and current rows 1, train a model to tell them apart, and read its cross-validated
 AUC, the chance it ranks a random current row above a random reference row. 0.5 means it can't tell the
-periods apart. On the raw pickup columns it scored 0.54 for May, 0.54 for June and 0.56 for January 2025.
+periods apart.
+
+On the raw pickup columns it scored 0.54 for May, 0.54 for June and 0.56 for January 2025.
 Without passenger count and vendor, January drops to 0.53. The inputs hardly moved, and about half of what
 little movement there was came from those two fields. Leave timestamps and row ids out, or it will separate the periods perfectly and
 tell you nothing.
@@ -579,7 +584,9 @@ comparison, difference-in-differences, and what it assumes.)
 
 For the model, the useful question is how much of the change was season. I trained a model on February to April 2024 only, so it had seen neither January,
 and scored it on both. Its MAE was 3.56 in January 2024 and 3.53 in January 2025, and its skill 18.5% and 17.4%.
-The two Januaries were nearly the same to it. Split by area, over the same three weeks, its bias on trips inside the zone went from +0.05
+The two Januaries were nearly the same to it.
+
+Split by area, over the same three weeks, its bias on trips inside the zone went from +0.05
 to −0.55 minutes, while outside it went from +0.38 to +0.33. So two changes were mixed together: a large seasonal one that
 came back, and a smaller new one in the part of the city where the charge applies. **The overall number showed only the first. The segment view found the second.**
 
@@ -625,7 +632,9 @@ the truth was 3.44. It failed for a reason NannyML's docs state plainly: both me
 link between inputs and outcome has not changed. They handle covariate drift. They can't see concept drift. Use
 them as a bridge until labels arrive, never as the replacement for labels.
 
-## Classifiers, clusters and language models
+<div class="old-anchor" id="classifiers-clusters-and-language-models"></div>
+
+## If you came from the classification or unsupervised track
 
 **Classifiers** need three extra signals: the base rate (share of positives), calibration, and precision and recall *at the threshold you use*.
 I trained a small classifier for `is_late` (the trip will take more than 10 minutes
@@ -644,7 +653,9 @@ calibrated it on April, and flagged trips with a probability of 0.3 or more.
 
 AUC is steady throughout, so a dashboard showing AUC alone would be green. Meanwhile about two out of three flags in January
 are wrong. The *ranking* of trips survived. The *probabilities* did not, because late trips had halved and the model kept
-predicting 10%. In the terms of the drift table this is a change in base rate, and since the inputs hardly moved, its cause is
+predicting 10%.
+
+In the terms of the drift table this is a change in base rate, and since the inputs hardly moved, its cause is
 concept drift: "late" is measured against the route's usual time in training, and January's trips were quicker. Comparing the average predicted probability with the actual rate catches this in one line. The cure is to
 recalibrate on recent labels or move the threshold, which is much cheaper than a new model.
 ([ML Atlas: Calibration](https://yaksh-patel.github.io/ml-guide/#calibration).)
@@ -663,6 +674,8 @@ months.
 More zones no longer look like any group, and more zones now have enough trips to be included at all, so some of them were never in the fit. That is a cue to look at the odd ones and perhaps
 refit. When you do, cluster numbers will be shuffled, so match new clusters to old ones before anyone's
 report changes meaning overnight. [Part 8]({{ '/blog/2026/12/28/ds-pipeline-08-unsupervised/' | relative_url }}) covers clustering itself.
+
+## Applications built on large language models
 
 **Applications built on large language models** keep all four layers and add some. Trace every step (prompt version, retrieved
 documents, tool calls, tokens, cost), because one answer may involve ten calls. Pin the model version, since a hosted model can
@@ -687,7 +700,9 @@ An alert interrupts a person. If nobody would do anything differently, it belong
 
 The first rule cries wolf every week, and you would soon mute it. The second sleeps through everything. The third is a trap: the four weeks
 are exactly the four that a month's edge cuts to five days, so it is really detecting missing weekdays. **Compare like with
-like**: whole weeks with whole weeks. The last two rules said something true. The bias rule fired in all nine May and June weeks, and the skill rule in New Year week.
+like**: whole weeks with whole weeks.
+
+The last two rules said something true. The bias rule fired in all nine May and June weeks, and the skill rule in New Year week.
 I picked those two limits after seeing the data, so treat them as an illustration. The ±1 minute line would also have fired on March and April, inside the training data. Set yours from past weeks *before* you go live.
 
 A good alert has:
@@ -848,14 +863,14 @@ card and the prediction history for as long as your rules require, and delete th
 
 ## Mistakes I'd watch for
 
-- **Watching only the inputs.** The largest failure in this data, two minutes of bias in May, was invisible there.
-- **Reporting error without a baseline.** January 2025 had the lowest MAE and the lowest skill at once.
-- **Alerting on p-values at scale.** It fired in 14 weeks out of 14.
-- **Blaming the world before the pipeline.** Check nulls, units, and what your own cleaning rules removed.
-- **Calling a season a shift.** Look at the same weeks last year before retraining.
-- **Watching AUC alone.** It stayed near 0.85 while precision fell from 62% to 35%.
-- **Scoring before labels have matured.** The early ones are the easy ones.
-- **Retraining automatically into production.** Retrain automatically if you like, but promote through a gate.
+1. **Watching only the inputs.** The largest failure in this data, two minutes of bias in May, was invisible there.
+2. **Reporting error without a baseline.** January 2025 had the lowest MAE and the lowest skill at once.
+3. **Alerting on p-values at scale.** It fired in 14 weeks out of 14.
+4. **Blaming the world before the pipeline.** Check nulls, units, and what your own cleaning rules removed.
+5. **Calling a season a shift.** Look at the same weeks last year before retraining.
+6. **Watching AUC alone.** It stayed near 0.85 while precision fell from 62% to 35%.
+7. **Scoring before labels have matured.** The early ones are the easy ones.
+8. **Retraining automatically into production.** Retrain automatically if you like, but promote through a gate.
 
 ## Checklist
 

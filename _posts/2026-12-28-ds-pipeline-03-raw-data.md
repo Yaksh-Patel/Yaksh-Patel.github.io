@@ -429,7 +429,9 @@ The share removed nearly doubles by January 2025. Has the city changed, or has m
 
 It's largely my rule. "A negative amount is a refund" was a fair reading of January 2024: 30,672 of the 35,504
 negative totals have a twin, a row with the same vendor, times and zones and the same total with the sign
-flipped. That pattern is what a reversed charge looks like. But a second kind of row has been growing. The data
+flipped. That pattern is what a reversed charge looks like.
+
+But a second kind of row has been growing. The data
 dictionary labels `payment_type` 0 as a **Flex Fare** trip, and some of those rows carry a negative meter fare
 and a *positive* total. There were 2,064 of them in January 2024 and 81,401 in January 2025, or 15% of all
 Flex Fare rows that month. Their median trip lasts 14 minutes over 2 miles, and not one of them has a twin
@@ -460,7 +462,9 @@ no pickups at all between 2:00 and 3:00 that night, against 3,675 in the same ho
 That makes duration wrong for any trip that crosses a clock change, because I compute it by subtracting two
 local times. The 978 clean trips picked up between 1:00 and 2:00 that night and dropped off after 3:00 have
 a median recorded duration of 76 minutes. A week earlier, the 836 trips picked up in the same hour and
-dropped off after 2:00 have a median of 14. The extra hour is the clock, not the traffic. None of my rules
+dropped off after 2:00 have a median of 14.
+
+The extra hour is the clock, not the traffic. None of my rules
 catches it, so at least these 978 trips in the cleaned March data carry a target that is an hour too long.
 That's 0.03% of the month, and I've left it in and visible. The autumn change would do the reverse: an hour
 is subtracted, so a short trip across it comes out negative. None of the months used here contains one.

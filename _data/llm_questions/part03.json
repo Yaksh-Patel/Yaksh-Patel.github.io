@@ -46,7 +46,7 @@
   },
   {
     "q": "In this project, a documentation assistant run on a laptop, a small local model was set up to mark the answers. What did checking it show, and what would have gone wrong without the check?",
-    "a": "It was too generous on correctness. On 72 answers, two larger AI models marked blind and separately; no person was involved. They agreed with each other on 94%, kappa 0.89, while the local judge reached kappa 0.65 and 0.60 against them. On the 68 answers where both markers agreed, the judge passed 10 that both had failed and failed 1 that both had passed.\n\nBelieving it would have changed a conclusion. Under the blind marks the agent was 14.5 points below one plain search, interval −26.5 to −3.6. Under the judge the gap was 4.8 points. The judge was also too strict on whether answers were supported, so each mark needed its own check.",
+    "a": "It was too generous on correctness. On 72 answers, two larger AI models marked blind and separately; no person was involved. They agreed with each other on 94%, kappa 0.89, while the local judge reached kappa 0.65 and 0.60 against them. On the 68 answers where both markers agreed, the judge passed 10 that both had failed and failed 1 that both had passed.\n\nBelieving it would have changed a conclusion. On the first test (83 questions), under the blind marks, the agent was 14.5 points below one plain search, interval −26.5 to −3.6. Under the judge the gap was 4.8 points. The judge was also too strict on whether answers were supported, so each mark needed its own check.",
     "section": "what-the-table-would-have-said"
   }
 ]

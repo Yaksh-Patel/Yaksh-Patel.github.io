@@ -16,7 +16,8 @@ This part turns those steps into code that runs by itself. You come in with a tr
 pipeline that predicts taxi trip duration at pickup, an API around it and a way to deploy
 it. You leave with tests that catch real mistakes, a workflow that runs them on every
 change, a script that decides whether a retrained model may replace the current one, and a
-release process with an undo button.
+release process with an undo button. If you took Part 7 or 8,
+[this section says what changes for you](#if-you-came-from-the-classification-or-unsupervised-track).
 
 <aside class="in-short" aria-label="In short" markdown="1">
 
@@ -453,7 +454,11 @@ one feature and forget the ones derived from it, you are testing a trip that can
 Two cheap checks finish the set: training twice with the same seed gives the same model, and
 predictions are finite and physically possible (here between 1.2 and 91.7 minutes).
 
-### If your model isn't a regression
+<div class="old-anchor" id="if-your-model-isnt-a-regression"></div>
+
+## If you came from the classification or unsupervised track
+
+The model tests above are for a regression. The table also covers forecasts and text systems.
 
 | Your model | What changes in these tests |
 |---|---|
