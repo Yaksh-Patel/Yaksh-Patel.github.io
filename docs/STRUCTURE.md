@@ -14,8 +14,10 @@ _includes/
   icons.html           inline SVG sprite — no external icon requests
   project-card.html    one card, shared by homepage and Work page
   post-card.html       one card, shared by homepage, Writing and topic pages
-  post-archive.html    posts grouped under sticky year headings
+  post-archive.html    posts grouped under year headings (used from 6 entries on)
   writing-toolbar.html search + topic + year filter chips
+  writing-parts.html   parts of a series, shown as search results
+  search-text.html     the words search looks through for one post
   writing-topic.html   the entire body of a topic page
   topic-nav.html       the topic grid, built from site.topics
   series-*.html        series box, part list, links to the next part, practice questions
@@ -32,11 +34,13 @@ index.md               homepage sections (full_bleed: true)
 about/ projects/ blog/ resources/ publications/
 404.md
 blog/topics/           one stub per topic — front matter plus one include
-_posts/ _projects/
+_posts/ _projects/      one Markdown file per post or project
+docs/                  these guides (not part of the site)
 _data/                 series parts, flow chart text, interview questions
 tools/gen_sketch*.py   generate the hand-drawn SVG sketches (excluded from the build)
 assets/css/main.scss   the whole design system
-assets/js/main.js      theme, nav, header hairline, reveal, live search, smooth scrolling
+assets/images/         photo, share picture, project and resource pictures
+assets/js/main.js      theme, nav, reveal, live search, full-screen sketches, smooth scrolling
 ```
 
 ## Layout flags
@@ -58,7 +62,8 @@ partial, so they cannot drift apart.
 - **Reveal-on-scroll** is opt-in per element with `class="reveal"`, and is disabled under
   `prefers-reduced-motion`.
 - **Writing filters** apply search, topic and year in one pass over the cards, reading
-  pre-computed `data-` attributes rather than DOM text, and mirror their state into the
+  pre-computed `data-` attributes rather than DOM text. A search also covers the parts of a series,
+  which have no card. The filters mirror their state into the
   query string. A year heading whose posts are all filtered out hides itself.
 - **Topic pages** are the no-JavaScript path to the same content, which is why both
   mechanisms exist.

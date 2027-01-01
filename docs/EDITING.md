@@ -2,49 +2,109 @@
 
 [Back to the README](../README.md)
 
-## Where to edit what
+Find what you want to change, edit that file, then [publish](#publish-a-change). Most of the words on
+the home page are in one file, `_config.yml`.
+
+## Every page
 
 | I want to change… | Edit |
 |---|---|
-| Name, role, tagline, socials, nav | `_config.yml` → `author`, `nav_pages` |
-| Hero headline, blurb, credential row, readout card labels | `_config.yml` → `hero` (`credentials`, `blurb` / `blurb_more`, `instrument`) |
-| The hero's drift-chart readout (illustrative SVG) | `_includes/hero-instrument.html` |
-| "What I work on" strip and its evidence links | `_config.yml` → `focus_areas` (`link_label`, `link_url`) |
-| Which projects show on home, and their order | `featured` / `weight` in `_projects/*.md` front matter |
-| Years of experience in the hero | `_config.yml` → `career` (counts from the start date, steps every 6 months) |
-| Homepage sections and order | `index.md` |
-| Bio, timeline, toolkit chips | `about/index.md` |
-| Colors, type, spacing | `assets/css/main.scss` (design tokens at the top) |
-| Writing topics (the sections under Writing) | `_config.yml` → `topics` + a stub in `blog/topics/` |
-| Theme toggle, reveal, writing filters | `assets/js/main.js` |
+| Name, role, location, email, GitHub and LinkedIn links | `_config.yml` → `author` |
+| The line about me under every post and project | `_config.yml` → `author` → `bio` |
+| My photo | `avatar-352.jpg`, `avatar-704.jpg` and `avatar.jpg` in `assets/images/`, keeping the names and sizes |
+| The menu at the top and bottom | `_config.yml` → `nav_pages` |
+| The title and description in search results | `_config.yml` → `title`, `tagline`, `description` |
+| The picture shown when someone shares a link | `assets/images/og.png` |
+| Colours, type, spacing | `assets/css/main.scss`, tokens at the top. See [Design tokens](DESIGN.md) |
+| How things behave: theme switch, search, full-screen sketches | `assets/js/main.js` |
 
-Colours, type and spacing have their own page: [design tokens](DESIGN.md).
+## Home
 
-## Adding content
+| I want to change… | Edit |
+|---|---|
+| Big headline and the text under it | `_config.yml` → `hero` → `headline_lead`, `headline_accent`, `blurb`, `blurb_more` |
+| The Now / Before / Education row | `_config.yml` → `hero` → `credentials` |
+| Years of experience | `_config.yml` → `career`. It counts from the start date and steps up every 6 months |
+| Words on the small chart card | `_config.yml` → `hero` → `instrument`. The chart itself is `_includes/hero-instrument.html` |
+| Which projects show, and their order | `featured` and `weight` at the top of each file in `_projects/` |
+| "What I work on" and its links | `_config.yml` → `focus_areas` |
+| The Writing part | Nothing: it shows the newest three by itself |
+| The contact box at the bottom, or the order of the parts | `index.md` |
 
-### A blog post — `_posts/YYYY-MM-DD-title.md`
+## About
 
-```yaml
----
-title: "Post title"
-date: 2026-08-26
-categories: [statistics]      # topic slugs — these place the post in a section
-tags: [experimentation, power]
-read_time: 8                  # optional
-excerpt: "One sentence for the card and the search index."
----
+All of it is in `about/index.md`, under these headings: Experience, Education, Approach, Toolkit and
+Contact. To add a job, copy a whole `<div class="timeline-item">` block and change the words.
+
+## Work
+
+| I want to change… | Edit |
+|---|---|
+| A project's card or page | Its file in `_projects/` |
+| The intro, or the AI Lab note | `projects/index.html`. The intro says how many applied projects there are |
+| Add a project | [Add a project](#add-a-project) below |
+
+## Writing
+
+| I want to… | Go to |
+|---|---|
+| Add, change or remove a post | [Add a post](ADD-A-POST.md) |
+| Change the intro | `blog/index.html` |
+| Add or rename a topic | [Adding a topic](WRITING.md#adding-a-topic) |
+| Change a series, its questions or its flow chart | [A multi-part series](WRITING.md#a-multi-part-series) |
+| Draw or redraw a sketch | [Hand-drawn diagrams](WRITING.md#hand-drawn-diagrams) |
+
+## Resources
+
+| I want to change… | Edit |
+|---|---|
+| The counts and small facts for the three Atlas sites | `_config.yml` → `resources`. About uses the ML Atlas count too |
+| The words | `resources/index.html` |
+| The screenshots | `assets/images/resources/`, one light and one dark for each, 800 x 500 |
+| The counts for the two series | Nothing: they are counted from the posts and questions |
+
+## Two small pages
+
+- **Publications** is `publications/index.md`. Nothing is listed yet, so it isn't in the menu or in search
+  engines. When there is something, remove `sitemap: false` and `noindex: true` at its top, and add it to
+  `nav_pages`.
+- **Page not found** is `404.md`.
+
+## When I change jobs
+
+1. `_config.yml` → `hero` → `credentials`: the Now and Before lines.
+2. `about/index.md` → Experience: end the old job's dates, and add the new one on top.
+3. If the role changes: `_config.yml` → `author` → `role`, and `tagline`.
+4. If the field changes: `description`, `author` → `bio`, and `hero` → `blurb` in the same file.
+
+## Publish a change
+
+**In the browser:** open the file on GitHub, press the pencil, make the change and press **Commit
+changes**.
+
+**On your computer,** in the site's folder:
+
+```bash
+git pull
+git add about/index.md          # the files you changed
+git commit -m "About: new job"
+git push
 ```
 
-`layout` and `narrow` come from `_config.yml` defaults; don't set them per post.
+The site updates a few minutes later. If it doesn't, open the **Actions** tab on GitHub. A red cross
+means the build failed and the old version is still up; open it to read why. In `_config.yml`, the
+usual cause is a lost space at the start of a line or a missing quote.
 
-**`categories` is the routing field.** Each entry must match a `slug` under
-`topics:` in `_config.yml`, because that is what files the post into a section,
-lights up its filter chip, and turns the pill on its card into a link. More than
-one is fine — a post listing `[statistics, philosophy]` shows up under both. A
-category that is not a known topic still renders as a plain grey pill, but it
-gets no section and no filter.
+## Look before you publish
 
-### A project — `_projects/name.md`
+[Run the site on your computer](../README.md#run-it-locally). Two things to know:
+
+- After changing `_config.yml`, stop it and start it again. Other files refresh by themselves.
+- To see posts marked `published: false`, start it with `bundle exec jekyll serve -l --unpublished`.
+
+## Add a project
+
+Create `_projects/name.md`. The name becomes the address, `/projects/name/`.
 
 ```yaml
 ---

@@ -64,12 +64,23 @@ Push to `main`. `.github/workflows/deploy.yml` builds with Jekyll and publishes 
 > site ships a stale stylesheet while the build reports success. Both built files are
 > gitignored for this reason.
 
-## Read more
+## Change the site
+
+| I want to… | Read |
+|---|---|
+| **Write a post** | [Add a post](docs/ADD-A-POST.md), start to finish |
+| Change the home page | [Editing: Home](docs/EDITING.md#home) |
+| Change About or my job | [Editing: About](docs/EDITING.md#about), [When I change jobs](docs/EDITING.md#when-i-change-jobs) |
+| Add or change a project | [Editing: Work](docs/EDITING.md#work) |
+| Change Resources | [Editing: Resources](docs/EDITING.md#resources) |
+| Change my name, photo, links or the menu | [Editing: Every page](docs/EDITING.md#every-page) |
+| Put a change live | [Publish a change](docs/EDITING.md#publish-a-change) |
+
+More detail, when you need it:
 
 | Page | What is in it |
 |---|---|
-| [Editing the site](docs/EDITING.md) | Where to edit what, and how to add a post or a project |
-| [The Writing section](docs/WRITING.md) | Topics, multi-part series, hand-drawn diagrams and math |
+| [The Writing section](docs/WRITING.md) | How search and topics work, new topics, multi-part series, hand-drawn diagrams and math |
 | [Design tokens](docs/DESIGN.md) | Colours and type, and the rule for changing them |
 | [Structure](docs/STRUCTURE.md) | What each folder and file does, layout flags and notes |
 

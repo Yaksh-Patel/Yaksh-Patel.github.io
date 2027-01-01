@@ -1,5 +1,9 @@
 # UI and design critique
 
+> **A record, not a guide.** This is the review the December 2026 redesign was built from. Most of it
+> has been built since, so the site no longer looks as described here. To change the site, see
+> [Editing the site](EDITING.md).
+
 Written 2026-12-13 from 130 screenshots of the **live site** (https://yaksh-patel.github.io):
 13 pages (home, about, work, three project pages, writing, two topic pages, one post, resources,
 publications, 404), light and dark, at 1440×900 and 390×844, plus 1280×800 in light; each page as

@@ -1,6 +1,8 @@
 # The Writing section
 
-[Back to the README](../README.md)
+[Back to the README](../README.md) · To write a post, start with [Add a post](ADD-A-POST.md)
+
+How the section works, and the jobs that go beyond a single post.
 
 Writing is split by topic, and every topic is reachable two ways on purpose.
 
@@ -20,8 +22,8 @@ they appear as rows under the cards when a search matches them (`_includes/writi
 Search looks at titles, summaries, topics, tags, headings and bold words
 (`_includes/search-text.html`), not the full text.
 
-Posts are grouped under sticky year headings, newest first, so scrolling to a
-date works as well as filtering to one.
+Posts are listed newest first. Once there are `compact_until` entries (6, same place), they are also
+grouped under year headings, and topic cards replace the one-line list of topics at the bottom.
 
 ## Adding a topic
 
@@ -30,9 +32,8 @@ date works as well as filtering to one.
    `permalink:` to the new slug.
 
 That is the whole job; counts, chips, cards and the topic grid all read from
-`site.topics`. A topic with no posts yet stays visible with its chip disabled
-and its card reading "nothing yet" — the list is meant to show the range of the
-reading, not only what has been written up.
+`site.topics`. A topic with no posts yet has a page but no chip or card. It is named in the
+"Also reading towards" line on the Writing page, and as a plain label on the home page.
 
 > Pagination is deliberately **off**. The archive filters in the browser, so
 > paging it would hide cards the filter is supposed to find, and would publish a
@@ -60,6 +61,7 @@ Each series also has a flow chart page whose text is written once: `/blog/pipeli
 ```bash
 python3 tools/gen_sketch_sheet.py _includes
 python3 tools/gen_sketch_llm_sheet.py _includes
+python3 tools/gen_sketch_sheet_narrow.py _includes   # the phone version of both
 ```
 
 Every number in the LLM series comes from `results/` in the ds-docs-rag repository.
@@ -71,9 +73,9 @@ real plotted geometry pushed through a turbulence displacement filter, lettered
 in a handwriting face, on a fixed eggshell ground that does **not** invert with
 the theme — dark mode only takes the glare off.
 
-`_includes/diagram-power-*.html` are **generated**. The curves are real
-Gaussians, so edit the generator and re-run it rather than nudging coordinates
-in the include:
+Every `_includes/diagram-*.html` is **generated**, from real numbers. So edit its generator
+and re-run it, rather than nudging coordinates in the include. The names match:
+`tools/gen_sketch_ds05.py` draws `diagram-ds05-*.html`. The power post is the exception:
 
 ```bash
 python3 tools/gen_sketch.py _includes

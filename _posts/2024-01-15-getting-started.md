@@ -1,16 +1,16 @@
 ---
-layout: post
 title: "Getting Started: Your First Post"
 date: 2024-01-15
 published: false
-categories: [machine-learning]
+categories: [ml-systems]
 tags: [python, scikit-learn, tutorial]
 read_time: 5
+math: true
 excerpt: "A template post showing all the features available when writing on this site — headings, code blocks, math, tables, and more."
 ---
 
-This is a template post. Replace or delete this file and add your own.
-File location: `_posts/2024-01-15-getting-started.md`
+This is a template. `published: false` keeps it off the site. Copy it, rename the copy and change the words;
+the steps are in `docs/ADD-A-POST.md`.
 
 ## Writing Posts
 
@@ -24,10 +24,9 @@ Every post needs this **front matter** block at the top:
 
 ```yaml
 ---
-layout: post
 title: "Your Post Title"
 date: 2024-01-15
-categories: [machine-learning]   # one category recommended
+categories: [statistics]          # ml-systems, statistics, mathematics, psychology or philosophy
 tags: [python, statistics]        # as many tags as you like
 read_time: 8                      # estimated minutes
 excerpt: "One-sentence summary shown on the blog listing page."
@@ -52,6 +51,8 @@ print(f"AUC-ROC: {roc_auc_score(y_test, model.predict_proba(X_test)[:,1]):.4f}")
 ```
 
 ## Math Equations
+
+Needs `math: true` at the top.
 
 Inline math: $\text{Gini} = 2 \cdot \text{AUC} - 1$
 
