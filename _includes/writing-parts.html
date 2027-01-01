@@ -1,0 +1,21 @@
+{%- comment -%}
+  Parts 2 onward of every series, as plain rows. They have no card of their own, so they stay
+  hidden until someone searches; main.js then shows the ones that match, under the cards.
+{%- endcomment -%}
+<section id="writingParts" class="writing-parts" hidden>
+  <h2 class="writing-parts-head">Parts of a series</h2>
+  <ul>
+    {%- for wp_s in site.data.series %}
+    {%- assign wp_sr = wp_s[1] %}
+    {%- for wp_part in wp_sr.parts offset: 1 %}
+    {%- assign p = site.posts | where: "series", wp_s[0] | where: "part", wp_part.n | first %}
+    {%- unless p %}{% continue %}{% endunless %}
+    <li data-topics="{{ p.categories | join: ' ' }}" data-year="{{ p.date | date: '%Y' }}"
+        data-text="{% capture wp_x %}{{ wp_sr.title }}{% endcapture %}{% include search-text.html post=p extra=wp_x %}" hidden>
+      <a href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      <span>{{ wp_sr.title }}{% if p.read_time %} · {{ p.read_time }} min{% endif %}</span>
+    </li>
+    {%- endfor %}
+    {%- endfor %}
+  </ul>
+</section>

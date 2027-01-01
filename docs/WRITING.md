@@ -10,9 +10,15 @@ is a stub in `blog/topics/` holding nothing but front matter and a single
 `{% include writing-topic.html %}`, so the pages cannot drift apart.
 
 **Filter chips** on `/blog/` do the same job without a page load: topic, year,
-and a live search over titles, tags, categories and excerpts. The state
+and a live search. The state
 round-trips through the query string, so `/blog/?topic=statistics&year=2026` is
 a link you can send someone.
+
+The bar shows once `/blog/` has `filters_from` entries (4, in `blog/index.html`'s front matter), and
+the year buttons once there are posts from two years. Parts 2 onward of a series have no card, so
+they appear as rows under the cards when a search matches them (`_includes/writing-parts.html`).
+Search looks at titles, summaries, topics, tags, headings and bold words
+(`_includes/search-text.html`), not the full text.
 
 Posts are grouped under sticky year headings, newest first, so scrolling to a
 date works as well as filtering to one.

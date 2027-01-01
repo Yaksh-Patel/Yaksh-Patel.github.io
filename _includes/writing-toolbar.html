@@ -7,7 +7,8 @@
   since the page itself is already the topic filter. Topics with no posts get
   no chip: a disabled chip is a control that does nothing.
 
-  Only rendered once there are `compact_until` posts (blog/index.html).
+  Only rendered once there are enough posts (`filters_from` in blog/index.html;
+  `compact_until` on topic pages). Parts of a series: writing-parts.html.
 {%- endcomment -%}
 {% assign tb_posts = include.posts %}
 {% assign tb_years = tb_posts | group_by_exp: "p", "p.date | date: '%Y'" %}
@@ -16,7 +17,7 @@
   <div class="filter-row filter-row--search">
     <label class="search-bar">
       <svg aria-hidden="true"><use href="#i-search"/></svg>
-      <input type="search" id="writingSearch" placeholder="Search titles, tags, summaries…" aria-label="Search writing" />
+      <input type="search" id="writingSearch" placeholder="Search every post and part…" aria-label="Search writing" />
     </label>
     <span class="filter-count" id="writingCount" aria-live="polite"></span>
   </div>

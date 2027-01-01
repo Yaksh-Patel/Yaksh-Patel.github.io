@@ -1,0 +1,14 @@
+{%- comment -%}
+  What the Writing search looks through for one post: title, summary, topics, tags and
+  section headings and words in bold, in lower case. Parameters: post; extra (more words, optional).
+{%- endcomment -%}
+{%- assign st_heads = "" -%}
+{%- assign st_bits = include.post.content | replace: "<h3", "<h2" | replace: "</strong>", "</h" | replace: "<strong", "<h2" | split: "<h2" -%}
+{%- for bit in st_bits offset: 1 -%}
+  {%- assign st_h = bit | split: "</h" | first | prepend: "<i" | strip_html -%}
+  {%- assign st_heads = st_heads | append: " " | append: st_h -%}
+{%- endfor -%}
+{%- capture st -%}
+{{ include.post.title }} {{ include.extra }} {{ include.post.excerpt | strip_html }} {{ include.post.categories | join: " " }} {{ include.post.tags | join: " " }} {{ st_heads }}
+{%- endcapture -%}
+{{ st | strip_newlines | downcase | strip | escape_once }}

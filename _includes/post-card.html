@@ -23,12 +23,12 @@
 {% assign topic_slugs = site.topics | map: "slug" %}
 {% assign card_image = post.card_image | default: "" | strip %}
 {% assign card_include = post.card_include | default: "" | strip %}
-{% capture haystack %}{{ post.title }} {{ post.excerpt | strip_html }} {{ post.categories | join: " " }} {{ post.tags | join: " " }}{% endcapture %}
+{% assign card_extra = site.data.series[post.series].title %}
 <article class="post-card{% if card_image != "" or card_include != "" %} post-card--feature{% endif %}"
          data-topics="{{ post.categories | join: ' ' }}"
          data-year="{{ post.date | date: '%Y' }}"
          data-date="{{ post.date | date: '%Y-%m-%d' }}"
-         data-text="{{ haystack | strip_newlines | downcase | strip | escape }}">
+         data-text="{% include search-text.html post=post extra=card_extra %}">
   <div class="post-card-body">
     <div class="post-meta">
       <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>

@@ -2265,6 +2265,27 @@ a.chip-btn { color: var(--text-muted); }
 /* ---- Dated archive ---- */
 .archive-year + .archive-year { margin-top: 36px; }
 
+@media (max-width: 720px) {
+  .filter-bar .chip-btn { padding: 11px 14px; font-size: .78rem; }
+  .filter-bar .search-bar { flex: 1 1 100%; }
+}
+
+/* A feature card is a grid, which would win over the hidden attribute. */
+.post-card[hidden] { display: none; }
+
+/* Search results that have no card: parts 2 onward of a series. */
+.writing-parts {
+  margin-top: 28px;
+
+  &[hidden] { display: none; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { padding: 12px 0; border-top: 1px solid var(--border); }
+  li[hidden] { display: none; }
+  a { display: block; font-weight: 600; color: var(--accent); }
+  span { font-size: var(--fs-small); color: var(--text-muted); }
+}
+.writing-parts-head { margin: 0 0 10px; font-size: 1.125rem; }
+
 /* The year sticks under the header while you scroll its posts, so you always
    know which year you are looking at on the way to a date. */
 .archive-head {

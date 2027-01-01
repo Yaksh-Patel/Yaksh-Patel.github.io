@@ -8,10 +8,13 @@ description: >
 
 # The layout follows the size of the archive. Below `compact_until` posts the
 # page leads with the posts (the newest carries its sketch if it has one), has
-# no filter bar, and lists topics as one quiet line. From `compact_until` on,
+# lists topics as one quiet line. From `compact_until` on,
 # the full archive returns: filters, year headings, then the topic cards.
 # Topic pages read the same number.
 compact_until: 6
+# The search bar and topic buttons show from this many entries on. The year
+# buttons appear by themselves once there are posts from two years.
+filters_from: 4
 # Whether topics with no posts are named (unlinked) in the quiet line.
 show_empty_topics: true
 ---
@@ -40,6 +43,7 @@ show_empty_topics: true
 {% endcomment %}
 {% include writing-toolbar.html posts=lead_posts %}
 {% include post-archive.html posts=lead_posts %}
+{% include writing-parts.html %}
 
 <div class="sec-head sec-head--sub sec-head--spaced">
   <h2>By topic</h2>
@@ -49,9 +53,16 @@ show_empty_topics: true
 
 {% elsif lead_posts.size > 0 %}
 
-<div class="card-list writing-list">
+{% if lead_posts.size >= page.filters_from %}{% include writing-toolbar.html posts=lead_posts %}{% endif %}
+<div id="writingArchive" class="card-list writing-list">
   {% for post in lead_posts %}{% include post-card.html post=post %}{% endfor %}
 </div>
+{% if lead_posts.size >= page.filters_from %}
+{% include writing-parts.html %}
+<p id="writingEmpty" class="filter-empty" hidden>
+  Nothing matches that. <button type="button" class="link-btn" data-filter-reset>Clear the search</button>
+</p>
+{% endif %}
 
 {% include topic-nav.html as="line" show_empty=page.show_empty_topics %}
 

@@ -218,6 +218,8 @@
     var count = document.getElementById('writingCount');
     var empty = document.getElementById('writingEmpty');
     var cards = Array.prototype.slice.call(archive.querySelectorAll('.post-card'));
+    var partsBox = document.getElementById('writingParts');
+    var parts = partsBox ? Array.prototype.slice.call(partsBox.querySelectorAll('li')) : [];
     var yearGroups = Array.prototype.slice.call(archive.querySelectorAll('.archive-year'));
     var topicChips = Array.prototype.slice.call(bar.querySelectorAll('[data-topic]'));
     var yearChips = Array.prototype.slice.call(bar.querySelectorAll('[data-year]'));
@@ -231,8 +233,18 @@
         if (topics.indexOf(' ' + state.topic + ' ') === -1) return false;
       }
       if (state.year && card.getAttribute('data-year') !== state.year) return false;
-      if (state.q && (card.getAttribute('data-text') || '').indexOf(state.q) === -1) return false;
-      return true;
+      /* Every word has to start a word in the text: "rag" finds RAG, not "average". */
+      return hasWords(card.getAttribute('data-text') || '');
+    }
+
+    function inTitle(row) { return hasWords(row.querySelector('a').textContent.toLowerCase()); }
+
+    function hasWords(text) {
+      return state.q.split(/\s+/).every(function (word) {
+        var at = word ? text.indexOf(word) : 0;
+        while (at > 0 && /[a-z0-9]/.test(text.charAt(at - 1)) && /^[a-z0-9]/.test(word)) at = text.indexOf(word, at + 1);
+        return at !== -1;
+      });
     }
 
     function markChips(chips, key) {
@@ -261,15 +273,29 @@
         if (ok) visible++;
       });
 
+      /* Parts of a series have no card, so they show only as search results. */
+      var found = 0;
+      parts.forEach(function (row) {
+        var ok = !!state.q && matches(row);
+        row.hidden = !ok;
+        if (ok) found++;
+      });
+      /* Reading order, with the parts that have the words in their title first. */
+      if (found) {
+        parts.filter(inTitle).concat(parts.filter(function (row) { return !inTitle(row); }))
+          .forEach(function (row) { row.parentNode.appendChild(row); });
+      }
+      if (partsBox) partsBox.hidden = !found;
+
       /* A year heading with nothing left under it is just noise. */
       yearGroups.forEach(function (group) {
         group.hidden = !group.querySelector('.post-card:not([hidden])');
       });
 
-      if (empty) empty.hidden = visible !== 0;
+      if (empty) empty.hidden = visible + found !== 0;
       if (count) {
-        count.textContent = visible === cards.length
-          ? cards.length + (cards.length === 1 ? ' note' : ' notes')
+        count.textContent = state.q ? (visible + found) + ' found'
+          : visible === cards.length ? ''
           : visible + ' of ' + cards.length + ' shown';
       }
 
